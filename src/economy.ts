@@ -12,6 +12,22 @@ export const nominalGrowth = (growth: number, prices: number) => ((1 + growth / 
 export const nextDebt = (debt: number, balance: number, growth: number, prices: number, leak = 0) =>
   debt / (1 + nominalGrowth(growth, prices) / 100) - balance + leak;
 
+/** Average debt (% of GDP) in the learning countries, 1991-2010. The budget rule already includes interest on this much. */
+export const USUAL_DEBT = 58.14;
+
+export type DebtCosts = {
+  /** % a year paid on borrowing when debt is at its usual level. */
+  interestRate: number;
+  /** Points added to that rate for each extra 1% of GDP of debt. */
+  riskPremium: number;
+  /** % of GDP lost for each extra 1% of GDP of debt. */
+  crowding: number;
+};
+
+/** Interest beyond what the budget rule already includes, in % of GDP. Negative when debt is low. */
+export const extraInterest = (debt: number, { interestRate, riskPremium }: DebtCosts) =>
+  ((interestRate + riskPremium * (debt - USUAL_DEBT)) * debt - interestRate * USUAL_DEBT) / 100;
+
 /** One of the yearly rules. `state` carries its own past predictions, oldest first. */
 export type RuleKind = {
   predicts: EconomySeries;

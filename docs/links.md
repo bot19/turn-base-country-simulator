@@ -16,6 +16,9 @@
 | Growth → unemployment | Researched | Each point of growth below the country's own usual pace adds 0.35 points. [Reserve Bank of Australia, RDP 2015-14](https://www.rba.gov.au/publications/rdp/2015/2015-14/estimation.html), table 1 |
 | Unemployment → back to usual | Assumed | A fifth of the gap closes each year |
 | Shock → extra deficit | Assumed | About 1 point of GDP per point of growth lost, 2.5 for oil. Rough average of seven country cases in 2015-2020 |
+| Debt → interest bill | Researched | See below |
+| Debt → growth | Assumed | See below. The studies disagree |
+| Debt above 250% of GDP → broke, game over | Assumed | A little above Japan, which peaked at 229% in our data |
 | World event → growth | Assumed | See below |
 | Tax → growth | Researched | See below |
 | Tax → budget balance | Assumed | A rise of 1% of GDP adds 1% of GDP a year, less what slower growth costs. The extra is saved, not spent |
@@ -34,6 +37,24 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Strength of shocks | 0.7 | 1 | 1.4 |
 | GDP lost by year two per 1% of GDP of extra tax (%) | 0.3 | 1 | 2 |
 | Share of that loss won back over the next four years | 0 | 0.5 | 1 |
+| Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
+| Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
+| GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
+
+## Debt
+
+- **Interest rate:** Australia's [2026-27 budget papers](https://budget.gov.au/content/bp1/download/bp1_bs-7.pdf) assume 4.8% on new
+  borrowing, up from 2.2% in 2022. The typical 4% is our judgement for the long run.
+- **More debt, dearer debt:** the US budget office finds 0.02 to 0.03 points per 1% of GDP of debt
+  ([working paper 2019-01](https://www.cbo.gov/system/files/2019-03/55018-Debt%20Rates%20WP.pdf), summary only).
+- **No double counting:** the budget rule was learned from countries whose debt averaged 58% of GDP, so it already includes interest on that.
+  Only the difference is charged. Our first attempt charged from Australia's own starting debt, and debt ran away.
+- **Lower income:** the US budget office says each extra dollar borrowed
+  [cuts private investment by 33 cents](https://crfb.org/blogs/cbos-alternative-long-term-budget-projections), and has tested 66. We assume
+  investment earns 10% a year, which gives 0.033 and 0.066.
+- **Disputed:** [an IMF study](https://www.imf.org/en/publications/wp/issues/2016/12/31/public-debt-and-growth-24080/index.md) links high debt to a much
+  bigger slowdown, while [another](https://cepr.org/article/high-public-debt-harmful-economic-growth-new-evidence) finds no proof that debt is the
+  cause in rich countries. So the range starts at zero.
 
 ## Tax
 
@@ -74,9 +95,11 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Saudi Arabia in 2009 is too mild** because an oil crash hit at the same time. The dice can combine them; the table does not.
 - **Indonesia recovers from a pandemic too fast.**
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
-- **Nothing pushes back:** the government never changes course, so debt climbs to about 105% of GDP in 50 years. Tax can now be changed, but nobody decides to.
-- **High debt does no harm yet:** no interest bill and no lost confidence. Tax rises therefore only ever cost income, and an AI told to
-  maximise income would always cut tax. Fix this before anyone governs.
+- **Nothing pushes back:** the government never changes course, so debt keeps climbing and feeds on its own interest. Tax can now be changed, but nobody decides to.
+- **Going broke may be too common:** about half of the versions do within 50 years if nobody acts. The yearly debt leak, an average over many
+  kinds of country, is a likely cause. A real government would also react long before then.
+- **Lenders never panic:** interest rises smoothly with debt, then the game ends at 250%. Real lenders can lose confidence suddenly.
+- **Old loans reprice at once:** real governments keep their old, cheaper loans for years.
 - **Tax is one dial:** it does not separate income tax, GST or company tax, or show who pays.
 - **Tax money may last too well:** the IMF paper finds the extra revenue shrinks and is no longer clear after three years. Ours stays.
 - Only Australia can be played so far. Other countries need their own population data.

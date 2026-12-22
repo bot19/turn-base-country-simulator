@@ -87,13 +87,14 @@ and the fact that a pandemic began in 2020.
 | Average miss, 2011-2023 | Model | Guess: nothing changes after 2010 |
 |---|---|---|
 | People | **0.13m** | 2.48m |
-| GDP per person | **$290** | $4,140 |
+| GDP per person | **$690** | $4,140 |
 | Unemployment | 0.63 points | **0.60** |
-| Budget balance | **1.06 points of GDP** | 2.40 |
-| Debt | **4.48 points of GDP** | 20.82 |
+| Budget balance | **1.09 points of GDP** | 2.40 |
+| Debt | **2.03 points of GDP** | 20.82 |
 
 This is a check that nothing is wildly off, not proof of accuracy. It is one country, and the size of the pandemic
-shock was set by looking at 2020.
+shock was set by looking at 2020. Adding the cost of debt in 0.9.0 improved debt (it missed by 4.48) and worsened GDP per person
+(it missed by $290).
 
 ## World events and many versions
 
@@ -107,15 +108,16 @@ Every link is labelled tested, researched or assumed in [docs/links.md](docs/lin
 A government can raise or cut tax each year. Every choice can be replayed against the same world events, so the difference comes
 from the choice and not from luck. Middle of 100 versions after 50 years (`npm run tax`):
 
-| Tax, changed once in 2024 | Debt (% of GDP) | GDP per person |
-|---|---|---|
-| Cut by 1% of GDP | 127 | $126,700 |
-| No change | 106 | $126,400 |
-| Raise by 1% of GDP | 84 | $126,000 |
-| Raise by 2% of GDP | 63 | $125,300 |
+| Tax, changed once in 2024 | Debt (% of GDP) | GDP per person | Went broke |
+|---|---|---|---|
+| Cut by 1% of GDP | 256 | broke | 86 of 100 |
+| No change | 217 | $106,100 | 46 of 100 |
+| Raise by 1% of GDP | 112 | $123,500 | 5 of 100 |
+| Raise by 2% of GDP | 45 | $125,300 | 0 of 100 |
 
-The direction is built in, so these runs show the size of the trade-off and do not prove it. High debt does no harm in the model
-yet, which makes tax cuts look better than they should.
+High debt now does harm: it costs interest, slows income a little, and above 250% of GDP the country is broke and the game ends.
+So a tax rise hurts at first and usually pays off later. Going broke counts as the worst income. The direction of each link is
+built in, so these runs show the size of the trade-off and do not prove it.
 
 ## Data
 

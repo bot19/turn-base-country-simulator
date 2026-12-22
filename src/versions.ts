@@ -10,6 +10,9 @@ export const RANGES = {
   shockStrength: [0.7, 1, 1.4],
   taxDamage: [0.3, 1, 2],
   taxRecovery: [0, 0.5, 1],
+  interestRate: [2.2, 4, 4.8],
+  riskPremium: [0.02, 0.025, 0.03],
+  crowding: [0, 0.033, 0.066],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -29,4 +32,5 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   jobs: { perPointOfGrowth: s.joblessPerPoint, recovery: s.jobsRecovery },
   debtLeak: s.debtLeak, crisisSpending: s.crisisSpending,
   tax: { damage: s.taxDamage, recovery: s.taxRecovery },
+  debtCosts: { interestRate: s.interestRate, riskPremium: s.riskPremium, crowding: s.crowding },
 });

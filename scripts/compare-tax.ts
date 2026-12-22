@@ -1,7 +1,7 @@
 // Compares tax choices in the same futures, across 100 versions of the country.
 // Usage: npm run tax -- 7   (any whole number picks different futures)
 import { range } from "../src/history.ts";
-import { doNothing, play, type Governor, type Turn } from "../src/sandbox.ts";
+import { doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
 import { drawSettings, typical } from "../src/versions.ts";
 import { dice } from "../src/world-events.ts";
 
@@ -13,7 +13,7 @@ const plans: Record<string, Governor> = { "cut 1%": once(-1), "no change": doNot
 
 const usual = play(YEARS, typical, dice(seed)), raised = play(YEARS, typical, dice(seed), once(1));
 console.log("Raising tax by 1% of GDP: difference from no change, in one future");
-console.table(Object.fromEntries([1, 2, 3, 6, 10, 25, 50].map((n) => {
+console.table(Object.fromEntries([1, 2, 3, 6, 10, 25, 50].filter((n) => n <= Math.min(usual.length, raised.length)).map((n) => {
   const a = usual[n - 1].state, b = raised[n - 1].state, gap = (x: number) => x.toFixed(2);
   return [`year ${n}`, {
     "GDP per person (%)": gap((b.wealth / a.wealth - 1) * 100), "unemployment (points)": gap(b.unemployment - a.unemployment),
@@ -27,10 +27,12 @@ const futures = range(1, 100).map((i) => {
 });
 const middle = (values: number[]) => values.sort((a, b) => a - b)[49];
 const end = (t: Turn[]) => t.at(-1)!.state;
-console.log(`100 versions of the country after ${YEARS} years`);
+// Going broke counts as the worst income, and its last debt is above the limit.
+const income = (t: Turn[]) => (isBroke(end(t)) ? 0 : end(t).wealth);
+console.log(`100 versions of the country after ${YEARS} years. The last two columns count versions.`);
 console.table(Object.fromEntries(Object.keys(plans).map((name) => [name, {
   "debt, middle (% GDP)": middle(futures.map((f) => end(f[name]).debt)).toFixed(0),
-  "GDP per person, middle ($000)": middle(futures.map((f) => end(f[name]).wealth / 1000)).toFixed(1),
-  "versions with less debt than no change": futures.filter((f) => end(f[name]).debt < end(f["no change"]).debt).length,
-  "versions poorer than no change": futures.filter((f) => end(f[name]).wealth < end(f["no change"]).wealth).length,
+  "GDP per person, middle ($000)": middle(futures.map((f) => income(f[name]) / 1000)).toFixed(1),
+  "went broke": futures.filter((f) => isBroke(end(f[name]))).length,
+  "poorer than no change": futures.filter((f) => income(f[name]) < income(f["no change"])).length,
 }])));

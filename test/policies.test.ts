@@ -8,7 +8,7 @@ import { play, type Governor } from "../src/sandbox.ts";
 import { typical } from "../src/versions.ts";
 import { CALM, dice } from "../src/world-events.ts";
 
-const start = australiaIn(2010, { balance: -4, debt: 20 });
+const start = australiaIn(2010, { balance: -4, debt: 20, debtBefore: 17 });
 const outside = { netMigration: 180_000, prices: 2.5, shock: CALM };
 const rules = australiaRules();
 const raiseOnce = (size: number): Governor => (s) => ({ taxChange: s.year === 2010 ? size : 0 });
@@ -26,11 +26,11 @@ test("raising tax first costs growth and jobs, but shrinks the deficit and debt"
   assert.ok(taxed[1].state.balance > usual[1].state.balance);
   assert.ok(taxed.at(-1)!.state.debt < usual.at(-1)!.state.debt);
 });
-test("the extra money keeps coming, less a little for the smaller economy", () => {
+test("the extra money keeps coming, and saved interest adds to it", () => {
   const usual = run(), taxed = run(raiseOnce(1));
   const gain = taxed.map((t, i) => t.state.balance - usual[i].state.balance);
   assert.ok(gain[1] > 0.7 && gain[1] < 1, `second year ${gain[1]}`);
-  assert.ok(Math.abs(gain.at(-1)! - 1) < 0.1, `last year ${gain.at(-1)}`);
+  assert.ok(gain.at(-1)! > 1 && gain.at(-1)! < 3, `last year ${gain.at(-1)}`);
 });
 test("a tax cut does the opposite", () => {
   const usual = run(), cut = run(raiseOnce(-1));

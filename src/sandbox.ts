@@ -7,13 +7,17 @@ import { VULNERABILITY, rollEvents, shockOn, type WorldEvent } from "./world-eve
 /** Migration and price rises in an ordinary year. Assumed. */
 export const ORDINARY = { netMigration: 230_000, prices: 2.5 };
 
+/** Debt (% of GDP) at which nobody will lend any more and the game ends. Assumed: a little above Japan, the most indebted rich country. */
+export const BROKE = 250;
+export const isBroke = (state: CountryState) => state.debt > BROKE;
+
 export type Turn = { state: CountryState; events: WorldEvent[] };
 
 /** Whoever runs the country: sees it as it stands, then chooses for the coming year. */
 export type Governor = (state: CountryState) => Choices;
 export const doNothing: Governor = () => NO_CHANGE;
 
-/** Plays Australia forward from 2023. `random` is for world events only, so every governor can face the same future. */
+/** Plays Australia forward from 2023, stopping early if it goes broke. `random` is for world events only, so every governor can face the same future. */
 export function play(
   years: number, settings: Settings, random: () => number, govern: Governor = doNothing, start = australiaIn(2023),
 ): Turn[] {
@@ -26,6 +30,7 @@ export function play(
     const shock = shockOn(VULNERABILITY.AUS, events, year, settings.shockStrength);
     state = stepCountry(state, { netMigration: ORDINARY.netMigration * shock.migration, prices: ORDINARY.prices, shock }, rules, govern(state));
     turns.push({ state, events });
+    if (isBroke(state)) break;
   }
   return turns;
 }

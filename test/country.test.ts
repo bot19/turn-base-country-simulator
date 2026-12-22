@@ -3,14 +3,15 @@ import { test } from "node:test";
 import { groupOf } from "../src/birth-rate-panel.ts";
 import { australiaIn, australiaRules } from "../src/australia.ts";
 import { BUDGET, stepCountry } from "../src/country.ts";
-import { RANGES } from "../src/versions.ts";
-import { CALM } from "../src/world-events.ts";
-import { KINDS, learnEconomyRule } from "../src/economy.ts";
-import { hasBudgetData, loadEconomy } from "../src/economy-panel.ts";
+import { RANGES, typical } from "../src/versions.ts";
+import { CALM, dice } from "../src/world-events.ts";
+import { KINDS, USUAL_DEBT, extraInterest, learnEconomyRule } from "../src/economy.ts";
+import { figure, hasBudgetData, loadEconomy } from "../src/economy-panel.ts";
+import { BROKE, play } from "../src/sandbox.ts";
 import { averageLeak } from "../src/economy-score.ts";
 
 const rules = australiaRules();
-const start = australiaIn(2010, { balance: -4, debt: 20 });
+const start = australiaIn(2010, { balance: -4, debt: 20, debtBefore: 17 });
 const outside = { netMigration: 180_000, prices: 2.5, shock: CALM };
 
 test("a turn repeats exactly and leaves the old state alone", () => {
@@ -25,6 +26,22 @@ test("weaker growth means more unemployment, a bigger deficit and more debt", ()
   assert.ok(bad.unemployment > usual.unemployment && bad.balance < usual.balance && bad.debt > usual.debt);
 });
 
+test("interest is only charged beyond what the budget rule already includes, and dearer debt costs more", () => {
+  const costs = { interestRate: 4, riskPremium: 0.025, crowding: 0 };
+  assert.equal(extraInterest(USUAL_DEBT, costs), 0);
+  assert.ok(extraInterest(20, costs) < 0);
+  assert.ok(extraInterest(150, costs) > 2 * extraInterest(100, costs));
+});
+test("rising debt lowers income but not jobs", () => {
+  const rising = stepCountry({ ...start, debtBefore: 0 }, outside, rules), steady = stepCountry({ ...start, debtBefore: 20 }, outside, rules);
+  assert.ok(rising.wealth < steady.wealth);
+  assert.equal(rising.unemployment, steady.unemployment);
+});
+test("a country that goes broke stops playing", () => {
+  const turns = play(50, typical, dice(7), undefined, { ...start, debt: 240, debtBefore: 235 });
+  assert.ok(turns.length < 50 && turns.at(-1)!.state.debt > BROKE);
+  assert.ok(turns.slice(0, -1).every((t) => t.state.debt <= BROKE));
+});
 test("50 quiet years stay within believable limits", () => {
   let state = start;
   for (let i = 0; i < 50; i++) state = stepCountry(state, outside, rules);
@@ -41,5 +58,8 @@ test("stored budget numbers match what the data gives", { skip: !hasBudgetData()
   const rule = learnEconomyRule(panel, learning, 1991, 2010, KINDS.budget, ["level", "growth", "growthBefore"]);
   for (const [n, w] of Object.entries(BUDGET.weights)) assert.ok(Math.abs(rule.weights[n] - w) < 0.001);
   assert.ok(Math.abs(rule.base - BUDGET.base) < 0.001);
+  const debts = learning.flatMap((c) => Array.from({ length: 20 }, (_, i) => 1991 + i)
+    .filter((y) => figure(panel, c, "balance", y) !== undefined).map((y) => figure(panel, c, "debt", y)).filter((d) => d !== undefined));
+  assert.ok(Math.abs(debts.reduce((a, b) => a + b) / debts.length - USUAL_DEBT) < 0.01);
   assert.ok(Math.abs(averageLeak(panel, learning, 1991, 2010) - RANGES.debtLeak[1]) < 0.01);
 });

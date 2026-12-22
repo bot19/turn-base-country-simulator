@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+- Debt now costs something: interest that rises with debt, and slightly lower income.
+- A country whose debt passes 250% of GDP is broke, and the game ends.
+- Australia 2011-2023: the average debt miss fell from 4.48 to 2.03 points of GDP. GDP per person got worse, from $290 to $690.
+
 ## 0.8.0
 
 - First policy: tax can be raised or cut each year, with effects on growth, jobs, budget and debt.
