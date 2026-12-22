@@ -33,6 +33,7 @@ export function australiaRules(settings: Settings = typical, knownTo = 2010): Co
     budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, crisisSpending: 0, 
     policies: { taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0, schoolYears: 0, schoolReturn: 0 },
     debtCosts: { interestRate: 0, riskPremium: 0, crowding: 0 },
+    happiness: { incomeJoy: 0, lifeJoy: 0, joblessPain: 0, slumpPain: 0 },
   };
   const population = populationRules.get(knownTo) ?? calibrate(loadHistory("australia"), 1990, knownTo);
   populationRules.set(knownTo, population);
@@ -46,6 +47,8 @@ export const LEAK_TO_2010 = 0.16;
 
 /** Average years of schooling of an adult in 2023, from the UN. Used for every start year. */
 const SCHOOLING = 12.9;
+/** Average answer in 2022-2024, World Happiness Report. Used for every start year. */
+const HAPPINESS = 6.97;
 
 /** Australia as it really was in `year`. The budget figures need the IMF download. */
 export const australiaIn = (year: number, budget = { balance: real("balance", year), debt: real("debt", year), debtBefore: real("debt", year - 1) }): CountryState => ({
@@ -55,5 +58,5 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   usualUnemployment: mean(range(year - 4, year).map((y) => real("unemployment", y))), crisisCost: 0,
   dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0,
   care: 0, extraYears: 0, lifeExpectancy: lifeExpectancy(yearOf(loadHistory("australia"), year).mortality),
-  lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, ...budget,
+  lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, happiness: HAPPINESS, incomeDrop: 0, ...budget,
 });

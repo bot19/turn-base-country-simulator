@@ -3,6 +3,7 @@
 import { range, total } from "../src/history.ts";
 import { doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
 import { educationScore } from "../src/education.ts";
+import { happinessScore, happyYears } from "../src/happiness.ts";
 import { healthScore, type Choices } from "../src/policies.ts";
 import { drawSettings, typical } from "../src/versions.ts";
 import { dice } from "../src/world-events.ts";
@@ -36,15 +37,26 @@ const futures = range(1, 100).map((i) => {
 });
 const middle = (values: number[]) => values.sort((a, b) => a - b)[49];
 const end = (t: Turn[]) => t.at(-1)!.state;
-// Going broke counts as the worst income, and its last debt is above the limit.
-const income = (t: Turn[]) => (isBroke(end(t)) ? 0 : end(t).wealth);
-console.log(`100 versions of the country after ${YEARS} years. The last two columns count versions.`);
-console.table(Object.fromEntries(Object.keys(plans).map((name) => [name, {
-  "debt, middle (% GDP)": middle(futures.map((f) => end(f[name]).debt)).toFixed(0),
-  "life expectancy, middle": middle(futures.map((f) => end(f[name]).lifeExpectancy)).toFixed(1),
-  "health /100": healthScore(middle(futures.map((f) => end(f[name]).lifeExpectancy))).toFixed(1),
-  "education /100": educationScore(middle(futures.map((f) => end(f[name]).schooling))).toFixed(1),
-  "GDP per person, middle ($000)": middle(futures.map((f) => income(f[name]) / 1000)).toFixed(1),
+// Going broke counts as the worst result for income and happiness.
+const unlessBroke = (pick: (s: Turn["state"]) => number) => (t: Turn[]) => (isBroke(end(t)) ? 0 : pick(end(t)));
+const income = unlessBroke((s) => s.wealth / 1000), happiness = unlessBroke((s) => happinessScore(s.happiness)), happy = unlessBroke(happyYears);
+const lifeExpectancy = (t: Turn[]) => end(t).lifeExpectancy;
+const middleOf = (name: string, pick: (t: Turn[]) => number, digits: number) => middle(futures.map((f) => pick(f[name]))).toFixed(digits);
+const worse = (name: string, pick: (t: Turn[]) => number) => futures.filter((f) => pick(f[name]) < pick(f["no change"])).length;
+const table = (row: (name: string) => object) => console.table(Object.fromEntries(Object.keys(plans).map((name) => [name, row(name)])));
+
+console.log(`Middle of 100 versions of the country after ${YEARS} years. 0 means it went broke.`);
+table((name) => ({
+  "debt (% GDP)": middleOf(name, (t) => end(t).debt, 0),
+  "life expectancy": middleOf(name, lifeExpectancy, 1),
+  "health /100": healthScore(Number(middleOf(name, lifeExpectancy, 3))).toFixed(1),
+  "education /100": middleOf(name, (t) => educationScore(end(t).schooling), 1),
+  "GDP per person ($000)": middleOf(name, income, 1),
+  "happiness /100": middleOf(name, happiness, 2),
+  "happy years": middleOf(name, happy, 2),
+}));
+console.log("How many of the 100 versions went broke, or ended worse than with no change");
+table((name) => ({
   "went broke": futures.filter((f) => isBroke(end(f[name]))).length,
-  "poorer than no change": futures.filter((f) => income(f[name]) < income(f["no change"])).length,
-}])));
+  poorer: worse(name, income), "less happy": worse(name, happiness), "fewer happy years": worse(name, happy),
+}));

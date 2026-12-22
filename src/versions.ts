@@ -19,6 +19,10 @@ export const RANGES = {
   interestRate: [2.2, 4, 4.8],
   riskPremium: [0.02, 0.025, 0.03],
   crowding: [0, 0.033, 0.066],
+  incomeJoy: [0, 0.33, 0.6],
+  lifeJoy: [0.01, 0.027, 0.045],
+  joblessPain: [0.005, 0.04, 0.054],
+  slumpPain: [0.01, 0.024, 0.03],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -42,4 +46,5 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
     livesSaved: s.livesSaved, healthReturn: s.healthReturn, schoolYears: s.schoolYears, schoolReturn: s.schoolReturn,
   },
   debtCosts: { interestRate: s.interestRate, riskPremium: s.riskPremium, crowding: s.crowding },
+  happiness: { incomeJoy: s.incomeJoy, lifeJoy: s.lifeJoy, joblessPain: s.joblessPain, slumpPain: s.slumpPain },
 });

@@ -28,6 +28,7 @@
 | Education spending → schooling | Assumed | See below. The studies disagree |
 | Schooling → income | Researched | See below |
 | Longer lives → income | Assumed | See below. The studies disagree |
+| Income, length of life, jobs, falling income → happiness | Researched | See below. **Real Australian happiness went the other way** |
 
 ## Uncertain numbers are ranges
 
@@ -49,6 +50,10 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Extra income per extra year of life (%) | 0 | 0.4 | 2 |
 | Extra years of schooling from a full education, per 1% more spent | 0 | 0.027 | 0.07 |
 | Extra income per extra year of schooling (%) | 5 | 9 | 13 |
+| Happiness (0-10) for income growing about 2.7 times | 0 | 0.33 | 0.6 |
+| Happiness for each extra year of life | 0.01 | 0.027 | 0.045 |
+| Happiness lost per point of unemployment | 0.005 | 0.04 | 0.054 |
+| Happiness lost per 1% fall in income per person, while it lasts | 0.01 | 0.024 | 0.03 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -129,6 +134,23 @@ comes from children growing up.
 - **Score:** average adult years of schooling, where 15 is 100, as in the UN's human development index. Australia's
   [12.9 years in 2023](https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Statistical_Annex_HDI_Table.pdf) scores 86.
 
+## Happiness
+
+The average answer to "how good is your life, from 0 to 10?". Australia starts at 6.97, the 2022-2024 average, shown as 70 out of 100.
+Nothing else depends on it.
+
+- **Income:** 0.33 is from comparing countries ([World Happiness Report 2025](https://files.worldhappiness.report/WHR25_Ch02.pdf), table 2.1), so doubling income
+  adds about 0.23. Whether growth lifts happiness over decades is [disputed](https://www.brookings.edu/articles/more-on-the-easterlin-paradox-a-response-to-wolfers/),
+  so the low end is zero. The high end follows the same countries over time ([De Neve and others, 2018](https://eprints.whiterose.ac.uk/113532/), table 5).
+- **Length of life:** the same report gives 0.032 per *healthy* year. We assume 0.85 of each extra year is healthy.
+- **Jobs and falling income:** De Neve and others, tables 5 to 7. Falling income hurts several times more than rising income helps. Their results are in
+  standard deviations. We convert all three surveys using 2.2 points, the spread in their world survey. That is rough for the US and European ones, which used 4-point scales.
+- **Happy years** = life expectancy x happiness / 10. An established idea ("happy life years"), and our suggested goal for the AI.
+- **Alarm: the direction is wrong for Australia.** From 2011 to 2023 income, length of life and jobs all improved, so these links say happiness should have risen
+  by about 0.13. The [real score](https://ourworldindata.org/grapher/happiness-cantril-ladder) fell from 7.35 to 7.06, and to 6.97 a year later. Something we leave out matters more. Housing costs and
+  loneliness are our guesses, untested. We did not bend a link to hide this.
+- **Use it to compare choices, not to predict the score.** What we leave out mostly cancels when two choices are compared.
+
 ## Tax
 
 - **Size and timing:** [IMF working paper 18/220](https://www.imf.org/-/media/files/publications/wp/2018/wp18220.pdf.md), 10 rich countries
@@ -169,7 +191,8 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Indonesia recovers from a pandemic too fast.**
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
 - **Cutting health still raises income** in all 100 versions, because it lowers debt. The cost is shorter lives. An AI told only to maximise income
-  would cut it, so the goal must count people's lives and happiness.
+  would cut it. Happiness alone barely notices (lower in 57 of 100). Happy years do (lower in 92).
+- **Happiness leaves out** friends and family, freedom, trust, inequality and housing. The first three are strong in the World Happiness Report.
 - **Ageing does not raise the need for health care yet.** Older countries need more spending to stand still.
 - **Schooling stays at 12.9 years if nothing changes.** Really it is still rising as better-schooled young people replace older workers.
 - **Fewer children do not make education cheaper,** and more children do not stretch it.

@@ -3,8 +3,8 @@
 A sandbox country, loosely following real-world rules, for an AI to govern one year at a time.
 Each system is tested alone against real history before it is linked to others.
 
-**Status:** Australia runs one year at a time with six linked systems: population, birth rates, growth, jobs,
-budget and debt. Random world events hit it. Tax, health, education and building can be changed.
+**Status:** Australia runs one year at a time with linked systems: population, birth rates, growth, jobs,
+budget, debt, health, education and happiness. Random world events hit it. Tax, health, education and building can be changed.
 There is no AI governor yet.
 
 **Goal:** a believable country where choices have sensible consequences. It is not a forecast.
@@ -111,23 +111,25 @@ A government can change four things each year: tax, health, education and buildi
 can be replayed against the same world events, so the difference comes from the choice and not from luck. Middle of 100 versions
 after 50 years (`npm run policies`, seed 1), for one change of 1% of GDP in 2024:
 
-| Choice | Debt (% of GDP) | Life expectancy | Education /100 | GDP per person | Went broke |
-|---|---|---|---|---|---|
-| No change | 116 | 89.6 | 86.0 | $122,800 | 5 of 100 |
-| Cut tax | 246 | 89.6 | 86.0 | broke | 50 |
-| Raise tax | 48 | 89.6 | 86.0 | $126,400 | 0 |
-| More health, borrowed | 249 | 89.7 | 86.0 | broke | 50 |
-| More health, paid by tax | 117 | 89.8 | 86.0 | $121,800 | 5 |
-| Cut health | 47 | 89.2 | 86.0 | $127,100 | 0 |
-| More education, borrowed | 235 | 89.6 | 88.1 | $111,200 | 47 |
-| More education, paid by tax | 113 | 89.6 | 88.1 | $126,900 | 3 |
-| Cut education | 49 | 89.6 | 83.4 | $121,900 | 0 |
-| More building, borrowed | 238 | 89.6 | 86.0 | $102,600 | 48 |
-| More building, paid by tax | 112 | 89.6 | 86.0 | $126,600 | 3 |
-| Cut building | 48 | 89.6 | 86.0 | $122,800 | 0 |
+| Choice | Debt (% of GDP) | Life expectancy | Education /100 | GDP per person | Happiness /100 | Happy years | Went broke |
+|---|---|---|---|---|---|---|---|
+| No change | 116 | 89.6 | 86.0 | $122,800 | 72.9 | 65.3 | 5 of 100 |
+| Cut tax | 246 | 89.6 | 86.0 | broke | broke | broke | 50 |
+| Raise tax | 48 | 89.6 | 86.0 | $126,400 | 73.0 | 65.3 | 0 |
+| More health, borrowed | 249 | 89.7 | 86.0 | broke | broke | broke | 50 |
+| More health, paid by tax | 117 | 89.8 | 86.0 | $121,800 | 73.0 | 65.6 | 5 |
+| Cut health | 47 | 89.2 | 86.0 | $127,100 | 72.9 | 65.1 | 0 |
+| More education, borrowed | 235 | 89.6 | 88.1 | $111,200 | 71.8 | 64.3 | 47 |
+| More education, paid by tax | 113 | 89.6 | 88.1 | $126,900 | 73.0 | 65.4 | 3 |
+| Cut education | 49 | 89.6 | 83.4 | $121,900 | 72.8 | 65.2 | 0 |
+| More building, borrowed | 238 | 89.6 | 86.0 | $102,600 | 71.1 | 63.6 | 48 |
+| More building, paid by tax | 112 | 89.6 | 86.0 | $126,600 | 73.0 | 65.3 | 3 |
+| Cut building | 48 | 89.6 | 86.0 | $122,800 | 72.9 | 65.3 | 0 |
 
 - Borrowing helps at first and hurts later. Building pays off if it is paid for.
 - **Cutting health makes the country richer but costs lives.** In one typical future, cutting 1% leaves about 107,000 fewer people alive after 50 years.
+- **Happy years** are length x quality of life: 80 years at 70 out of 100 is 56 happy years. They catch what income and happiness alone miss.
+  Cutting health leaves people richer in all 100 versions, less happy in 57, and with fewer happy years in 92.
 - **Education is slow.** In the same future, more education paid for by tax lowers income for over 10 years, then lifts it by about 2% after 50, once
   the children taught have become workers. Cutting it looks nearly free for 10 years.
 - Going broke (debt above 250% of GDP) counts as the worst income. The direction of each link is built in, so these runs show the size of

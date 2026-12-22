@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0
+
+- Happiness: income, length of life, jobs and falling income move it. Scored out of 100.
+- Happy years (life expectancy x happiness) show the harm of cutting health, which income and happiness alone mostly miss.
+- Recorded that these links have the wrong direction for Australia since 2011: real happiness fell while they say it should have risen.
+- `npm run policies` now prints results and comparisons as two tables.
+
 ## 0.12.0
 
 - Education is a new dial: money changes what 5 to 21 year olds learn, which changes income once they are workers. Each age group is followed.

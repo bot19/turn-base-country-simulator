@@ -1,6 +1,7 @@
 import { nextBirthRate, type BirthRateRule } from "./birth-rate.ts";
 import type { PopulationRules } from "./calibrate.ts";
 import { extraInterest, nextDebt, type DebtCosts } from "./economy.ts";
+import { nextHappiness, type HappinessRules } from "./happiness.ts";
 import { mean, sum, total, type BySex } from "./history.ts";
 import { nextLessons, workersLessons, type Lessons } from "./education.ts";
 import { applyRule, type LinearRule } from "./least-squares.ts";
@@ -49,6 +50,10 @@ export type CountryState = {
   usualSchooling: number;
   /** The same now. The part above or below usual comes from education spending choices. */
   schooling: number;
+  /** Average answer to "how good is your life, from 0 to 10?" Nothing depends on it yet. */
+  happiness: number;
+  /** % that income per person fell this year. 0 if it grew. */
+  incomeDrop: number;
   debt: number;
   /** Debt a year earlier, which set this year's interest bill. */
   debtBefore: number;
@@ -70,6 +75,7 @@ export type CountryRules = {
   crisisSpending: number;
   policies: PolicyRules;
   debtCosts: DebtCosts;
+  happiness: HappinessRules;
 };
 
 /** Tested: learned from 1991-2010 in the learning countries. See docs/economy-test.md. */
@@ -128,15 +134,18 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const balance = underlying + applyRule(rules.budget, { level: underlying, growth, growthBefore: state.growth }) - crisisCost
     + budgetEffect(dials) - extraInterest(state.debt, rules.debtCosts);
 
+  const now = {
+    wealth: state.wealth * (1 + personGrowth / 100), lifeExpectancy: lives,
+    unemployment: Math.min(Math.max(jobless, 0), 100), incomeDrop: Math.max(-personGrowth, 0),
+  };
   return {
+    ...now, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
     works: nextWorks(state.works, dials.building, growth), worksBefore: state.works,
-    care, lifeExpectancy: lives, extraYears, lessons, schooling, usualSchooling: state.usualSchooling,
+    care, extraYears, lessons, schooling, usualSchooling: state.usualSchooling,
     usualUnemployment: state.usualUnemployment,
     birthRates: [...state.birthRates.slice(1), birthRate],
     personGrowth: [...state.personGrowth.slice(1), usualPersonGrowth],
-    wealth: state.wealth * (1 + personGrowth / 100),
-    unemployment: Math.min(Math.max(jobless, 0), 100),
     debt: nextDebt(state.debt, balance, growth, outside.prices, rules.debtLeak),
   };
 }
