@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.0
+
+- Migration uses the real ABS figures up to June 2026, then 235,000 a year (was 230,000 throughout, which missed about 330,000 people).
+- Health care now gets dearer over time, on top of ageing. Half of Treasury's figure is charged in a typical version, because the budget rule already includes some of it.
+- With no action, 47 of 100 versions go broke within 50 years, up from 35. Raising tax by 1% of GDP cuts that to 4.
+- "Older per 100 workers" is now "over-65s per 100 aged 15-64", which is what it always measured.
+- Australia 2011-2023: the average debt miss fell from 10.77 to 10.21 points of GDP, and GDP per person from $540 to $530.
+
 ## 0.16.0
 
 - Ageing now costs the budget: more pensions, health and aged care, less any saving on schools. Superannuation shrinks the age pension over time.

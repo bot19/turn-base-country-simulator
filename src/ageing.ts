@@ -17,10 +17,15 @@ export const ageSpending = (p: BySex, pension = 1) =>
   (sum(range(0, OLDEST).map((age) =>
     (spendingAt(age) - (age >= PENSION_AGE ? PENSION * (1 - pension) : 0)) * (p.female[age] + p.male[age]))) / total(p)) * 100;
 
+/** What the federal government spends on health, in % of GDP. Treasury, 2025-26. */
+const HEALTH = 4;
+/** Extra cost of health care, in % of GDP, once care for a person of any given age costs `price` times what it did at the start, against GDP per person. */
+export const dearerHealth = (price: number) => HEALTH * (price - 1);
+
 const FIRST_WORKING = 15, LAST_WORKING = 64, YEARS_AHEAD = 10;
 const between = (p: BySex, from: number, to: number) => sum(SEXES.map((sex) => sum(p[sex].slice(from, to + 1))));
 
-/** People aged 65 and over for every 100 of working age. */
+/** People aged 65 and over for every 100 aged 15 to 64, whether or not they work. */
 export const olderPerHundred = (p: BySex) => (between(p, LAST_WORKING + 1, OLDEST) / between(p, FIRST_WORKING, LAST_WORKING)) * 100;
 
 /**

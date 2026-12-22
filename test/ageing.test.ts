@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ageSpending, migrationNeed, olderPerHundred } from "../src/ageing.ts";
-import { australiaIn, australiaRules } from "../src/australia.ts";
+import { ageSpending, dearerHealth, migrationNeed, olderPerHundred } from "../src/ageing.ts";
+import { australiaIn, australiaRules, ordinaryMigration } from "../src/australia.ts";
 import { SEXES, sum, type BySex } from "../src/history.ts";
 import { MIX, byKind } from "../src/newcomers.ts";
 import { ageOneYear } from "../src/population.ts";
 import { play } from "../src/sandbox.ts";
-import { typical } from "../src/versions.ts";
+import { RANGES, typical } from "../src/versions.ts";
 import { dice } from "../src/world-events.ts";
 
 const start = australiaIn(2023, { balance: -1, debt: 49, debtBefore: 50 });
@@ -17,7 +17,7 @@ const run = (change = 0, settings = typical) =>
 const workers = (p: BySex) => sum(SEXES.map((sex) => sum(p[sex].slice(15, 65))));
 
 test("50,000 more or fewer migrants change ageing about as much as Treasury says", () => {
-  // 2026 Intergenerational Report, table A4.2, 2065-66: 2.4 fewer older people per 100 workers, or 2.8 more.
+  // 2026 Intergenerational Report, table A4.2, 2065-66: 2.4 fewer over-65s per 100 aged 15-64, or 2.8 more.
   const usual = olderPerHundred(run().at(-1)!.population);
   const fewer = usual - olderPerHundred(run(50).at(-1)!.population), more = olderPerHundred(run(-50).at(-1)!.population) - usual;
   assert.ok(Math.abs(fewer - 2.4) < 0.7, `${fewer}`);
@@ -48,4 +48,16 @@ test("bringing in the number needed keeps the number of workers steady", () => {
 test("Australia needs almost no migrants today to keep its number of workers, but many once births have been low for decades", () => {
   assert.ok(start.migrationNeed < 30_000);
   assert.ok(run()[19].migrationNeed > 100_000);
+});
+test("health care getting dearer costs up to 1.5% of GDP after 40 years, on top of ageing", () => {
+  // 2026 Intergenerational Report: federal health spending rises by 2.2% of GDP by 2065-66, two thirds of it not from ageing.
+  const all = dearerHealth(run(0, { ...typical, healthPriceRise: RANGES.healthPriceRise[2] })[39].healthPrice), half = dearerHealth(run()[39].healthPrice);
+  assert.ok(Math.abs(all - 1.5) < 0.2, `${all}`);
+  assert.ok(half > 0.4 && half < all, `${half}`);
+  const steady = run(0, { ...typical, healthPriceRise: 0 }).at(-1)!, usual = run().at(-1)!;
+  assert.ok(usual.debt > steady.debt + 10 && Math.abs(usual.ageingCost - steady.ageingCost) < 0.1);
+});
+test("real migration is used up to 2026, then the long-run figure", () => {
+  assert.equal(ordinaryMigration(2024), 429_160);
+  assert.equal(ordinaryMigration(2027), 235_000);
 });

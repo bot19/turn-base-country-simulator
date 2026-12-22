@@ -1,10 +1,10 @@
-import { USUAL_MIGRATION, australiaIn, australiaRules } from "./australia.ts";
+import { USUAL_MIGRATION, australiaIn, australiaRules, ordinaryMigration } from "./australia.ts";
 import { stepCountry, type CountryState } from "./country.ts";
 import { NO_CHANGE, type Choices } from "./policies.ts";
 import type { Settings } from "./versions.ts";
 import { VULNERABILITY, rollEvents, shockOn, type WorldEvent } from "./world-events.ts";
 
-/** Migration and price rises in an ordinary year. Assumed. */
+/** Migration and price rises in an ordinary year, in the long run. The price rise is assumed. */
 export const ORDINARY = { netMigration: USUAL_MIGRATION, prices: 2.5 };
 
 /** Debt (% of GDP) at which nobody will lend any more and the game ends. Assumed: a little above Japan, the most indebted rich country. */
@@ -28,7 +28,7 @@ export function play(
     const year = state.year + 1;
     events = rollEvents(events, year, random);
     const shock = shockOn(VULNERABILITY.AUS, events, year, settings.shockStrength);
-    state = stepCountry(state, { netMigration: ORDINARY.netMigration * shock.migration, prices: ORDINARY.prices, shock }, rules, govern(state));
+    state = stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock }, rules, govern(state));
     turns.push({ state, events });
     if (isBroke(state)) break;
   }

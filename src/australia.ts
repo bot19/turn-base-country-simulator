@@ -32,7 +32,7 @@ export function australiaRules(settings: Settings = typical, knownTo = 2010): Co
   learned ??= {
     birthRate: learnRule(births, usable(births, learning, ["wealth"], 1991, 2010), 1991, 2010, { causes: ["wealth"], momentum: true }),
     growth: learnEconomyRule(economy, learning, 1991, 2010, KINDS.growth, ["recent", "workers"]),
-    budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, ageCost: 0, pensionFade: 0, crisisSpending: 0, 
+    budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, ageCost: 0, pensionFade: 0, healthPriceRise: 0, crisisSpending: 0, 
     policies: { taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0, schoolYears: 0, schoolReturn: 0, newcomerReturn: 0 },
     debtCosts: { interestRate: 0, riskPremium: 0, crowding: 0 },
     happiness: { incomeJoy: 0, lifeJoy: 0, joblessPain: 0, slumpPain: 0, crimePain: 0, strainPain: 0 },
@@ -53,8 +53,12 @@ const SCHOOLING = 12.9;
 /** Average answer in 2022-2024, World Happiness Report. Used for every start year. */
 const HAPPINESS = 6.97;
 
-/** Ordinary yearly migration. Assumed. */
-export const USUAL_MIGRATION = 230_000;
+/** Long-run yearly migration. Treasury's assumption in its 2026 Intergenerational Report, close to the 20-year average of 242,000. */
+export const USUAL_MIGRATION = 235_000;
+/** What really happened after the sandbox's starting year, in years to 30 June. ABS Overseas Migration, 2025-26 release. */
+const RECENT_MIGRATION: Record<number, number> = { 2024: 429_160, 2025: 301_480, 2026: 286_410 };
+/** Migration in `year` if nothing unusual happens and no policy changes. */
+export const ordinaryMigration = (year: number) => RECENT_MIGRATION[year] ?? USUAL_MIGRATION;
 
 /** Australia as it really was in `year`. The budget figures need the IMF download. */
 export const australiaIn = (year: number, budget = { balance: real("balance", year), debt: real("debt", year), debtBefore: real("debt", year - 1) }): CountryState => ({
@@ -65,7 +69,7 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0,
   care: 0, extraYears: 0, lifeExpectancy: lifeExpectancy(yearOf(loadHistory("australia"), year).mortality),
   lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, happiness: HAPPINESS, incomeDrop: 0,
-  usualAgeSpending: ageSpending(yearOf(loadHistory("australia"), year).population), ageingCost: 0, pension: 1,
+  usualAgeSpending: ageSpending(yearOf(loadHistory("australia"), year).population), ageingCost: 0, pension: 1, healthPrice: 1,
   migrationNeed: migrationNeed(yearOf(loadHistory("australia"), year).population, yearOf(loadHistory("australia"), year).mortality, australiaRules(typical, year).population.migrationShare),
   waiting: usualWaiting(USUAL_MIGRATION), usualWaiting: usualWaiting(USUAL_MIGRATION), newcomerJobless: 0, newcomerCost: 0, crime: 1,
   refugeesBefore: (usualWaiting(USUAL_MIGRATION).refugees / total(yearOf(loadHistory("australia"), year).population)) * 100,

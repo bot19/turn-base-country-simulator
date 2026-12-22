@@ -32,6 +32,7 @@ export const RANGES = {
   strainPain: [0, 0.02, 0.06],
   ageCost: [0.7, 1, 1.2],
   pensionFade: [0.005, 0.014, 0.018],
+  healthPriceRise: [0, 0.004, 0.008],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -49,7 +50,7 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   ...rules,
   growth: { ...rules.growth, base: rules.growth.base + s.growthShift },
   jobs: { perPointOfGrowth: s.joblessPerPoint, recovery: s.jobsRecovery },
-  ageCost: s.ageCost, pensionFade: s.pensionFade, debtLeak: s.debtLeak, crisisSpending: s.crisisSpending,
+  ageCost: s.ageCost, pensionFade: s.pensionFade, healthPriceRise: s.healthPriceRise, debtLeak: s.debtLeak, crisisSpending: s.crisisSpending,
   policies: {
     taxDamage: s.taxDamage, taxRecovery: s.taxRecovery, spendingBoost: s.spendingBoost, buildingReturn: s.buildingReturn,
     livesSaved: s.livesSaved, healthReturn: s.healthReturn, schoolYears: s.schoolYears, schoolReturn: s.schoolReturn, newcomerReturn: s.newcomerReturn,

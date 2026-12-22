@@ -1,4 +1,4 @@
-import { ageSpending, migrationNeed } from "./ageing.ts";
+import { ageSpending, dearerHealth, migrationNeed } from "./ageing.ts";
 import { nextBirthRate, type BirthRateRule } from "./birth-rate.ts";
 import type { PopulationRules } from "./calibrate.ts";
 import { extraInterest, nextDebt, type DebtCosts } from "./economy.ts";
@@ -75,6 +75,8 @@ export type CountryState = {
   pension: number;
   /** Extra cost since then: more pensions, health and aged care, less any saving on schools. % of GDP. */
   ageingCost: number;
+  /** Cost of health care for a person of any given age, against GDP per person, where 1 is the start. */
+  healthPrice: number;
   /** Migrants needed each year to stop the number of working-age people falling. Advice only: nothing follows it by itself. */
   migrationNeed: number;
   /** `waiting` as a % of the population. */
@@ -102,6 +104,9 @@ export type CountryRules = {
   ageCost: number;
   /** Share by which the age pension shrinks each year, against GDP per person, as superannuation replaces it. */
   pensionFade: number;
+  /** Share by which health care gets dearer each year, faster than incomes: new treatments, better care, wages.
+   * Only the part the budget rule does not already allow for: it was learned from years when health care was getting dearer too. */
+  healthPriceRise: number;
   /** Extra deficit for each point of growth lost to a shock. */
   crisisSpending: number;
   policies: PolicyRules;
@@ -175,15 +180,16 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const jobless = othersJobless + rules.jobs.perPointOfGrowth * (growth - usualGrowth)
     + rules.jobs.recovery * (state.usualUnemployment - othersJobless) + newcomerJobless;
 
-  // Policies, ageing and interest are kept apart, or the budget rule would treat them as passing blips and undo them.
+  // Policies, ageing, dearer health care and interest are kept apart, or the budget rule would treat them as passing blips and undo them.
   const underlying = state.balance + state.crisisCost - budgetEffect(state.dials) + state.newcomerCost + state.ageingCost
-    + extraInterest(state.debtBefore, rules.debtCosts);
+    + dearerHealth(state.healthPrice) + extraInterest(state.debtBefore, rules.debtCosts);
   const crisisCost = Math.max(-outside.shock.budget * rules.crisisSpending, state.crisisCost / 2);
   const newcomerCost = budgetCostOf(waitingNow) + (arrivals.refugees / total(population)) * dials.support;
   const pension = state.pension * (1 - rules.pensionFade);
   const ageingCost = rules.ageCost * (ageSpending(population, pension) - state.usualAgeSpending);
+  const healthPrice = state.healthPrice * (1 + rules.healthPriceRise);
   const balance = underlying + applyRule(rules.budget, { level: underlying, growth, growthBefore: state.growth }) - crisisCost
-    + budgetEffect(dials) - newcomerCost - ageingCost - extraInterest(state.debt, rules.debtCosts);
+    + budgetEffect(dials) - newcomerCost - ageingCost - dearerHealth(healthPrice) - extraInterest(state.debt, rules.debtCosts);
 
   const unemployment = Math.min(Math.max(jobless, 0), 100);
   // Crime follows this year's jobs, but refugees who were already here last year.
@@ -200,7 +206,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     ...now, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
     works: nextWorks(state.works, dials.building, growth), worksBefore: state.works,
-    ageingCost, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),
+    ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),
     waiting, usualWaiting, newcomerJobless, newcomerCost, refugeesBefore: refugeeShare(state),
     care, extraYears, lessons, schooling, usualSchooling: state.usualSchooling,
     usualUnemployment: state.usualUnemployment,

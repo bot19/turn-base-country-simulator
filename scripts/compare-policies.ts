@@ -2,7 +2,8 @@
 // Usage: npm run policies -- 7   (any whole number picks different futures)
 import { olderPerHundred } from "../src/ageing.ts";
 import { range, total } from "../src/history.ts";
-import { ORDINARY, doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
+import { ordinaryMigration } from "../src/australia.ts";
+import { doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
 import { educationScore } from "../src/education.ts";
 import { happinessScore, happyYears } from "../src/happiness.ts";
 import { MIX, byKind, crimeScore } from "../src/newcomers.ts";
@@ -19,7 +20,7 @@ const twice = (choices: Choices): Governor => (s) => (s.year < FIRST + 2 ? choic
 const everyone = (thousands: number): Choices => byKind((kind) => thousands * MIX[kind]);
 /** Moves total migration towards the number that keeps the workforce steady, in the usual mix. */
 const followNeed: Governor = (s) => {
-  const wanted = Math.min(Math.max((s.migrationNeed - ORDINARY.netMigration) / 1000, -200), 200);
+  const wanted = Math.min(Math.max((s.migrationNeed - ordinaryMigration(s.year + 1)) / 1000, -200), 200);
   const step = Math.min(Math.max(wanted - (s.dials.skilled + s.dials.family + s.dials.refugees), -50), 50);
   return everyone(step);
 };
@@ -68,7 +69,7 @@ table((name) => ({
   "health /100": healthScore(Number(middleOf(name, lifeExpectancy, 3))).toFixed(1),
   "education /100": middleOf(name, (t) => educationScore(end(t).schooling), 1),
   "GDP per person ($000)": middleOf(name, income, 1),
-  "older per 100 workers": middleOf(name, (t) => olderPerHundred(end(t).population), 0),
+  "over-65s per 100 aged 15-64": middleOf(name, (t) => olderPerHundred(end(t).population), 0),
   "crime /100": middleOf(name, crime, 1),
   "happiness /100": middleOf(name, happiness, 2),
   "people (m)": middleOf(name, (t) => total(end(t).population) / 1e6, 1),
