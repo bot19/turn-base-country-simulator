@@ -3,9 +3,9 @@ import type { PopulationRules } from "./calibrate.ts";
 import { extraInterest, nextDebt, type DebtCosts } from "./economy.ts";
 import { mean, sum, total, type BySex } from "./history.ts";
 import { applyRule, type LinearRule } from "./least-squares.ts";
-import { stepPopulation } from "./population.ts";
+import { lifeExpectancy, stepPopulation } from "./population.ts";
 import {
-  NO_CHANGE, POLICY_MEMORY, applyChanges, budgetEffect, checkChoices, demandGrowth, nextWorks, type Choices, type Dials, type PolicyRules,
+  NO_CHANGE, POLICY_MEMORY, applyChanges, budgetEffect, checkChoices, demandGrowth, nextCare, nextWorks, type Choices, type Dials, type PolicyRules,
 } from "./policies.ts";
 import type { Shock } from "./world-events.ts";
 
@@ -32,10 +32,16 @@ export type CountryState = {
   dials: Dials;
   /** Yearly changes to them whose effects are still arriving, oldest first. */
   dialChanges: Dials[];
-  /** Roads, rail and hospitals beyond what the starting budget would have built, in % of GDP. */
+  /** Public works beyond what the starting budget would have built, in % of GDP. */
   works: number;
   /** The same a year earlier. New works start paying off the year after they are built. */
   worksBefore: number;
+  /** Quality of health care compared with the start. See `nextCare`. */
+  care: number;
+  /** Years a newborn can expect to live. */
+  lifeExpectancy: number;
+  /** The part of that which comes from health spending choices. */
+  extraYears: number;
   debt: number;
   /** Debt a year earlier, which set this year's interest bill. */
   debtBefore: number;
@@ -68,13 +74,20 @@ export const workingAge = (p: BySex) => ((sum(p.female.slice(15, 65)) + sum(p.ma
 /** Moves the country forward one year. Pure: same inputs always give the same result. */
 export function stepCountry(state: CountryState, outside: Outside, rules: CountryRules, choices: Choices = NO_CHANGE): CountryState {
   const changes = checkChoices(state.dials, choices);
+  const dials = applyChanges(state.dials, changes);
   const year = state.year + 1;
+
+  const care = nextCare(state.care, dials.health);
+  const usualMortality = rules.population.mortalityIn(year);
+  const deathRates = (rates: number[]) => rates.map((rate) => rate * Math.exp(-rules.policies.livesSaved * care));
+  const mortality = { female: deathRates(usualMortality.female), male: deathRates(usualMortality.male) };
+  const lives = lifeExpectancy(mortality), extraYears = lives - lifeExpectancy(usualMortality);
 
   const birthRate = nextBirthRate(rules.birthRate, state.birthRates, { wealth: state.wealth });
   const level = birthRate / sum(rules.population.fertility);
   const { population } = stepPopulation(state.population, {
     fertility: rules.population.fertility.map((rate) => rate * level),
-    mortality: rules.population.mortalityIn(year),
+    mortality,
     netMigration: outside.netMigration, migrationShare: rules.population.migrationShare,
   });
 
@@ -83,10 +96,10 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   });
   // Government borrowing uses up savings that would have built businesses. It is slow, so it costs income but not jobs.
   const crowdedOut = rules.debtCosts.crowding * (state.debt - state.debtBefore);
-  // Better roads and rail make everyone's work go further. Also slow, so also not counted as jobs.
-  const paidOff = rules.policies.buildingReturn * (state.works - state.worksBefore);
+  // Better roads and healthier people make work go further. Also slow, so also not counted as jobs.
+  const paidOff = rules.policies.buildingReturn * (state.works - state.worksBefore)
+    + rules.policies.healthReturn * (extraYears - state.extraYears);
   const usualGrowth = ((1 + usualPersonGrowth / 100) * (total(population) / total(state.population)) - 1) * 100 - crowdedOut + paidOff;
-  const dials = applyChanges(state.dials, changes);
   const dialChanges = [...state.dialChanges, changes].slice(-POLICY_MEMORY);
   const growth = usualGrowth + outside.shock.growth + demandGrowth(dialChanges, rules.policies);
   const personGrowth = ((1 + growth / 100) / (total(population) / total(state.population)) - 1) * 100;
@@ -105,6 +118,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   return {
     year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
     works: nextWorks(state.works, dials.building, growth), worksBefore: state.works,
+    care, lifeExpectancy: lives, extraYears,
     usualUnemployment: state.usualUnemployment,
     birthRates: [...state.birthRates.slice(1), birthRate],
     personGrowth: [...state.personGrowth.slice(1), usualPersonGrowth],

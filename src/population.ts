@@ -17,6 +17,20 @@ const GIRL_SHARE = 100 / 205;
 /** Turns a death rate (deaths per person-year) into the chance of dying within the year. */
 const chanceOfDying = (rate: number) => rate / (1 + rate / 2);
 
+/** Years a newborn would live if today's death rates never changed. Average of girls and boys. */
+export function lifeExpectancy(mortality: BySex): number {
+  const years = SEXES.map((sex) => {
+    let alive = 1, lived = 0;
+    for (const age of range(0, OLDEST - 1)) {
+      const died = alive * chanceOfDying(mortality[sex][age]);
+      lived += alive - died / 2;
+      alive -= died;
+    }
+    return lived + alive / mortality[sex][OLDEST];
+  });
+  return sum(years) / years.length;
+}
+
 /** Ages everyone by one year, removing deaths. Newborns are added separately. */
 export function ageOneYear(population: BySex, mortality: BySex) {
   const next: BySex = { female: Array(OLDEST + 1).fill(0), male: Array(OLDEST + 1).fill(0) };

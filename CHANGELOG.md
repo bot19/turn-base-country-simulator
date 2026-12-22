@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0
+
+- Health replaces the vague "services" dial: spending changes death rates slowly, which changes life expectancy, population and income.
+- Health is scored out of 100.
+- The sandbox learns births, deaths and migrant ages up to its 2023 start. Life expectancy used to jump by 1.5 years in the first year.
+- New systems are now judged by common-sense tests, with history as an alarm only.
+
 ## 0.10.0
 
 - Public spending: services and building can be raised or cut each year. Building pays off slowly and wears out.

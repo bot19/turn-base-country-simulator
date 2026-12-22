@@ -1,17 +1,17 @@
 import { sum } from "./history.ts";
 
-/** What a government can turn up or down. Building is roads, rail and hospitals; services is everyday spending such as health and welfare. */
-export const DIALS = ["tax", "services", "building"] as const;
+/** What a government can turn up or down. Building is roads, rail and hospital buildings; health is running hospitals, doctors and medicines. */
+export const DIALS = ["tax", "health", "building"] as const;
 export type Dials = Record<(typeof DIALS)[number], number>;
 
 /** This year's changes, in % of GDP. Each stays until changed again. Anything left out is unchanged. */
 export type Choices = Partial<Dials>;
 export const NO_CHANGE: Choices = {};
-export const UNTOUCHED: Dials = { tax: 0, services: 0, building: 0 };
+export const UNTOUCHED: Dials = { tax: 0, health: 0, building: 0 };
 
 /** Assumed limits. The evidence comes from modest changes, and rich countries spend only about 3% of GDP on building. */
 export const LIMITS: Record<keyof Dials, { perYear: number; total: number }> = {
-  tax: { perYear: 2, total: 10 }, services: { perYear: 2, total: 10 }, building: { perYear: 1, total: 2 },
+  tax: { perYear: 2, total: 10 }, health: { perYear: 1, total: 3 }, building: { perYear: 1, total: 2 },
 };
 
 /** Checks the choices and fills in the ones left out. */
@@ -28,10 +28,10 @@ export function checkChoices(now: Dials, choices: Choices): Dials {
   return changes;
 }
 export const applyChanges = (now: Dials, change: Dials): Dials =>
-  ({ tax: now.tax + change.tax, services: now.services + change.services, building: now.building + change.building });
+  ({ tax: now.tax + change.tax, health: now.health + change.health, building: now.building + change.building });
 
 /** What the dials add to the budget balance, before any effect on growth. */
-export const budgetEffect = ({ tax, services, building }: Dials) => tax - services - building;
+export const budgetEffect = ({ tax, health, building }: Dials) => tax - health - building;
 
 export type PolicyRules = {
   /** % of GDP lost by the second year, for each 1% of GDP of extra tax. */
@@ -40,8 +40,12 @@ export type PolicyRules = {
   taxRecovery: number;
   /** % of GDP gained by the second year, for each 1% of GDP of extra spending. It fades over the following four. */
   spendingBoost: number;
-  /** Yearly income from each 1 of extra roads, rail and hospitals. */
+  /** Yearly income from each 1 of extra public works. */
   buildingReturn: number;
+  /** % fewer deaths at every age, for each 1% more spent on health. */
+  livesSaved: number;
+  /** % more income for each extra year of life. */
+  healthReturn: number;
 };
 
 const HIT_YEARS = 2, FADE_YEARS = 4;
@@ -58,9 +62,19 @@ export const pulse = (changes: number[], size: number, fades: number): number =>
 /** Points of growth from people and businesses having more or less to spend. This part moves jobs. */
 export const demandGrowth = (changes: Dials[], rules: PolicyRules) =>
   pulse(changes.map((c) => c.tax), -rules.taxDamage, rules.taxRecovery)
-  + pulse(changes.map((c) => c.services + c.building), rules.spendingBoost, 1);
+  + pulse(changes.map((c) => c.health + c.building), rules.spendingBoost, 1);
 
 /** Share of public buildings, roads and rail that wears out each year. */
 const WEAR = 0.045;
 /** Extra public works in % of GDP. They wear out, shrink beside a growing economy, and need steady spending to keep. */
 export const nextWorks = (works: number, building: number, growth: number) => (works * (1 - WEAR)) / (1 + growth / 100) + building;
+
+/** Everything Australia spends on health, public and private, in % of GDP. */
+const HEALTH_SPENDING = 10;
+/** Share of the gap closed each year: hospitals and staff take time to build up or run down. */
+const CARE_SPEED = 0.2;
+/** Quality of care compared with the start (0 is the same, 0.1 is about 10% more), moving slowly to what the budget pays for. */
+export const nextCare = (care: number, health: number) => care + CARE_SPEED * (Math.log(1 + health / HEALTH_SPENDING) - care);
+
+/** Health out of 100: 0 is an average life of 50 years, 100 is a life of 100 years. */
+export const healthScore = (lifeExpectancy: number) => Math.min(Math.max((lifeExpectancy - 50) * 2, 0), 100);

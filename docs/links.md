@@ -24,7 +24,8 @@
 | Tax → budget balance | Assumed | A rise of 1% of GDP adds 1% of GDP a year, less what slower growth costs. The extra is saved unless spending is raised too |
 | Spending → growth, short run | Researched | See below |
 | Building → growth, long run | Researched | See below |
-| Services → anything lasting | Missing | See known problems |
+| Health spending → death rates | Researched | See below |
+| Longer lives → income | Assumed | See below. The studies disagree |
 
 ## Uncertain numbers are ranges
 
@@ -42,6 +43,8 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Share of that loss won back over the next four years | 0 | 0.5 | 1 |
 | GDP gained by year two per 1% of GDP of extra spending (%) | 0.1 | 0.5 | 1 |
 | Yearly income from each extra 1 of public works | 0.04 | 0.16 | 0.22 |
+| Fewer deaths per 1% more spent on health (%) | 0.1 | 0.3 | 1 |
+| Extra income per extra year of life (%) | 0 | 0.4 | 2 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -69,7 +72,9 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 
 ## Spending
 
-Two dials. **Services** is everyday spending, such as health and welfare. **Building** is roads, rail and hospitals.
+Two dials. **Health** is running hospitals, doctors and medicines. **Building** is roads, rail and hospital buildings.
+The order is borrowed from [International Futures](https://ifs.du.edu/ifs/help/understand/sociopolitical/equations/policygov.html): money, then
+service, then people, then the economy. The 0-100 scores and slow reactions are borrowed from [Democracy 4](https://www.positech.co.uk/democracy4/modding.html).
 
 - **Short run, both:** [IMF working paper 15/95](https://infrastructuregovern.imf.org/content/dam/PIMA/Knowledge-Hub/Publications/pubdocuments/The%20Macroeconomic%20Effects%20of%20Public%20Investment%20Evidence%20from%20Advanced%20Economies.pdf)
   finds an extra 1% of GDP of building lifts output 0.4% in the same year, and says this matches spending in general.
@@ -82,7 +87,22 @@ Two dials. **Services** is everyday spending, such as health and welfare. **Buil
   We use 0.16, which makes a lasting 1% rise add about 2.3% to income in the end, near the 2.5% in the IMF paper's model.
   The low end is a quarter of that, because the paper finds countries that waste money get about a quarter of the benefit.
 - **Wear:** 4.5% a year, from the [IMF's figure for rich countries](https://infrastructuregovern.imf.org/content/dam/PIMA/Knowledge-Hub/dataset/InvestmentandCapitalStockDatabaseUserManualandFAQ_May2021.pdf).
-- **Limits:** services 2% of GDP a year and 10% in total; building 1% a year and 2% in total. Assumed. Rich countries spend about 3% on building.
+- **Limits:** health 1% of GDP a year and 3% in total; building 1% a year and 2% in total. Assumed. Rich countries spend about 3% on building.
+
+## Health
+
+- **Spending to lives:** across 35 rich countries, 10% more health spending goes with 3.5 months more life
+  ([OECD 2017](https://www.oecd-ilibrary.org/social-issues-migration-health/health-at-a-glance-2017/what-has-driven-life-expectancy-gains-in-recent-decades-a-cross-country-analysis-of-oecd-member-states_health_glance-2017-5-en), summary only).
+  That is about 3% fewer deaths at every age, so 0.3 per 1%. It is a link, not proof of cause.
+- **Could be much bigger:** an [Australian study](https://research.monash.edu/en/publications/mortality-reductions-from-marginal-increases-in-public-spending-o/) links
+  1% more public spending to 2.2% fewer years of life lost (summary only). Our high end is 1, which is our judgement.
+- **Size:** Australia spends about [10% of GDP](https://www.aihw.gov.au/news-media/media-releases/2025/october/australia-s-health-expenditure-hits-270-5-billion-in-2023-24-10-of-gdp)
+  on health, public and private. So 1% of GDP is about 10% more. The model keeps that 10% fixed.
+- **Speed:** a fifth of the gap closes each year. Assumed. English studies of cuts after 2010 saw effects within about five years.
+- **Longer lives to income is disputed:** [one well-known study](https://www.nber.org/papers/w12269) finds no gain in income per person. International Futures counts a
+  year of life as [0.035 years of schooling](https://ifs.du.edu/ifs/help/understand/health/forward/productivity.html); at an assumed 10% per year of schooling that is
+  about 0.4%. The high end is our judgement.
+- **Score:** 0 is an average life of 50 years, 100 is 100 years. Assumed scale.
 
 ## Tax
 
@@ -123,8 +143,10 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Saudi Arabia in 2009 is too mild** because an oil crash hit at the same time. The dice can combine them; the table does not.
 - **Indonesia recovers from a pandemic too fast.**
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
-- **Cutting services looks free.** It only lowers debt, so it raised income in all 100 versions. Real cuts hurt health, schooling and happiness, which are
-  not modelled yet. This must be fixed before an AI governs, or it will cut everything.
+- **Cutting health still raises income** in all 100 versions, because it lowers debt. The cost is shorter lives. An AI told only to maximise income
+  would cut it, so the goal must count people's lives and happiness.
+- **Ageing does not raise the need for health care yet.** Older countries need more spending to stand still.
+- **Pandemics do not cause deaths yet,** only lost income and migration.
 - **Building never fails or runs late.** Dice for this come with the disaster-protection step.
 - **Debt in 2011-2023 is too low** (33% in 2023, really 49%), because deficits and the leak were both bigger than before 2011.
 - **Nothing pushes back:** the government never changes course, so debt keeps climbing and feeds on its own interest. Tax and spending can now be changed, but nobody decides to.

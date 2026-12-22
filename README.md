@@ -4,10 +4,12 @@ A sandbox country, loosely following real-world rules, for an AI to govern one y
 Each system is tested alone against real history before it is linked to others.
 
 **Status:** Australia runs one year at a time with six linked systems: population, birth rates, growth, jobs,
-budget and debt. Random world events hit it. Tax and public spending can be changed.
+budget and debt. Random world events hit it. Tax, health spending and building can be changed.
 There is no AI governor yet.
 
 **Goal:** a believable country where choices have sensible consequences. It is not a forecast.
+New systems are judged by common-sense tests, such as "do people die younger if health is cut?". Real history is an alarm for
+anything wildly off, not a score to chase.
 
 ## Run it
 
@@ -103,26 +105,26 @@ Because many numbers are uncertain, the sandbox also plays 100 versions of Austr
 
 Every link is labelled tested, researched or assumed in [docs/links.md](docs/links.md), with known problems.
 
-## Policies: tax and spending
+## Policies: tax, health and building
 
-A government can change three things each year: tax, services (everyday spending) and building (roads, rail, hospitals). Every choice
+A government can change three things each year: tax, health spending and building (roads, rail, hospital buildings). Every choice
 can be replayed against the same world events, so the difference comes from the choice and not from luck. Middle of 100 versions
 after 50 years (`npm run policies`, seed 1), for one change of 1% of GDP in 2024:
 
-| Choice | Debt (% of GDP) | GDP per person | Went broke | Poorer than no change |
+| Choice | Debt (% of GDP) | Life expectancy | GDP per person | Went broke |
 |---|---|---|---|---|
-| No change | 111 | $123,900 | 5 of 100 | - |
-| Cut tax | 227 | $109,800 | 46 | 92 |
-| Raise tax | 46 | $126,000 | 0 | 9 |
-| More services, borrowed | 228 | $109,200 | 46 | 95 |
-| More services, paid by tax | 112 | $123,500 | 5 | 95 |
-| Cut services | 46 | $126,600 | 0 | 0 |
-| More building, borrowed | 219 | $113,300 | 42 | 72 |
-| **More building, paid by tax** | 109 | **$126,900** | 3 | 1 |
-| Cut building | 48 | $122,700 | 0 | 57 |
+| No change | 115 | 89.6 | $122,200 | 5 of 100 |
+| Cut tax | 249 | 89.6 | broke | 50 |
+| Raise tax | 47 | 89.6 | $126,100 | 0 |
+| More health, borrowed | 250 | 89.7 | broke | 51 |
+| More health, paid by tax | 115 | 89.8 | $121,600 | 5 |
+| Cut health | 47 | 89.2 | $127,000 | 0 |
+| More building, borrowed | 242 | 89.6 | $109,400 | 47 |
+| More building, paid by tax | 111 | 89.6 | $125,700 | 4 |
+| Cut building | 49 | 89.6 | $122,900 | 0 |
 
 - Borrowing helps at first and hurts later. Building pays off if it is paid for.
-- **Cutting services looks free, which is wrong.** Health and happiness are not modelled yet.
+- **Cutting health makes the country richer but costs lives.** In one typical future, cutting 1% leaves about 107,000 fewer people alive after 50 years.
 - Going broke (debt above 250% of GDP) counts as the worst income. The direction of each link is built in, so these runs show the size of
   the trade-offs and do not prove them.
 

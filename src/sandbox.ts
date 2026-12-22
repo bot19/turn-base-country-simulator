@@ -21,7 +21,7 @@ export const doNothing: Governor = () => NO_CHANGE;
 export function play(
   years: number, settings: Settings, random: () => number, govern: Governor = doNothing, start = australiaIn(2023),
 ): Turn[] {
-  const rules = australiaRules(settings);
+  const rules = australiaRules(settings, start.year);
   const turns: Turn[] = [];
   let state = start, events: WorldEvent[] = [];
   for (let i = 0; i < years; i++) {
