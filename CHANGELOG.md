@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Birth-rate rule learned from other countries, with data for 159 countries.
+- Test plan and pass mark, fixed before the final test is run.
+
 ## 0.2.0
 
 - Population system for Australia: ageing, births, deaths and migration by single year of age.

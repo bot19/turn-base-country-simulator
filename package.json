@@ -1,6 +1,6 @@
 {
   "name": "turn-base-country-simulator",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,7 +10,10 @@
     "data:australia": "node scripts/fetch-australia.ts",
     "backtest": "node scripts/backtest.ts",
     "test": "node --test 'test/*.test.ts'",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "data:birth-rate": "node scripts/fetch-birth-rate-panel.ts",
+    "birth-rate:choose": "node scripts/choose-birth-rate-rule.ts",
+    "birth-rate:test": "node scripts/test-birth-rate-rule.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
