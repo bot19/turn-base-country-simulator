@@ -1,3 +1,5 @@
+import { PUBLIC_WORKS } from "./crowding.ts";
+
 /** How strongly each part of life moves the average answer to "how good is your life, from 0 to 10?" */
 export type HappinessRules = {
   /** Points for income growing about 2.7 times. Doubling income gives 0.7 of this. */
@@ -14,6 +16,8 @@ export type HappinessRules = {
   strainPain: number;
   /** Points lost when housing costs grow about 2.7 times against incomes. A 10% rise costs a tenth of this. */
   housingPain: number;
+  /** Points lost when roads, rail and public places are 1% more crowded. */
+  crowdPain: number;
 };
 
 export type LivingConditions = {
@@ -28,6 +32,8 @@ export type LivingConditions = {
   strain: number;
   /** Rents and prices compared with incomes, where 1 is the start. */
   housingCost: number;
+  /** Public works beyond what the starting budget would have built for the usual number of people, in % of GDP. */
+  works: number;
 };
 
 /** Happiness out of 10, moved by what changed since last year. */
@@ -38,7 +44,8 @@ export const nextHappiness = (happiness: number, before: LivingConditions, now: 
   - rules.slumpPain * (now.incomeDrop - before.incomeDrop)
   - rules.crimePain * Math.log(now.crime / before.crime)
   - rules.strainPain * (now.strain - before.strain)
-  - rules.housingPain * Math.log(now.housingCost / before.housingCost);
+  - rules.housingPain * Math.log(now.housingCost / before.housingCost)
+  + rules.crowdPain * ((now.works - before.works) / PUBLIC_WORKS) * 100;
 
 export const happinessScore = (happiness: number) => Math.min(Math.max(happiness * 10, 0), 100);
 

@@ -1,11 +1,12 @@
 import { ageSpending, dearerHealth, migrationNeed } from "./ageing.ts";
 import { nextBirthRate, type BirthRateRule } from "./birth-rate.ts";
 import type { PopulationRules } from "./calibrate.ts";
+import { lessonsShared, nextCrowding, worksShared } from "./crowding.ts";
 import { extraInterest, nextDebt, type DebtCosts } from "./economy.ts";
 import { nextHappiness, type HappinessRules } from "./happiness.ts";
 import { nextHousing, type Housing, type HousingRules } from "./housing.ts";
 import { mean, sum, total, type BySex } from "./history.ts";
-import { nextLessons, workersLessons, type Lessons } from "./education.ts";
+import { EDUCATION_SPENDING, nextLessons, workersLessons, type Lessons } from "./education.ts";
 import { applyRule, type LinearRule } from "./least-squares.ts";
 import {
   MIX, addKinds, budgetCostOf, byKind, helpFrom, jobDemand, joblessFrom, joinWaiting, nextCrime, nextWaiting, payEffect, shareOf, stillWaiting, type ByKind, type CrimeRules, type NewcomerRules,
@@ -43,11 +44,13 @@ export type CountryState = Housing & {
   dials: Dials;
   /** Yearly changes to them whose effects are still arriving, oldest first. */
   dialChanges: Dials[];
-  /** Public works beyond what the starting budget would have built, in % of GDP. */
+  /** Public works beyond what the starting budget would have built for the usual number of people, in % of GDP. Extra migrants share what is there, which lowers it. */
   works: number;
   /** The same a year earlier. New works start paying off the year after they are built. */
   worksBefore: number;
-  /** Quality of health care compared with the start. See `nextCare`. */
+  /** % more people than hospitals and schools have staff for, because of extra migrants. Below zero if there are fewer than usual. */
+  crowding: number;
+  /** Quality of health care, once staff have caught up, compared with the start. See `nextCare`. */
   care: number;
   /** Years a newborn can expect to live. */
   lifeExpectancy: number;
@@ -150,7 +153,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
 
   const care = nextCare(state.care, dials.health);
   const usualMortality = rules.population.mortalityIn(year);
-  const deathRates = (rates: number[]) => rates.map((rate) => rate * Math.exp(-rules.policies.livesSaved * care));
+  const deathRates = (rates: number[]) => rates.map((rate) => rate * Math.exp(-rules.policies.livesSaved * (care - state.crowding / 100)));
   const mortality = { female: deathRates(usualMortality.female), male: deathRates(usualMortality.male) };
   const lives = lifeExpectancy(mortality), extraYears = lives - lifeExpectancy(usualMortality);
 
@@ -164,6 +167,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const places = usualPlaces + offered.skilled, skilled = come(places);
   const wars = outside.wars && { ...outside.wars, people: outside.wars.people * outside.shock.migration }, unplanned = wars?.people ?? 0;
   const extra = { ...offered, skilled: skilled - usualSkilled, refugees: offered.refugees + unplanned }, extraMigrants = extra.skilled + extra.family + extra.refugees;
+  const extraPeople = (extraMigrants / total(state.population)) * 100;
   const usualMigration = outside.netMigration - usualPlaces + usualSkilled;
   const usualArrivals = { ...byKind((kind) => MIX[kind] * outside.netMigration), skilled: usualSkilled }, coming = addKinds(usualArrivals, extra);
   const from: Sources = { ...USUAL_SOURCES, ...outside.sources };
@@ -174,7 +178,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     mortality,
     netMigration: 1, migrationShare: migrants, // already people, not shares
   });
-  const lessons = nextLessons(state.lessons, dials.education, rules.policies.schoolYears, population, migrants);
+  const lessons = nextLessons(state.lessons, dials.education - lessonsShared(state.crowding, EDUCATION_SPENDING), rules.policies.schoolYears, population, migrants);
   const schooling = state.usualSchooling + workersLessons(lessons, population);
 
   const arrivals = byKind((kind) => Math.max(coming[kind], 0));
@@ -193,7 +197,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const paidOff = rules.policies.buildingReturn * (state.works - state.worksBefore)
     + rules.policies.healthReturn * (extraYears - state.extraYears)
     + rules.policies.schoolReturn * (schooling - state.schooling)
-    + rules.policies.newcomerReturn * (extraMigrants / total(state.population)) * 100
+    + rules.policies.newcomerReturn * extraPeople
     + payEffect(extra, coming, payOf(from, rules.source), total(state.population)) - (waitingNow - waitingBefore);
   const usualGrowth = ((1 + usualPersonGrowth / 100) * (total(population) / total(state.population)) - 1) * 100 - crowdedOut + paidOff;
   const dialChanges = [...state.dialChanges, changes].slice(-POLICY_MEMORY);
@@ -227,11 +231,12 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     wealth: state.wealth * (1 + personGrowth / 100), lifeExpectancy: lives,
     unemployment, incomeDrop: Math.max(-personGrowth, 0),
     crime, strain: shareOf(waiting, total(population)), housingCost: housing.housingCost,
+    works: nextWorks(state.works, dials.building, growth) - worksShared(extraPeople),
   };
   return {
     ...now, ...housing, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
-    works: nextWorks(state.works, dials.building, growth), worksBefore: state.works,
+    crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works,
     ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),
     unplanned, placesFilled: places > 0 ? skilled / places : 1, waiting, sources, usualWaiting, newcomerJobless, newcomerCost, refugeesBefore: refugeeShare(state),
     care, extraYears, lessons, schooling, usualSchooling: state.usualSchooling,

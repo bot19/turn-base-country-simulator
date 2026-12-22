@@ -1,7 +1,7 @@
 import { OLDEST, range, sum, type BySex } from "./history.ts";
 
 /** Everything Australia spends on education, public and private, in % of GDP. */
-const EDUCATION_SPENDING = 5.5;
+export const EDUCATION_SPENDING = 5.5;
 /** Ages in school, training or university. */
 const FIRST_AGE = 5, LAST_AGE = 21;
 const OLDEST_WORKER = 64;

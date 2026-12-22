@@ -27,6 +27,9 @@
 | Health spending → death rates | Researched | See below |
 | Education spending → schooling | Assumed | See below. The studies disagree |
 | Schooling → income | Researched | See below |
+| Extra migrants → crowded roads → income | Researched | See Crowded services. Both sizes come from studies |
+| Extra migrants → crowded hospitals and schools | Assumed | See Crowded services |
+| Crowding → happiness | Assumed | See Crowded services. Weak evidence |
 | Adults per home → housing cost | Researched | See Housing |
 | Shortage → more building | Assumed | Set to fit one event. See Housing |
 | Public homes → more homes | Researched | See Housing. Half replace private homes |
@@ -205,7 +208,7 @@ Nothing else depends on it.
 
 - **Ages do most of the work:** 63% of our net migrants are 15 to 34.
 - **Checked against the [Productivity Commission](https://assets.pc.gov.au/inquiries/completed/migrant-intake/report/migrant-intake-report.pdf)** (2016, chapter 10).
-  Halving migration leaves income per person 3% lower by 2060. Ours gives 6.1% lower after 50 calm years for 100,000 fewer a year, in the usual mix. That is about twice theirs. It was 4.2% before ageing and dearer health care were charged,
+  Halving migration leaves income per person 3% lower by 2060. Ours gives 5.5% lower after 50 calm years for 100,000 fewer a year, in the usual mix. That is nearly twice theirs. It was 4.2% before ageing and dearer health care were charged,
   because fewer migrants now also means more debt.
   With no migration they get 7% lower. We got 15% in version 0.14.0, partly because our debt climbs and drags on income, so our limit stops well short of that.
 - **Found and fixed:** a change in the share of workers used to build momentum, which nearly doubled its effect (zero migration gave 25% lower).
@@ -358,6 +361,21 @@ Housing cost means rents and prices together, compared with incomes. 100 is the 
   in Britain. With two owners for each renter that is about zero. Our own [birth-rate test](birth-rate-test.md) found no help from it either.
 - **Left out:** interest rates (which the Reserve Bank says matter more than population), price booms and crashes, planning rules, who owns and who rents, homelessness, and smaller households as people age.
 
+## Crowded services
+
+`extra migrants → same roads, hospitals and schools shared by more people → less income, shorter lives, less learning, less happy`, until services catch up.
+Only migration above or below the ordinary level counts. The ordinary budget is assumed to keep up with ordinary growth, so the busy years of 2024-26 do not count as crowded here.
+
+- **Roads, rail and buildings:** public works are worth about 47% of GDP (see Spending), so 1% more people leaves each with 1% less, or 0.47% of GDP. The existing link from works to income then costs 0.075% of income.
+  The Productivity Commission's -0.08 for each 1% (see Migration) is almost the same, though we did not aim for it. Some of that cost may now be counted twice in versions that also use the low end of the range there.
+- **How it heals:** ordinary building is a share of the economy, so more people bring more building. The gap closes by about 7% a year. If migration stays high it settles, and does not vanish.
+- **Hospitals and schools:** a fifth of the staff gap closes each year. Assumed, the same speed as Health. 100,000 more a year costs about two weeks of life after 20 years.
+  This may be too harsh: in [England](https://www.iza.org/publications/dp/9351/the-effects-of-immigration-on-nhs-waiting-times), immigration did not lengthen hospital waits overall, only for a while in poorer areas (search summary only).
+- **Crowding to happiness: weak evidence.** 0.002 points for each 1% more crowded, up to 0.01. Our judgement. Infrastructure Australia expects traffic and crowded trains to cost
+  [$39.8 billion by 2031, up from $19 billion in 2016](https://www.infrastructureaustralia.gov.au/publications/urban-transport-crowding-and-congestion), without more building (search summary only). As lost income that is tiny for happiness, so the typical figure allows for more
+  annoyance than that. Studies of commuting and happiness disagree. It works both ways: more building than needed makes people happier.
+- **Left out:** where people settle. Really most go to a few big cities, so crowding there is worse than the average.
+
 ## Ageing
 
 `fewer births, longer lives → more older people → more pensions, health and aged care → bigger deficit`. Lower income from fewer workers was already modelled.
@@ -423,8 +441,8 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
 - **Cutting health never lowers income** in any of the 100 versions, because it lowers debt. The cost is shorter lives. An AI told only to maximise income
   would cut it. Happiness alone mostly misses it (lower in 32 of 100). Happy years catch it more often (lower in 50); many of the rest would go broke without the cut.
-- **More skilled migration still has too little downside.** Housing now gets dearer, but crowded roads, schools and hospitals are missing. It lowers income and 50-year happiness in none of the 100 versions.
-  Fix this before an AI controls it.
+- **Migration's costs are spread evenly.** Crowding and dearer housing are averages for the whole country, so big cities look better off than they would be.
+- **More building may now look too good.** It raises both income and happiness, and never fails or runs late yet.
 - **Happy years say to take no refugees.** They average over people living here, so they miss what refugees themselves gain: safety, and often their lives.
   Decide how to count this before an AI governs.
 - **Skilled and family migrants have the same ages,** pay gaps never close, and refugees' children are not followed. Australian youth crime figures suggest they matter.

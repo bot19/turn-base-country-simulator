@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.0
+
+- Crowded services: extra migrants share the same roads, hospitals and schools until these catch up. That costs some income, health, learning and happiness.
+- Migration now has a real trade-off. 100,000 more skilled migrants a year lowers happy years in 28 of 100 versions, up from none. More building, paid for by tax, cuts that to none.
+- Building now affects happiness directly, so cutting it no longer looks harmless.
+- Sandbox futures differ from 0.21.0 for the same seed, because a new uncertain number uses up dice rolls.
+
 ## 0.21.0
 
 - Housing: when adults arrive or grow up faster than builders expect, homes get scarce, housing gets dearer and people are less happy. Builders slowly catch up.

@@ -118,25 +118,26 @@ after 50 years (`npm run policies`, seed 1), for one change in 2024, of 1% of GD
 | Raise tax | 130 | 89.6 | 86.0 | $129,400 | 50.9 | 89 | 73.4 | 65.7 | 3 |
 | More health, borrowed | broke | - | - | - | - | 88 | - | - | 90 |
 | More health, paid by tax | broke | - | - | - | - | 89 | - | - | 55 |
-| Cut health | 126 | 89.2 | 86.0 | $130,300 | 50.9 | 89 | 73.3 | 65.4 | 3 |
+| Cut health | 126 | 89.2 | 86.0 | $130,300 | 50.9 | 89 | 73.2 | 65.3 | 3 |
 | More education, borrowed | broke | - | - | - | - | 88 | - | - | 88 |
-| More education, paid by tax | 235 | 89.6 | 88.1 | $113,800 | 50.9 | 89 | 71.9 | 64.4 | 46 |
+| More education, paid by tax | 235 | 89.5 | 88.0 | $113,700 | 50.9 | 89 | 71.9 | 64.4 | 46 |
 | Cut education | 133 | 89.6 | 83.5 | $126,300 | 50.9 | 89 | 73.3 | 65.6 | 7 |
 | More building, borrowed | broke | - | - | - | - | 88 | - | - | 88 |
-| More building, paid by tax | 244 | 89.6 | 86.0 | $111,100 | 50.9 | 89 | 71.8 | 64.3 | 47 |
-| Cut building | 133 | 89.6 | 86.0 | $127,000 | 50.9 | 89 | 73.3 | 65.7 | 5 |
+| More building, paid by tax | 244 | 89.5 | 86.0 | $111,100 | 50.9 | 89 | 72.9 | 65.3 | 47 |
+| Cut building | 133 | 89.6 | 86.0 | $127,000 | 50.9 | 89 | 71.9 | 64.4 | 5 |
 | More public homes, borrowed | broke | - | - | - | - | 83 | - | - | 88 |
 | More public homes, paid by tax | broke | - | - | - | - | 83 | - | - | 50 |
-| 50,000 more migrants a year, usual mix | 208 | 89.6 | 86.0 | $124,200 | 51.2 | 89 | 72.4 | 64.9 | 38 |
+| 50,000 more migrants a year, usual mix | 208 | 89.5 | 85.9 | $123,800 | 51.2 | 89 | 72.3 | 64.7 | 38 |
 | 50,000 fewer migrants a year, usual mix | broke | - | - | - | - | 88 | - | - | 66 |
 | Migration set to the need each year | broke | - | - | - | - | 90 | - | - | 78 |
-| 20,000 more skilled migrants a year | 226 | 89.6 | 86.0 | $115,500 | 50.8 | 89 | 72.0 | 64.5 | 43 |
-| 100,000 more skilled migrants a year | 167 | 89.6 | 86.0 | $133,900 | 50.7 | 90 | 73.3 | 65.7 | 15 |
-| 100,000 more skilled, with public homes paid by tax | 167 | 89.6 | 86.0 | $133,500 | 50.7 | 84 | 73.4 | 65.7 | 15 |
-| 20,000 more family migrants a year | 235 | 89.6 | 86.0 | $108,300 | 51.0 | 89 | 71.7 | 64.2 | 47 |
+| 20,000 more skilled migrants a year | 226 | 89.5 | 86.0 | $115,200 | 50.8 | 89 | 72.0 | 64.5 | 43 |
+| 100,000 more skilled migrants a year | 166 | 89.5 | 85.8 | $133,300 | 50.7 | 90 | 73.1 | 65.5 | 15 |
+| 100,000 more skilled, with public homes paid by tax | 167 | 89.5 | 85.8 | $132,900 | 50.7 | 84 | 73.2 | 65.5 | 15 |
+| 100,000 more skilled, with building paid by tax | 163 | 89.5 | 85.8 | $135,400 | 50.7 | 90 | 74.6 | 66.8 | 14 |
+| 20,000 more family migrants a year | 235 | 89.5 | 86.0 | $108,100 | 51.0 | 89 | 71.6 | 64.1 | 47 |
 | 20,000 more refugees a year | broke | - | - | - | - | 89 | - | - | 50 |
-| 20,000 more refugees a year, with help | 247 | 89.6 | 86.0 | $99,800 | 51.7 | 89 | 71.2 | 63.8 | 49 |
-| No refugees | 246 | 89.6 | 86.0 | $99,900 | 49.5 | 88 | 71.5 | 64.0 | 49 |
+| 20,000 more refugees a year, with help | 248 | 89.5 | 86.0 | $99,700 | 51.7 | 89 | 71.2 | 63.8 | 49 |
+| No refugees | 246 | 89.6 | 86.0 | $100,000 | 49.5 | 88 | 71.5 | 64.0 | 49 |
 
 - **Doing nothing is no longer safe.** An older population costs more in pensions, health and aged care, and health care itself keeps getting dearer, so 50 of 100 versions go broke within 50 years.
   Raising tax by 1% of GDP cuts that to 3, and by 2% to none. "Broke" in the table means the middle version went broke.
@@ -158,8 +159,8 @@ after 50 years (`npm run policies`, seed 1), for one change in 2024, of 1% of GD
 - **More people make housing dearer until builders catch up.** 100,000 more skilled migrants a year make it about 7% dearer after 10 to 20 calm years, then the gap shrinks to 2% by year 50.
   Spending 1% of GDP a year on public homes makes it 4% to 5% cheaper, enough to cancel that.
 - **Housing gets cheaper on its own later** (about 11% by 2073 in the middle version), because ageing slows the growth in adults. This is a result of our assumptions, not a forecast.
-- **Skilled migration still looks better than it is.** Dearer housing cancels its gain in happiness for about 20 years, but it still lowers happiness after 50 years in none of the 100 versions.
-  Crowded roads, schools and hospitals are not modelled yet. An AI should not control it until they are.
+- **Growth in people needs growth in services.** Extra migrants share the same roads, hospitals and schools until these catch up. 100,000 more a year in the usual mix makes people about 3% richer after 50 calm years, but slightly less happy throughout.
+  For 100,000 more skilled migrants, happy years fall in 28 of the 100 versions (none before crowding was added). Adding 1% of GDP of building, paid for by tax, cuts that to none.
 - **What refugees gain is not counted,** so happy years favour taking none. That is a gap in the goal, not a finding.
 - Going broke (debt above 250% of GDP) counts as the worst income. The direction of each link is built in, so these runs show the size of
   the trade-offs and do not prove them.

@@ -37,7 +37,7 @@ export function australiaRules(settings: Settings = typical, knownTo = 2010): Co
     budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, ageCost: 0, pensionFade: 0, healthPriceRise: 0, crisisSpending: 0, 
     policies: { taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0, schoolYears: 0, schoolReturn: 0, newcomerReturn: 0 },
     debtCosts: { interestRate: 0, riskPremium: 0, crowding: 0 },
-    happiness: { incomeJoy: 0, lifeJoy: 0, joblessPain: 0, slumpPain: 0, crimePain: 0, strainPain: 0, housingPain: 0 },
+    happiness: { incomeJoy: 0, lifeJoy: 0, joblessPain: 0, slumpPain: 0, crimePain: 0, strainPain: 0, housingPain: 0, crowdPain: 0 },
     newcomers: { jobScarcity: 0, supportBoost: 0 }, pull: { jobsPull: 0, incomePull: 0, safetyPull: 0 }, source: { schoolWork: 0, schoolPay: 0, warCrime: 0, youthCrime: 0 }, crime: { joblessCrime: 0, refugeeCrime: 0 }, housing: { scarcityPrice: 0, builderSpeed: 0, publicKept: 0 },
   };
   const population = populationRules.get(knownTo) ?? calibrate(loadHistory("australia"), 1990, knownTo);
@@ -72,7 +72,7 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   birthRates: recentRates(births, "AUS", year), personGrowth: pastOf(economy, "AUS", KINDS.growth, year)!,
   growth: real("growth", year), wealth: real("wealth", year), unemployment: real("unemployment", year),
   usualUnemployment: mean(range(year - 4, year).map((y) => real("unemployment", y))), crisisCost: 0,
-  dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0,
+  dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0, crowding: 0,
   care: 0, extraYears: 0, lifeExpectancy: lifeExpectancy(yearOf(loadHistory("australia"), year).mortality),
   lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, happiness: HAPPINESS, incomeDrop: 0,
   usualAgeSpending: ageSpending(yearOf(loadHistory("australia"), year).population), ageingCost: 0, pension: 1, healthPrice: 1,
