@@ -9,7 +9,7 @@
 | Age mix, births, deaths, migration → population | Tested | Within 0.1% for Australia, given real birth and death rates |
 | Past birth rates → birth rate | Tested | [Birth-rate test](birth-rate-test.md) |
 | Wealth → birth rate | Assumed | Did not pass the same test |
-| Past growth, working-age share → growth | Assumed | [Economy test](economy-test.md): beat one of two guesses |
+| Past growth, working-age share → growth | Assumed | [Economy test](economy-test.md): beat one of two guesses. Changed since, see Migration |
 | Growth → budget balance | Tested | Economy test |
 | Balance, growth, prices → debt | Tested | Economy test; mostly arithmetic |
 | Yearly debt leak (0.43% of GDP) | Assumed | Australia's own average. See Debt below |
@@ -27,6 +27,8 @@
 | Health spending → death rates | Researched | See below |
 | Education spending → schooling | Assumed | See below. The studies disagree |
 | Schooling → income | Researched | See below |
+| Migration → ages → income | Researched | See below. Costs are missing |
+| Migration → income, beyond ages | Assumed | See below. Typical is no effect |
 | Longer lives → income | Assumed | See below. The studies disagree |
 | Income, length of life, jobs, falling income → happiness | Researched | See below. **Real Australian happiness went the other way** |
 
@@ -54,6 +56,7 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Happiness for each extra year of life | 0.01 | 0.027 | 0.045 |
 | Happiness lost per point of unemployment | 0.005 | 0.04 | 0.054 |
 | Happiness lost per 1% fall in income per person, while it lasts | 0.01 | 0.024 | 0.03 |
+| Change in income per 1% that extra migration adds to the population (%) | -0.1 | 0 | 0.1 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -145,11 +148,32 @@ Nothing else depends on it.
 - **Length of life:** the same report gives 0.032 per *healthy* year. We assume 0.85 of each extra year is healthy.
 - **Jobs and falling income:** De Neve and others, tables 5 to 7. Falling income hurts several times more than rising income helps. Their results are in
   standard deviations. We convert all three surveys using 2.2 points, the spread in their world survey. That is rough for the US and European ones, which used 4-point scales.
-- **Happy years** = life expectancy x happiness / 10. An established idea ("happy life years"), and our suggested goal for the AI.
+- **Happy years** = life expectancy x happiness / 10. An established idea ("happy life years"), and the agreed goal for the AI.
 - **Alarm: the direction is wrong for Australia.** From 2011 to 2023 income, length of life and jobs all improved, so these links say happiness should have risen
   by about 0.13. The [real score](https://ourworldindata.org/grapher/happiness-cantril-ladder) fell from 7.35 to 7.06, and to 6.97 a year later. Something we leave out matters more. Housing costs and
   loneliness are our guesses, untested. We did not bend a link to hide this.
 - **Use it to compare choices, not to predict the score.** What we leave out mostly cancels when two choices are compared.
+
+## Migration
+
+`more migrants → more people of working age → more income and tax`. Policy moves the yearly intake up or down from 230,000.
+
+- **Ages do most of the work:** 63% of our net migrants are 15 to 34.
+- **Checked against the [Productivity Commission](https://assets.pc.gov.au/inquiries/completed/migrant-intake/report/migrant-intake-report.pdf)** (2016, chapter 10).
+  Halving migration leaves income per person 3% lower by 2060. Ours gives 4.7% lower after 50 years for 100,000 fewer a year.
+  With no migration they get 7% lower. We get 15%, partly because our debt climbs and drags on income, so our limit stops well short of that.
+- **Found and fixed:** a change in the share of workers used to build momentum, which nearly doubled its effect (zero migration gave 25% lower).
+  Now it changes income once. This also makes ageing less costly in every run: with no change, income after 50 years is about 8% higher than before.
+  The growth rule's original test was run without this change.
+- **Budget:** 50,000 more a year improves the federal balance by $16.6 billion in the tenth year
+  ([Parliamentary Budget Office, December 2026](https://www.pbo.gov.au/publications-and-data/publications/policy-costing-analyses/analysis-net-overseas-migration-scenarios)),
+  roughly 0.4% of GDP by our estimate. Ours gives about half that. Theirs leaves out state costs and does not scale up infrastructure or defence.
+- **Beyond ages, disputed:** the Productivity Commission has output per worker about 2% *lower* with migration, spread over 26% more people, so about -0.08 per 1%.
+  The [IMF](https://www.imf.org/en/blogs/articles/2020/06/19/blog-weo-chapter4-migration-to-advanced-economies-can-raise-growth) says migration raises productivity (search summary only). So the range runs either side of zero.
+- **Jobs:** no effect. An [Australian study](https://researchportalplus.anu.edu.au/en/publications/the-relationship-between-immigration-to-australia-and-the-labour-/) finds almost none on locals' work or wages (summary only).
+- **Limits:** 50,000 a year and 150,000 in total. Assumed. Governments can steer migration but not set it exactly.
+- **One kind of migrant.** Treasury finds skilled migrants add far more to the budget over their lives than refugees or parents
+  ([2021](https://treasury.gov.au/publication/p2021-220773)). We use today's mix.
 
 ## Tax
 
@@ -191,7 +215,9 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Indonesia recovers from a pandemic too fast.**
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
 - **Cutting health still raises income** in all 100 versions, because it lowers debt. The cost is shorter lives. An AI told only to maximise income
-  would cut it. Happiness alone barely notices (lower in 57 of 100). Happy years do (lower in 92).
+  would cut it. Happiness alone misses it in a third of versions (lower in 67 of 100). Happy years catch it (lower in 97).
+- **More migration has almost no downside yet.** Housing costs, crowding and strain on services are missing, so it helps in all 100 versions.
+  Fix this before an AI controls it.
 - **Happiness leaves out** friends and family, freedom, trust, inequality and housing. The first three are strong in the World Happiness Report.
 - **Ageing does not raise the need for health care yet.** Older countries need more spending to stand still.
 - **Schooling stays at 12.9 years if nothing changes.** Really it is still rising as better-schooled young people replace older workers.
@@ -201,7 +227,7 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Building never fails or runs late.** Dice for this come with the disaster-protection step.
 - **Debt in 2011-2023 is too low** (33% in 2023, really 49%), because deficits and the leak were both bigger than before 2011.
 - **Nothing pushes back:** the government never changes course, so debt keeps climbing and feeds on its own interest. Tax and spending can now be changed, but nobody decides to.
-- **One version in 20 or so goes broke** within 50 years if nobody acts. A real government would react long before then.
+- **A few versions in 100 go broke** within 50 years if nobody acts. A real government would react long before then.
 - **Lenders never panic:** interest rises smoothly with debt, then the game ends at 250%. Real lenders can lose confidence suddenly.
 - **Old loans reprice at once:** real governments keep their old, cheaper loans for years.
 - **Tax is one dial:** it does not separate income tax, GST or company tax, or show who pays.

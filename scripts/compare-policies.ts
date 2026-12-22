@@ -1,4 +1,4 @@
-// Compares tax and spending choices, each made once and 1% of GDP unless noted, in the same futures, across 100 versions of the country.
+// Compares choices, each made once and 1% of GDP unless noted, in the same futures, across 100 versions of the country.
 // Usage: npm run policies -- 7   (any whole number picks different futures)
 import { range, total } from "../src/history.ts";
 import { doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
@@ -18,6 +18,7 @@ const plans: Record<string, Governor> = {
   "health up, borrowed": once({ health: 1 }), "health up, taxed": once({ health: 1, tax: 1 }), "health cut": once({ health: -1 }),
   "education up, borrowed": once({ education: 1 }), "education up, taxed": once({ education: 1, tax: 1 }), "education cut": once({ education: -1 }),
   "building up, borrowed": once({ building: 1 }), "building up, taxed": once({ building: 1, tax: 1 }), "building cut": once({ building: -1 }),
+  "migration up 50,000": once({ migration: 50 }), "migration cut 50,000": once({ migration: -50 }),
 };
 
 console.log("Compared with no change, in one future: GDP per person (%), then people");
@@ -53,6 +54,7 @@ table((name) => ({
   "education /100": middleOf(name, (t) => educationScore(end(t).schooling), 1),
   "GDP per person ($000)": middleOf(name, income, 1),
   "happiness /100": middleOf(name, happiness, 2),
+  "people (m)": middleOf(name, (t) => total(end(t).population) / 1e6, 1),
   "happy years": middleOf(name, happy, 2),
 }));
 console.log("How many of the 100 versions went broke, or ended worse than with no change");

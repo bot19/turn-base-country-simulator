@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0
+
+- Migration is a new policy: up to 50,000 more or fewer people a year, 150,000 in total.
+- Fixed ageing hurting income about twice as much as it should: a change in the share of workers no longer builds momentum.
+- Australia 2011-2023: average misses rose slightly, from $500 to $550 for GDP per person and from 10.65 to 11.30 points for debt.
+- Recorded that more migration has almost no downside yet, which must be fixed before an AI governs.
+
 ## 0.13.0
 
 - Happiness: income, length of life, jobs and falling income move it. Scored out of 100.

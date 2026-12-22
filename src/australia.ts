@@ -31,7 +31,7 @@ export function australiaRules(settings: Settings = typical, knownTo = 2010): Co
     birthRate: learnRule(births, usable(births, learning, ["wealth"], 1991, 2010), 1991, 2010, { causes: ["wealth"], momentum: true }),
     growth: learnEconomyRule(economy, learning, 1991, 2010, KINDS.growth, ["recent", "workers"]),
     budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, crisisSpending: 0, 
-    policies: { taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0, schoolYears: 0, schoolReturn: 0 },
+    policies: { taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0, schoolYears: 0, schoolReturn: 0, newcomerReturn: 0 },
     debtCosts: { interestRate: 0, riskPremium: 0, crowding: 0 },
     happiness: { incomeJoy: 0, lifeJoy: 0, joblessPain: 0, slumpPain: 0 },
   };

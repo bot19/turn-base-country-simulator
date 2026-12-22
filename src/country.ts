@@ -17,7 +17,8 @@ export type CountryState = {
   population: BySex;
   /** Births per woman, last 6 years, oldest first. */
   birthRates: number[];
-  /** Growth in GDP per person, last 5 years, oldest first. Leaves out shocks, which run their own course. */
+  /** Growth in GDP per person, last 5 years, oldest first. Leaves out shocks, which run their own course,
+   * and changes in the share of workers, which raise or lower income once and do not build momentum. */
   personGrowth: number[];
   /** Growth of the whole economy last year. */
   growth: number;
@@ -30,7 +31,7 @@ export type CountryState = {
   balance: number;
   /** The part of the deficit caused by shocks. It halves each year. */
   crisisCost: number;
-  /** Tax and spending compared with the starting year, in % of GDP. */
+  /** Tax, spending (% of GDP) and migration (thousands of people a year) compared with the starting year. */
   dials: Dials;
   /** Yearly changes to them whose effects are still arriving, oldest first. */
   dialChanges: Dials[];
@@ -99,25 +100,27 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const birthRate = nextBirthRate(rules.birthRate, state.birthRates, { wealth: state.wealth });
   const level = birthRate / sum(rules.population.fertility);
   const { migrationShare } = rules.population;
+  // A closed border stops extra migrants too.
+  const extraMigrants = dials.migration * 1000 * outside.shock.migration, netMigration = outside.netMigration + extraMigrants;
   const { population } = stepPopulation(state.population, {
     fertility: rules.population.fertility.map((rate) => rate * level),
     mortality,
-    netMigration: outside.netMigration, migrationShare,
+    netMigration, migrationShare,
   });
-  const arriving = (share: number[]) => share.map((s) => s * outside.netMigration);
+  const arriving = (share: number[]) => share.map((s) => s * netMigration);
   const lessons = nextLessons(state.lessons, dials.education, rules.policies.schoolYears, population,
     { female: arriving(migrationShare.female), male: arriving(migrationShare.male) });
   const schooling = state.usualSchooling + workersLessons(lessons, population);
 
-  const usualPersonGrowth = applyRule(rules.growth, {
-    recent: mean(state.personGrowth), workers: workingAge(population) - workingAge(state.population),
-  });
+  const workers = workingAge(population) - workingAge(state.population);
+  const usualPersonGrowth = applyRule(rules.growth, { recent: mean(state.personGrowth), workers });
   // Government borrowing uses up savings that would have built businesses. It is slow, so it costs income but not jobs.
   const crowdedOut = rules.debtCosts.crowding * (state.debt - state.debtBefore);
   // Better roads, and healthier and better taught people, make work go further. Also slow, so also not counted as jobs.
   const paidOff = rules.policies.buildingReturn * (state.works - state.worksBefore)
     + rules.policies.healthReturn * (extraYears - state.extraYears)
-    + rules.policies.schoolReturn * (schooling - state.schooling);
+    + rules.policies.schoolReturn * (schooling - state.schooling)
+    + rules.policies.newcomerReturn * (extraMigrants / total(state.population)) * 100;
   const usualGrowth = ((1 + usualPersonGrowth / 100) * (total(population) / total(state.population)) - 1) * 100 - crowdedOut + paidOff;
   const dialChanges = [...state.dialChanges, changes].slice(-POLICY_MEMORY);
   const growth = usualGrowth + outside.shock.growth + demandGrowth(dialChanges, rules.policies);
@@ -145,7 +148,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     care, extraYears, lessons, schooling, usualSchooling: state.usualSchooling,
     usualUnemployment: state.usualUnemployment,
     birthRates: [...state.birthRates.slice(1), birthRate],
-    personGrowth: [...state.personGrowth.slice(1), usualPersonGrowth],
+    personGrowth: [...state.personGrowth.slice(1), usualPersonGrowth - rules.growth.weights.workers * workers],
     debt: nextDebt(state.debt, balance, growth, outside.prices, rules.debtLeak),
   };
 }

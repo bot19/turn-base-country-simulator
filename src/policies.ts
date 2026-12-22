@@ -2,19 +2,23 @@ import { sum } from "./history.ts";
 
 /**
  * What a government can turn up or down. Health is running hospitals, doctors and medicines; education is
- * running schools, training and universities; building is roads, rail and public buildings.
+ * running schools, training and universities; building is roads, rail and public buildings;
+ * migration is how many more people arrive than leave each year.
  */
-export const DIALS = ["tax", "health", "education", "building"] as const;
+export const DIALS = ["tax", "health", "education", "building", "migration"] as const;
 export type Dials = Record<(typeof DIALS)[number], number>;
 
-/** This year's changes, in % of GDP. Each stays until changed again. Anything left out is unchanged. */
+/** This year's changes, in % of GDP, or thousands of people a year for migration. Each stays until changed again. Anything left out is unchanged. */
 export type Choices = Partial<Dials>;
 export const NO_CHANGE: Choices = {};
-export const UNTOUCHED: Dials = { tax: 0, health: 0, education: 0, building: 0 };
+export const UNTOUCHED: Dials = { tax: 0, health: 0, education: 0, building: 0, migration: 0 };
 
-/** Assumed limits. The evidence comes from modest changes, and rich countries spend only about 3% of GDP on building. */
-export const LIMITS: Record<keyof Dials, { perYear: number; total: number }> = {
-  tax: { perYear: 2, total: 10 }, health: { perYear: 1, total: 3 }, education: { perYear: 1, total: 2 }, building: { perYear: 1, total: 2 },
+/** Assumed limits. The evidence comes from modest changes, and rich countries spend only about 3% of GDP on building.
+ * Governments steer migration but cannot set it exactly. */
+export const LIMITS: Record<keyof Dials, { perYear: number; total: number; unit: string }> = {
+  tax: { perYear: 2, total: 10, unit: "% of GDP" }, health: { perYear: 1, total: 3, unit: "% of GDP" },
+  education: { perYear: 1, total: 2, unit: "% of GDP" }, building: { perYear: 1, total: 2, unit: "% of GDP" },
+  migration: { perYear: 50, total: 150, unit: " thousand people" },
 };
 
 /** Checks the choices and fills in the ones left out. */
@@ -22,11 +26,11 @@ export function checkChoices(now: Dials, choices: Choices): Dials {
   for (const name of Object.keys(choices)) if (!(name in LIMITS)) throw new RangeError(`There is no policy called ${name}`);
   const changes = { ...UNTOUCHED, ...choices };
   for (const name of DIALS) {
-    const { perYear, total } = LIMITS[name], change = changes[name];
+    const { perYear, total, unit } = LIMITS[name], change = changes[name];
     if (!Number.isFinite(change) || Math.abs(change) > perYear)
-      throw new RangeError(`${name} can change by at most ${perYear}% of GDP a year, not ${change}`);
+      throw new RangeError(`${name} can change by at most ${perYear}${unit} a year, not ${change}`);
     if (Math.abs(now[name] + change) > total + 1e-9)
-      throw new RangeError(`${name} can move at most ${total}% of GDP from where it started`);
+      throw new RangeError(`${name} can move at most ${total}${unit} from where it started`);
   }
   return changes;
 }
@@ -34,9 +38,10 @@ export const applyChanges = (now: Dials, change: Dials): Dials =>
   ({
     tax: now.tax + change.tax, health: now.health + change.health,
     education: now.education + change.education, building: now.building + change.building,
+    migration: now.migration + change.migration,
   });
 
-/** What the dials add to the budget balance, before any effect on growth. */
+/** What the dials add to the budget balance, before any effect on growth. Migration only reaches the budget through growth. */
 export const budgetEffect = ({ tax, health, education, building }: Dials) => tax - health - education - building;
 
 export type PolicyRules = {
@@ -56,6 +61,8 @@ export type PolicyRules = {
   schoolYears: number;
   /** % more income for each extra year of schooling the average worker has. */
   schoolReturn: number;
+  /** % change in income per person for each 1% that chosen extra migration adds to the population, beyond its effect on the mix of ages. */
+  newcomerReturn: number;
 };
 
 const HIT_YEARS = 2, FADE_YEARS = 4;
