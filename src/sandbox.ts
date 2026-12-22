@@ -7,6 +7,9 @@ import { VULNERABILITY, rollEvents, shockOn, type WorldEvent } from "./world-eve
 /** Migration and price rises in an ordinary year, in the long run. The price rise is assumed. */
 export const ORDINARY = { netMigration: USUAL_MIGRATION, prices: 2.5 };
 
+/** GDP per person in a typical rich country: the United States, Canada, Britain, New Zealand and Germany in 2023, growing as they did from 2010. */
+export const rivalIncome = (year: number) => 59_900 * 1.012 ** (year - 2023);
+
 /** Debt (% of GDP) at which nobody will lend any more and the game ends. Assumed: a little above Japan, the most indebted rich country. */
 export const BROKE = 250;
 export const isBroke = (state: CountryState) => state.debt > BROKE;
@@ -28,7 +31,7 @@ export function play(
     const year = state.year + 1;
     events = rollEvents(events, year, random);
     const shock = shockOn(VULNERABILITY.AUS, events, year, settings.shockStrength);
-    state = stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock }, rules, govern(state));
+    state = stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year) }, rules, govern(state));
     turns.push({ state, events });
     if (isBroke(state)) break;
   }

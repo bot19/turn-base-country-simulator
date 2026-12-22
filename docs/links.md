@@ -34,6 +34,8 @@
 | Superannuation → smaller age pension | Researched | See Ageing |
 | Health care getting dearer → budget | Assumed | See Ageing. Total researched, but we judge how much is new |
 | Ageing and births → migration need | Researched | See Ageing. Advice only |
+| Jobs → skilled places filled | Researched | See Pull |
+| Income, crime → skilled people who want to come | Assumed | See Pull. Direction researched for income |
 | Migrant type → finding work | Researched | See Migrant types |
 | Migrant type → pay, budget cost, unemployment | Assumed | See Migrant types |
 | Scarce jobs → newcomers left without work | Assumed | See Migrant types |
@@ -77,6 +79,9 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Share of the extra cost of ageing that reaches the budget | 0.7 | 1 | 1.2 |
 | Shrinking of the age pension each year, against income per person (%) | 0.5 | 1.4 | 1.8 |
 | Rise in the cost of health care each year, against income per person (%) | 0 | 0.4 | 0.8 |
+| Skilled places left empty for each point of unemployment above usual (%, compounding) | 10 | 20 | 36 |
+| Fewer skilled people wanting to come for each 1% income falls behind rich countries (%) | 0.76 | 2 | 3 |
+| The same for each 1% more crime (%) | 0 | 0.3 | 1 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -226,6 +231,22 @@ The model uses how soon people find work. It does not use country of origin or c
 - **Help for refugees:** a [Finnish reform](https://econpapers.repec.org/RePEc:ucp:jlabec:doi:10.1086/683667) raised earnings 47% over ten years for those it affected, by changing the training and
   not by spending more (summary only). So the size per dollar is our guess, and the range starts at zero.
 - **Double counting avoided:** the growth and jobs rules already include usual migration. Only the difference from it is charged.
+
+## Pull
+
+`places offered → who wants to come, and are there jobs? → skilled people who arrive`. Governments offer places; they cannot make people take them.
+
+- **Jobs:** in Australia in 1991-2019, each extra point of unemployment was followed a year later by about 30% less migration (our sum, from ABS and World Bank figures; it explains about half
+  of the ups and downs). Governments also cut places in bad years, so that is our high end. It applies only when unemployment is above usual.
+- **Income:** a destination 10% richer gets [7.6% more migrants](https://www.nber.org/papers/w18322) (Ortega and Peri, 15 rich countries, 1980-2006; search summary only). That is our low end. Skilled people have more choice, and
+  those countries are all rich, so the typical 2 is our judgement.
+- **Compared with:** the average income of the United States, Canada, Britain, New Zealand and Germany, $59,900 in 2023, growing 1.2% a year as it did from 2010.
+- **Safety:** more crime puts people off. The size is assumed.
+- **How many are willing:** 2% of the population a year for a country as rich as those. Assumed. Australia took about 2% in all types, net, in 2022-23, so there is room to offer more.
+- **Check:** if Australia had another country's income and offered 207,000 places, it would fill all of them at its own income or Poland's, 33% at Mexico's, 13% at Indonesia's and 6% at India's.
+  With unemployment 3 points above usual it would fill 55%. Poland filling them all looks generous.
+- **Family and refugees** do not respond: they come for relatives or for safety.
+- **Left out:** skilled people leaving a poor or failing country, language, and family already there.
 
 ## Crime
 

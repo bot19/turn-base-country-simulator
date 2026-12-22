@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.0
+
+- Pull: skilled migration is now places *offered*. How many are filled depends on jobs, income against other rich countries, and crime.
+- Australia still fills its places except when jobs are scarce, so its results barely change. A poor country offering the same places gets almost nobody.
+- Ageing is now shown as working-age people per person over 65 (3.8 today), which is easier to read than its opposite.
+
 ## 0.17.0
 
 - Migration uses the real ABS figures up to June 2026, then 235,000 a year (was 230,000 throughout, which missed about 330,000 people).

@@ -36,7 +36,7 @@ export function australiaRules(settings: Settings = typical, knownTo = 2010): Co
     policies: { taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0, schoolYears: 0, schoolReturn: 0, newcomerReturn: 0 },
     debtCosts: { interestRate: 0, riskPremium: 0, crowding: 0 },
     happiness: { incomeJoy: 0, lifeJoy: 0, joblessPain: 0, slumpPain: 0, crimePain: 0, strainPain: 0 },
-    newcomers: { jobScarcity: 0, supportBoost: 0 }, crime: { joblessCrime: 0, refugeeCrime: 0 },
+    newcomers: { jobScarcity: 0, supportBoost: 0 }, pull: { jobsPull: 0, incomePull: 0, safetyPull: 0 }, crime: { joblessCrime: 0, refugeeCrime: 0 },
   };
   const population = populationRules.get(knownTo) ?? calibrate(loadHistory("australia"), 1990, knownTo);
   populationRules.set(knownTo, population);
@@ -71,7 +71,7 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, happiness: HAPPINESS, incomeDrop: 0,
   usualAgeSpending: ageSpending(yearOf(loadHistory("australia"), year).population), ageingCost: 0, pension: 1, healthPrice: 1,
   migrationNeed: migrationNeed(yearOf(loadHistory("australia"), year).population, yearOf(loadHistory("australia"), year).mortality, australiaRules(typical, year).population.migrationShare),
-  waiting: usualWaiting(USUAL_MIGRATION), usualWaiting: usualWaiting(USUAL_MIGRATION), newcomerJobless: 0, newcomerCost: 0, crime: 1,
+  waiting: usualWaiting(USUAL_MIGRATION), usualWaiting: usualWaiting(USUAL_MIGRATION), newcomerJobless: 0, newcomerCost: 0, crime: 1, placesFilled: 1,
   refugeesBefore: (usualWaiting(USUAL_MIGRATION).refugees / total(yearOf(loadHistory("australia"), year).population)) * 100,
   strain: shareOf(usualWaiting(USUAL_MIGRATION), total(yearOf(loadHistory("australia"), year).population)), ...budget,
 });

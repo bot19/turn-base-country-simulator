@@ -1,6 +1,6 @@
 // Compares choices, each made in the first year or two and 1% of GDP unless noted, in the same futures, across 100 versions of the country.
 // Usage: npm run policies -- 7   (any whole number picks different futures)
-import { olderPerHundred } from "../src/ageing.ts";
+import { workingAgePerOlder } from "../src/ageing.ts";
 import { range, total } from "../src/history.ts";
 import { ordinaryMigration } from "../src/australia.ts";
 import { doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
@@ -69,7 +69,7 @@ table((name) => ({
   "health /100": healthScore(Number(middleOf(name, lifeExpectancy, 3))).toFixed(1),
   "education /100": middleOf(name, (t) => educationScore(end(t).schooling), 1),
   "GDP per person ($000)": middleOf(name, income, 1),
-  "over-65s per 100 aged 15-64": middleOf(name, (t) => olderPerHundred(end(t).population), 0),
+  "working-age people per person over 65": middleOf(name, (t) => workingAgePerOlder(end(t).population), 1),
   "crime /100": middleOf(name, crime, 1),
   "happiness /100": middleOf(name, happiness, 2),
   "people (m)": middleOf(name, (t) => total(end(t).population) / 1e6, 1),

@@ -3,7 +3,7 @@ import { sum } from "./history.ts";
 /**
  * What a government can turn up or down. Health is running hospitals, doctors and medicines; education is
  * running schools, training and universities; building is roads, rail and public buildings.
- * Skilled, family and refugees are how many of each arrive each year. Support is help for each refugee to settle and find work.
+ * Family and refugees are how many of each arrive each year. Skilled is how many places are offered: fewer come if the country is poor, unsafe or short of jobs. Support is help for each refugee to settle and find work.
  */
 export const DIALS = ["tax", "health", "education", "building", "skilled", "family", "refugees", "support"] as const;
 export type Dials = Record<(typeof DIALS)[number], number>;

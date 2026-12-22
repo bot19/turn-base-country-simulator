@@ -10,6 +10,7 @@ import {
   MIX, budgetCostOf, byKind, helpFrom, jobDemand, joblessFrom, nextCrime, nextWaiting, payEffect, shareOf, type ByKind, type CrimeRules, type NewcomerRules,
 } from "./newcomers.ts";
 import { lifeExpectancy, stepPopulation } from "./population.ts";
+import { skilledArrivals, type PullRules } from "./pull.ts";
 import {
   NO_CHANGE, POLICY_MEMORY, applyChanges, budgetEffect, checkChoices, demandGrowth, nextCare, nextWorks, type Choices, type Dials, type PolicyRules,
 } from "./policies.ts";
@@ -79,6 +80,8 @@ export type CountryState = {
   healthPrice: number;
   /** Migrants needed each year to stop the number of working-age people falling. Advice only: nothing follows it by itself. */
   migrationNeed: number;
+  /** Share of the skilled places offered this year that were filled. */
+  placesFilled: number;
   /** `waiting` as a % of the population. */
   strain: number;
   /** Crime per person, where 1 is the starting level. */
@@ -88,8 +91,11 @@ export type CountryState = {
   debtBefore: number;
 };
 
-/** What the world does to the country this year. */
-export type Outside = { netMigration: number; prices: number; shock: Shock };
+/**
+ * What the world does to the country this year. `rivalIncome` is GDP per person in a typical rich country, which competes for skilled migrants.
+ * Leave it out when replaying history: real migration already shows how many came.
+ */
+export type Outside = { netMigration: number; prices: number; shock: Shock; rivalIncome?: number };
 
 export type CountryRules = {
   population: PopulationRules;
@@ -113,6 +119,7 @@ export type CountryRules = {
   debtCosts: DebtCosts;
   happiness: HappinessRules;
   newcomers: NewcomerRules;
+  pull: PullRules;
   crime: CrimeRules;
 };
 
@@ -142,8 +149,13 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const level = birthRate / sum(rules.population.fertility);
   const { migrationShare } = rules.population;
   // A closed border stops extra migrants too.
-  const extra = byKind((kind) => dials[kind] * 1000 * outside.shock.migration), extraMigrants = extra.skilled + extra.family + extra.refugees;
-  const netMigration = outside.netMigration + extraMigrants;
+  const offered = byKind((kind) => dials[kind] * 1000 * outside.shock.migration), { rivalIncome } = outside;
+  const come = (places: number) => rivalIncome === undefined ? places : skilledArrivals(places, state, rivalIncome, rules.pull);
+  const usualPlaces = MIX.skilled * outside.netMigration, usualSkilled = come(usualPlaces);
+  const places = usualPlaces + offered.skilled, skilled = come(places);
+  const extra = { ...offered, skilled: skilled - usualSkilled }, extraMigrants = extra.skilled + extra.family + extra.refugees;
+  const usualMigration = outside.netMigration - usualPlaces + usualSkilled;
+  const netMigration = usualMigration + extraMigrants;
   const { population } = stepPopulation(state.population, {
     fertility: rules.population.fertility.map((rate) => rate * level),
     mortality,
@@ -154,7 +166,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     { female: arriving(migrationShare.female), male: arriving(migrationShare.male) });
   const schooling = state.usualSchooling + workersLessons(lessons, population);
 
-  const usualArrivals = byKind((kind) => MIX[kind] * outside.netMigration), arrivals = byKind((kind) => Math.max(usualArrivals[kind] + extra[kind], 0));
+  const usualArrivals = { ...byKind((kind) => MIX[kind] * outside.netMigration), skilled: usualSkilled }, arrivals = byKind((kind) => Math.max(usualArrivals[kind] + extra[kind], 0));
   const demand = jobDemand(state.unemployment, state.usualUnemployment, rules.newcomers);
   const waiting = nextWaiting(state.waiting, arrivals, demand, helpFrom(dials.support, rules.newcomers));
   const usualWaiting = nextWaiting(state.usualWaiting, usualArrivals, demand);
@@ -207,7 +219,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
     works: nextWorks(state.works, dials.building, growth), worksBefore: state.works,
     ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),
-    waiting, usualWaiting, newcomerJobless, newcomerCost, refugeesBefore: refugeeShare(state),
+    placesFilled: places > 0 ? skilled / places : 1, waiting, usualWaiting, newcomerJobless, newcomerCost, refugeesBefore: refugeeShare(state),
     care, extraYears, lessons, schooling, usualSchooling: state.usualSchooling,
     usualUnemployment: state.usualUnemployment,
     birthRates: [...state.birthRates.slice(1), birthRate],

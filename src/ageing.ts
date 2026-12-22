@@ -28,6 +28,9 @@ const between = (p: BySex, from: number, to: number) => sum(SEXES.map((sex) => s
 /** People aged 65 and over for every 100 aged 15 to 64, whether or not they work. */
 export const olderPerHundred = (p: BySex) => (between(p, LAST_WORKING + 1, OLDEST) / between(p, FIRST_WORKING, LAST_WORKING)) * 100;
 
+/** The same thing the easy way round: people aged 15 to 64 for each person aged 65 and over. */
+export const workingAgePerOlder = (p: BySex) => 100 / olderPerHundred(p);
+
 /**
  * Migrants needed each year to stop the number of working-age people falling over the next ten years.
  * 0 if enough young people are growing up. Everyone who will be of working age by then is already born.

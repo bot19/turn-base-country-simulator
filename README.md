@@ -113,26 +113,26 @@ after 50 years (`npm run policies`, seed 1), for one change in 2024, of 1% of GD
 
 | Choice | Debt (% of GDP) | Life expectancy | Education /100 | GDP per person | Crime /100 | Happiness /100 | Happy years | Went broke |
 |---|---|---|---|---|---|---|---|---|
-| No change | 232 | 89.6 | 86.0 | $109,800 | 50.6 | 72.0 | 64.5 | 47 of 100 |
-| Cut tax | broke | - | - | - | - | - | - | 87 |
-| Raise tax | 128 | 89.6 | 86.0 | $131,700 | 50.5 | 73.1 | 65.5 | 4 |
-| More health, borrowed | broke | - | - | - | - | - | - | 88 |
-| More health, paid by tax | 242 | 89.7 | 86.0 | $106,600 | 50.5 | 71.2 | 63.9 | 49 |
-| Cut health | 120 | 89.2 | 86.0 | $133,100 | 50.5 | 73.0 | 65.2 | 3 |
-| More education, borrowed | broke | - | - | - | - | - | - | 84 |
-| More education, paid by tax | 227 | 89.6 | 88.1 | $121,800 | 50.6 | 72.2 | 64.7 | 41 |
-| Cut education | 134 | 89.6 | 83.4 | $125,400 | 50.5 | 73.0 | 65.3 | 6 |
-| More building, borrowed | broke | - | - | - | - | - | - | 86 |
-| More building, paid by tax | 227 | 89.6 | 86.0 | $121,400 | 50.6 | 72.2 | 64.7 | 41 |
-| Cut building | 130 | 89.6 | 86.0 | $128,200 | 50.5 | 73.0 | 65.4 | 4 |
-| 50,000 more migrants a year, usual mix | 196 | 89.6 | 86.0 | $126,800 | 50.8 | 72.7 | 65.1 | 30 |
+| No change | 234 | 89.6 | 86.0 | $109,600 | 50.6 | 72.0 | 64.5 | 47 of 100 |
+| Cut tax | broke | - | - | - | - | - | - | 89 |
+| Raise tax | 129 | 89.6 | 86.0 | $131,400 | 50.5 | 73.1 | 65.5 | 4 |
+| More health, borrowed | broke | - | - | - | - | - | - | 90 |
+| More health, paid by tax | 242 | 89.7 | 86.0 | $106,500 | 50.5 | 71.2 | 63.9 | 49 |
+| Cut health | 122 | 89.2 | 86.0 | $132,300 | 50.6 | 73.0 | 65.2 | 4 |
+| More education, borrowed | broke | - | - | - | - | - | - | 85 |
+| More education, paid by tax | 229 | 89.6 | 88.1 | $120,400 | 50.6 | 72.1 | 64.6 | 43 |
+| Cut education | 135 | 89.6 | 83.4 | $124,600 | 50.5 | 73.0 | 65.3 | 6 |
+| More building, borrowed | broke | - | - | - | - | - | - | 87 |
+| More building, paid by tax | 228 | 89.6 | 86.0 | $117,300 | 50.6 | 72.1 | 64.6 | 44 |
+| Cut building | 130 | 89.6 | 86.0 | $127,600 | 50.5 | 73.0 | 65.4 | 5 |
+| 50,000 more migrants a year, usual mix | 200 | 89.6 | 86.0 | $125,400 | 50.8 | 72.6 | 65.0 | 32 |
 | 50,000 fewer migrants a year, usual mix | broke | - | - | - | - | - | - | 65 |
 | Migration set to the need each year | broke | - | - | - | - | - | - | 77 |
-| 20,000 more skilled migrants a year | 212 | 89.6 | 86.0 | $123,800 | 50.5 | 72.6 | 65.0 | 37 |
-| 20,000 more family migrants a year | 218 | 89.6 | 86.0 | $121,300 | 50.6 | 72.5 | 64.9 | 38 |
-| 20,000 more refugees a year | 231 | 89.6 | 86.0 | $109,500 | 52.0 | 71.8 | 64.3 | 47 |
-| 20,000 more refugees a year, with help | 223 | 89.6 | 86.0 | $112,800 | 51.5 | 72.0 | 64.5 | 45 |
-| No refugees | 235 | 89.6 | 86.0 | $110,200 | 49.3 | 72.2 | 64.7 | 47 |
+| 20,000 more skilled migrants a year | 215 | 89.6 | 86.0 | $121,300 | 50.6 | 72.5 | 64.9 | 39 |
+| 20,000 more family migrants a year | 223 | 89.6 | 86.0 | $114,600 | 50.6 | 72.2 | 64.6 | 42 |
+| 20,000 more refugees a year | 240 | 89.6 | 86.0 | $107,200 | 52.0 | 71.7 | 64.2 | 48 |
+| 20,000 more refugees a year, with help | 229 | 89.6 | 86.0 | $109,200 | 51.5 | 71.9 | 64.4 | 47 |
+| No refugees | 235 | 89.6 | 86.0 | $110,100 | 49.3 | 72.2 | 64.7 | 47 |
 
 - **Doing nothing is no longer safe.** An older population costs more in pensions, health and aged care, and health care itself keeps getting dearer, so 47 of 100 versions go broke within 50 years.
   Raising tax by 1% of GDP cuts that to 4, and by 2% to none. "Broke" in the table means the middle version went broke.
@@ -146,6 +146,8 @@ after 50 years (`npm run policies`, seed 1), for one change in 2024, of 1% of GD
   the children taught have become workers. Cutting it looks nearly free for 10 years.
 - **Who migrates matters.** 20,000 more skilled migrants a year lower income in none of the 100 versions. The same number of refugees lowers it slightly in 53 of 100, and raises
   crime by about 3% after 50 years. Helping refugees settle shrinks both effects.
+- **Offering places is not the same as filling them.** Skilled people choose where to go. Australia fills its places unless jobs are scarce, so its results barely move.
+  The same offer from a country with India's income would fill about 6% of them.
 - **Skilled migration still looks better than it is.** Dearer housing and crowded services are not modelled yet. An AI should not control it until they are.
 - **What refugees gain is not counted,** so happy years favour taking none. That is a gap in the goal, not a finding.
 - Going broke (debt above 250% of GDP) counts as the worst income. The direction of each link is built in, so these runs show the size of
