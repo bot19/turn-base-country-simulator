@@ -4,7 +4,7 @@ A sandbox country, loosely following real-world rules, for an AI to govern one y
 Each system is tested alone against real history before it is linked to others.
 
 **Status:** Australia runs one year at a time with linked systems: population, birth rates, growth, jobs,
-budget, debt, health, education, crime and happiness. Random world events hit it. Tax, health, education, building and three types of migration can be changed.
+budget, debt, health, education, ageing, crime and happiness. Random world events hit it. Tax, health, education, building and three types of migration can be changed.
 There is no AI governor yet.
 
 **Goal:** a believable country where choices have sensible consequences. It is not a forecast.
@@ -89,10 +89,10 @@ and the fact that a pandemic began in 2020.
 | Average miss, 2011-2023 | Model | Guess: nothing changes after 2010 |
 |---|---|---|
 | People | **0.13m** | 2.48m |
-| GDP per person | **$550** | $4,140 |
+| GDP per person | **$540** | $4,140 |
 | Unemployment | 0.63 points | **0.60** |
-| Budget balance | **1.19 points of GDP** | 2.40 |
-| Debt | **11.30 points of GDP** | 20.82 |
+| Budget balance | **1.14 points of GDP** | 2.40 |
+| Debt | **10.77 points of GDP** | 20.82 |
 
 This is a check that nothing is wildly off, not proof of accuracy. It is one country, and the size of the pandemic
 shock was set by looking at 2020. Version 0.9.0 missed debt by only 2.03, but partly by luck: it assumed debt grows
@@ -113,33 +113,38 @@ after 50 years (`npm run policies`, seed 1), for one change in 2024, of 1% of GD
 
 | Choice | Debt (% of GDP) | Life expectancy | Education /100 | GDP per person | Crime /100 | Happiness /100 | Happy years | Went broke |
 |---|---|---|---|---|---|---|---|---|
-| No change | 104 | 89.6 | 86.0 | $133,100 | 50.5 | 73.1 | 65.5 | 3 of 100 |
-| Cut tax | 219 | 89.6 | 86.0 | $120,600 | 50.6 | 72.5 | 64.9 | 41 |
-| Raise tax | 41 | 89.6 | 86.0 | $135,700 | 50.5 | 73.2 | 65.5 | 0 |
-| More health, borrowed | 220 | 89.7 | 86.0 | $121,600 | 50.6 | 72.5 | 65.2 | 40 |
-| More health, paid by tax | 104 | 89.8 | 86.0 | $132,400 | 50.5 | 73.2 | 65.8 | 3 |
-| Cut health | 41 | 89.2 | 86.0 | $136,300 | 50.5 | 73.1 | 65.3 | 0 |
-| More education, borrowed | 209 | 89.6 | 88.1 | $126,200 | 50.6 | 72.6 | 65.0 | 39 |
-| More education, paid by tax | 101 | 89.6 | 88.1 | $136,700 | 50.5 | 73.2 | 65.5 | 2 |
-| Cut education | 43 | 89.6 | 83.4 | $131,300 | 50.5 | 73.1 | 65.5 | 0 |
-| More building, borrowed | 210 | 89.6 | 86.0 | $125,500 | 50.6 | 72.6 | 65.0 | 40 |
-| More building, paid by tax | 102 | 89.6 | 86.0 | $136,600 | 50.5 | 73.2 | 65.5 | 2 |
-| Cut building | 42 | 89.6 | 86.0 | $132,400 | 50.5 | 73.1 | 65.5 | 0 |
-| 50,000 more migrants a year, usual mix | 95 | 89.6 | 86.0 | $135,800 | 50.8 | 73.1 | 65.5 | 1 |
-| 50,000 fewer migrants a year, usual mix | 117 | 89.6 | 86.0 | $129,900 | 50.3 | 73.1 | 65.5 | 7 |
-| 20,000 more skilled migrants a year | 98 | 89.6 | 86.0 | $134,700 | 50.5 | 73.1 | 65.5 | 2 |
-| 20,000 more family migrants a year | 102 | 89.6 | 86.0 | $133,400 | 50.6 | 73.1 | 65.4 | 2 |
-| 20,000 more refugees a year | 110 | 89.6 | 86.0 | $132,200 | 51.9 | 72.9 | 65.3 | 3 |
-| 20,000 more refugees a year, with help | 106 | 89.6 | 86.0 | $132,500 | 51.4 | 73.0 | 65.4 | 3 |
-| No refugees | 98 | 89.6 | 86.0 | $133,600 | 49.3 | 73.3 | 65.7 | 2 |
+| No change | 191 | 89.6 | 86.0 | $124,100 | 50.6 | 72.6 | 65.0 | 35 of 100 |
+| Cut tax | broke | - | - | - | - | - | - | 82 |
+| Raise tax | 104 | 89.6 | 86.0 | $133,200 | 50.5 | 73.1 | 65.5 | 1 |
+| More health, borrowed | broke | - | - | - | - | - | - | 83 |
+| More health, paid by tax | 199 | 89.8 | 86.0 | $122,500 | 50.6 | 72.6 | 65.2 | 38 |
+| Cut health | 98 | 89.2 | 86.0 | $134,400 | 50.5 | 73.0 | 65.2 | 1 |
+| More education, borrowed | broke | - | - | - | - | - | - | 80 |
+| More education, paid by tax | 184 | 89.6 | 88.1 | $126,900 | 50.6 | 72.8 | 65.2 | 32 |
+| Cut education | 108 | 89.6 | 83.4 | $127,000 | 50.5 | 73.0 | 65.4 | 2 |
+| More building, borrowed | broke | - | - | - | - | - | - | 81 |
+| More building, paid by tax | 187 | 89.6 | 86.0 | $126,500 | 50.6 | 72.7 | 65.1 | 33 |
+| Cut building | 106 | 89.6 | 86.0 | $129,900 | 50.5 | 73.0 | 65.4 | 2 |
+| 50,000 more migrants a year, usual mix | 157 | 89.6 | 86.0 | $129,700 | 50.8 | 72.9 | 65.3 | 18 |
+| 50,000 fewer migrants a year, usual mix | 242 | 89.6 | 86.0 | $106,700 | 50.4 | 71.2 | 63.7 | 49 |
+| Migration set to the need each year | broke | - | - | - | - | - | - | 66 |
+| 20,000 more skilled migrants a year | 174 | 89.6 | 86.0 | $127,800 | 50.5 | 72.8 | 65.2 | 27 |
+| 20,000 more family migrants a year | 181 | 89.6 | 86.0 | $124,700 | 50.6 | 72.6 | 65.0 | 31 |
+| 20,000 more refugees a year | 190 | 89.6 | 86.0 | $123,600 | 52.0 | 72.4 | 64.8 | 35 |
+| 20,000 more refugees a year, with help | 189 | 89.6 | 86.0 | $123,800 | 51.5 | 72.5 | 64.9 | 34 |
+| No refugees | 192 | 89.6 | 86.0 | $124,300 | 49.3 | 72.8 | 65.2 | 36 |
 
+- **Doing nothing is no longer safe.** An older population costs more in pensions, health and aged care, so 35 of 100 versions go broke within 50 years.
+  Raising tax by 1% of GDP cuts that to 1. "Broke" in the table means the middle version went broke.
+- **The migration need is a minimum, not a target.** It is the number that keeps the workforce from shrinking: about zero today, 144,000 a year by 2043 and 240,000 by 2063.
+  Following it exactly means cutting migration now and raising it too late, and 66 of 100 versions go broke.
 - Borrowing helps at first and hurts later. Building pays off if it is paid for.
-- **Cutting health makes the country richer but costs lives.** In one typical future, cutting 1% leaves about 106,000 fewer people alive after 50 years.
+- **Cutting health makes the country richer but costs lives.** In one typical future, cutting 1% leaves about 107,000 fewer people alive after 50 years.
 - **Happy years** are length x quality of life: 80 years at 70 out of 100 is 56 happy years. They catch what income and happiness alone miss.
-  Cutting health leaves people richer in all 100 versions, less happy in 68, and with fewer happy years in 97.
+  Cutting health leaves people poorer in none of the 100 versions, but with fewer happy years in 65. Most of the rest are versions that would otherwise go broke.
 - **Education is slow.** In the same future, more education paid for by tax lowers income for over 10 years, then lifts it by about 2% after 50, once
   the children taught have become workers. Cutting it looks nearly free for 10 years.
-- **Who migrates matters.** 20,000 more skilled migrants a year lower income in none of the 100 versions. The same number of refugees lowers it slightly in 97 of 100, and raises
+- **Who migrates matters.** 20,000 more skilled migrants a year lower income in none of the 100 versions. The same number of refugees lowers it slightly in 65 of 100, and raises
   crime by about 3% after 50 years. Helping refugees settle shrinks both effects.
 - **Skilled migration still looks better than it is.** Dearer housing and crowded services are not modelled yet. An AI should not control it until they are.
 - **What refugees gain is not counted,** so happy years favour taking none. That is a gap in the goal, not a finding.

@@ -1,3 +1,4 @@
+import { ageSpending, migrationNeed } from "./ageing.ts";
 import { groupOf, loadPanel } from "./birth-rate-panel.ts";
 import { learnRule, recentRates } from "./birth-rate.ts";
 import { usable } from "./birth-rate-score.ts";
@@ -31,7 +32,7 @@ export function australiaRules(settings: Settings = typical, knownTo = 2010): Co
   learned ??= {
     birthRate: learnRule(births, usable(births, learning, ["wealth"], 1991, 2010), 1991, 2010, { causes: ["wealth"], momentum: true }),
     growth: learnEconomyRule(economy, learning, 1991, 2010, KINDS.growth, ["recent", "workers"]),
-    budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, crisisSpending: 0, 
+    budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, ageCost: 0, pensionFade: 0, crisisSpending: 0, 
     policies: { taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0, schoolYears: 0, schoolReturn: 0, newcomerReturn: 0 },
     debtCosts: { interestRate: 0, riskPremium: 0, crowding: 0 },
     happiness: { incomeJoy: 0, lifeJoy: 0, joblessPain: 0, slumpPain: 0, crimePain: 0, strainPain: 0 },
@@ -64,6 +65,8 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0,
   care: 0, extraYears: 0, lifeExpectancy: lifeExpectancy(yearOf(loadHistory("australia"), year).mortality),
   lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, happiness: HAPPINESS, incomeDrop: 0,
+  usualAgeSpending: ageSpending(yearOf(loadHistory("australia"), year).population), ageingCost: 0, pension: 1,
+  migrationNeed: migrationNeed(yearOf(loadHistory("australia"), year).population, yearOf(loadHistory("australia"), year).mortality, australiaRules(typical, year).population.migrationShare),
   waiting: usualWaiting(USUAL_MIGRATION), usualWaiting: usualWaiting(USUAL_MIGRATION), newcomerJobless: 0, newcomerCost: 0, crime: 1,
   refugeesBefore: (usualWaiting(USUAL_MIGRATION).refugees / total(yearOf(loadHistory("australia"), year).population)) * 100,
   strain: shareOf(usualWaiting(USUAL_MIGRATION), total(yearOf(loadHistory("australia"), year).population)), ...budget,

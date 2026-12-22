@@ -1,5 +1,6 @@
 // Plays 50 years of Australia with random world events, then 100 different versions of the country.
 // Usage: npm run sandbox -- 7   (any whole number picks a different future)
+import { olderPerHundred } from "../src/ageing.ts";
 import { happinessScore } from "../src/happiness.ts";
 import { range, total } from "../src/history.ts";
 import { BROKE, isBroke, play } from "../src/sandbox.ts";
@@ -15,7 +16,8 @@ console.log(`One future (seed ${seed}): years when something started, and every 
 console.table(Object.fromEntries(turns.filter((t) => t.state.year % 10 === 0 || t.events.some((e) => e.started === t.state.year)).map(({ state: s, events }) => [s.year, {
   "new events (severity)": events.filter((e) => e.started === s.year).map((e) => `${e.kind} ${e.severity}`).join(", "),
   growth: s.growth.toFixed(1), unemployment: s.unemployment.toFixed(1), balance: s.balance.toFixed(1), debt: s.debt.toFixed(0), "happiness /100": happinessScore(s.happiness).toFixed(1), "crime /100": crimeScore(s.crime).toFixed(1),
-  "people (m)": (total(s.population) / 1e6).toFixed(1),
+  "people (m)": (total(s.population) / 1e6).toFixed(1), "older per 100 workers": olderPerHundred(s.population).toFixed(0),
+  "migrants needed (000)": (s.migrationNeed / 1000).toFixed(0),
 }])));
 
 const versions = range(1, 100).map((i) => { const random = dice(seed * 1000 + i); return play(YEARS, drawSettings(random), random); });

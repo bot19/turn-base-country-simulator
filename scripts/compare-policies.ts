@@ -1,7 +1,8 @@
 // Compares choices, each made in the first year or two and 1% of GDP unless noted, in the same futures, across 100 versions of the country.
 // Usage: npm run policies -- 7   (any whole number picks different futures)
+import { olderPerHundred } from "../src/ageing.ts";
 import { range, total } from "../src/history.ts";
-import { doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
+import { ORDINARY, doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
 import { educationScore } from "../src/education.ts";
 import { happinessScore, happyYears } from "../src/happiness.ts";
 import { MIX, byKind, crimeScore } from "../src/newcomers.ts";
@@ -16,6 +17,12 @@ const once = (choices: Choices): Governor => (s) => (s.year === FIRST ? choices 
 const twice = (choices: Choices): Governor => (s) => (s.year < FIRST + 2 ? choices : {});
 /** In the usual mix of skilled, family and refugees. */
 const everyone = (thousands: number): Choices => byKind((kind) => thousands * MIX[kind]);
+/** Moves total migration towards the number that keeps the workforce steady, in the usual mix. */
+const followNeed: Governor = (s) => {
+  const wanted = Math.min(Math.max((s.migrationNeed - ORDINARY.netMigration) / 1000, -200), 200);
+  const step = Math.min(Math.max(wanted - (s.dials.skilled + s.dials.family + s.dials.refugees), -50), 50);
+  return everyone(step);
+};
 const plans: Record<string, Governor> = {
   "no change": doNothing,
   "tax down 1%": once({ tax: -1 }), "tax up 1%": once({ tax: 1 }), "tax up 2%": once({ tax: 2 }),
@@ -23,6 +30,7 @@ const plans: Record<string, Governor> = {
   "education up, borrowed": once({ education: 1 }), "education up, taxed": once({ education: 1, tax: 1 }), "education cut": once({ education: -1 }),
   "building up, borrowed": once({ building: 1 }), "building up, taxed": once({ building: 1, tax: 1 }), "building cut": once({ building: -1 }),
   "migration up 50,000": once(everyone(50)), "migration cut 50,000": once(everyone(-50)),
+  "migration set to the need": followNeed,
   "skilled up 20,000": twice({ skilled: 10 }), "family up 20,000": twice({ family: 10 }), "refugees up 20,000": twice({ refugees: 10 }),
   "refugees up 20,000, with help": twice({ refugees: 10, support: 10 }), "no refugees": twice({ refugees: -10 }),
 };
@@ -60,6 +68,7 @@ table((name) => ({
   "health /100": healthScore(Number(middleOf(name, lifeExpectancy, 3))).toFixed(1),
   "education /100": middleOf(name, (t) => educationScore(end(t).schooling), 1),
   "GDP per person ($000)": middleOf(name, income, 1),
+  "older per 100 workers": middleOf(name, (t) => olderPerHundred(end(t).population), 0),
   "crime /100": middleOf(name, crime, 1),
   "happiness /100": middleOf(name, happiness, 2),
   "people (m)": middleOf(name, (t) => total(end(t).population) / 1e6, 1),

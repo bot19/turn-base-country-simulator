@@ -30,6 +30,9 @@
 | Migration → ages → income | Researched | See below. Costs are missing |
 | Migration → income, beyond ages | Assumed | See below. Typical is no effect |
 | Longer lives → income | Assumed | See below. The studies disagree |
+| Ages → pensions, health, aged care and schools → budget | Researched | See Ageing |
+| Superannuation → smaller age pension | Researched | See Ageing |
+| Ageing and births → migration need | Researched | See Ageing. Advice only |
 | Migrant type → finding work | Researched | See Migrant types |
 | Migrant type → pay, budget cost, unemployment | Assumed | See Migrant types |
 | Scarce jobs → newcomers left without work | Assumed | See Migrant types |
@@ -70,6 +73,8 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | More crime per 1% of the population who are refugees without work (%) | 0 | 6 | 20 |
 | Happiness lost if crime grows about 2.7 times | 0.01 | 0.1 | 0.3 |
 | Happiness lost per 1% of the population who are newcomers without work | 0 | 0.02 | 0.06 |
+| Share of the extra cost of ageing that reaches the budget | 0.7 | 1 | 1.2 |
+| Shrinking of the age pension each year, against income per person (%) | 0.5 | 1.4 | 1.8 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -240,6 +245,24 @@ miss most youth crime.
 - **Trust:** a [review of 87 studies](https://www.annualreviews.org/doi/abs/10.1146/annurev-polisci-052918-020708) links diversity to modestly lower trust (summary only). We use a small loss of happiness while newcomers are still
   finding work. The size is assumed.
 
+## Ageing
+
+`fewer births, longer lives → more older people → more pensions, health and aged care → bigger deficit`. Lower income from fewer workers was already modelled.
+
+- **Cost by age:** read by eye off chart 6.6 in Treasury's [2026 Intergenerational Report](https://treasury.gov.au/sites/default/files/2026-09/p2026-797917.pdf), federal and state together. As a share of GDP per person, government spends about
+  0.15 on a 40 year old, 0.24 on a child at school, 0.34 on someone aged 75 to 79 and 0.77 on someone over 90.
+- **Only the change since the start is charged.** Fewer children do save money on schools. Care and teaching per person stay the same, so older countries spend more to stand still.
+- **Shrinking pension:** the same report has the pension falling from 2.3% to 1.8% of GDP by 2065-66 despite ageing, as superannuation replaces it. That is about 1.4% a year for each older person.
+- **Alarm, found and fixed:** without the shrinking pension, 73 of 100 versions went broke if nobody acted. The cost of ageing itself was near Treasury's, so we looked for what was missing
+  and did not shrink it. Now it is 37 (sandbox, seed 7).
+- **Checked against Treasury:** 50,000 more migrants a year leaves 2.6 fewer older people per 100 workers by 2065-66; Treasury has 2.4. With 50,000 fewer, 3.0 more against 2.8.
+  Ageing costs 1.4% of GDP by 2063. The [2023 report](https://treasury.gov.au/sites/default/files/2023-08/p2023-435150.pdf) has 1.5%, federal only.
+- **We age faster than Treasury expects:** 47 older people per 100 workers by 2066, against 40. Our births fall to 1.2 per woman; theirs to 1.34.
+- **Migration need:** migrants needed each year to stop the working-age population falling over the next ten years. The idea is from the UN's "replacement migration" studies. It uses births that have already happened, so it needs no forecast.
+  It is a minimum. Following it exactly does badly (see README).
+- **Migration delays ageing but does not cure it,** because migrants grow old too. The [ABS](https://www.abs.gov.au/system/files/documents/aa3be88b302cb0a73153004dfd0cb8ad/Examining%20the%20role%20of%20migration%2C%20fertility%2C%20and%20mortality%20in%20driving%20population%20ageing%20and%20growth%20in%20Australia.pdf) finds a substantial effect for a few decades,
+  a modest one in the very long run, and less from each extra 100,000.
+
 ## Tax
 
 - **Size and timing:** [IMF working paper 18/220](https://www.imf.org/-/media/files/publications/wp/2018/wp18220.pdf.md), 10 rich countries
@@ -279,8 +302,8 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Saudi Arabia in 2009 is too mild** because an oil crash hit at the same time. The dice can combine them; the table does not.
 - **Indonesia recovers from a pandemic too fast.**
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
-- **Cutting health still raises income** in all 100 versions, because it lowers debt. The cost is shorter lives. An AI told only to maximise income
-  would cut it. Happiness alone misses it in a third of versions (lower in 68 of 100). Happy years catch it (lower in 97).
+- **Cutting health never lowers income** in any of the 100 versions, because it lowers debt. The cost is shorter lives. An AI told only to maximise income
+  would cut it. Happiness alone mostly misses it (lower in 40 of 100). Happy years catch it more often (lower in 65); many of the rest would go broke without the cut.
 - **More skilled migration has almost no downside yet.** Housing costs, crowding and strain on services are missing, so it lowers income in none of the 100 versions.
   Fix this before an AI controls it.
 - **Happy years say to take no refugees.** They average over people living here, so they miss what refugees themselves gain: safety, and often their lives.
@@ -288,15 +311,15 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **All types of migrant have the same ages,** pay gaps never close, and refugees' children are not followed. Australian youth crime figures suggest they matter.
 - **Policing, courts and youth sentencing are missing,** so crime can only be changed through jobs and migration.
 - **Happiness leaves out** friends and family, freedom, trust, inequality and housing. The first three are strong in the World Happiness Report.
-- **Ageing does not raise the need for health care yet.** Older countries need more spending to stand still.
+- **Debt looks too gloomy if nobody acts.** We reach about 100% of GDP by 2066 in a typical run. Treasury has 27%, but assumes tax rises, spending reforms and more births.
+- **People do not work longer** as they live longer, and the pension age never changes. Both would soften ageing.
 - **Schooling stays at 12.9 years if nothing changes.** Really it is still rising as better-schooled young people replace older workers.
-- **Fewer children do not make education cheaper,** and more children do not stretch it.
 - **Education only affects income.** It does not yet affect health, birth rates, unemployment or happiness.
 - **Pandemics do not cause deaths yet,** only lost income and migration.
 - **Building never fails or runs late.** Dice for this come with the disaster-protection step.
 - **Debt in 2011-2023 is too low** (33% in 2023, really 49%), because deficits and the leak were both bigger than before 2011.
 - **Nothing pushes back:** the government never changes course, so debt keeps climbing and feeds on its own interest. Tax and spending can now be changed, but nobody decides to.
-- **A few versions in 100 go broke** within 50 years if nobody acts. A real government would react long before then.
+- **About a third of versions go broke** within 50 years if nobody acts. A real government would react long before then.
 - **Lenders never panic:** interest rises smoothly with debt, then the game ends at 250%. Real lenders can lose confidence suddenly.
 - **Old loans reprice at once:** real governments keep their old, cheaper loans for years.
 - **Tax is one dial:** it does not separate income tax, GST or company tax, or show who pays.

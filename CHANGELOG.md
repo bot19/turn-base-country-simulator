@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.0
+
+- Ageing now costs the budget: more pensions, health and aged care, less any saving on schools. Superannuation shrinks the age pension over time.
+- With no action, 35 of 100 versions go broke within 50 years, up from 3. Raising tax by 1% of GDP cuts that to 1.
+- New advice for the governor: how many migrants a year would stop the workforce shrinking. It is a minimum; following it exactly does badly.
+- Australia 2011-2023: the average debt miss fell from 11.30 to 10.77 points of GDP, and GDP per person from $550 to $540.
+
 ## 0.15.0
 
 - Migration is now three policies: skilled, family and refugees. They differ in how soon they find work, what they earn and what they cost.
