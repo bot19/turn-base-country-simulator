@@ -14,6 +14,8 @@ export const RANGES = {
   buildingReturn: [0.04, 0.16, 0.22],
   livesSaved: [0.1, 0.3, 1],
   healthReturn: [0, 0.4, 2],
+  schoolYears: [0, 0.027, 0.07],
+  schoolReturn: [5, 9, 13],
   interestRate: [2.2, 4, 4.8],
   riskPremium: [0.02, 0.025, 0.03],
   crowding: [0, 0.033, 0.066],
@@ -37,7 +39,7 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   debtLeak: s.debtLeak, crisisSpending: s.crisisSpending,
   policies: {
     taxDamage: s.taxDamage, taxRecovery: s.taxRecovery, spendingBoost: s.spendingBoost, buildingReturn: s.buildingReturn,
-    livesSaved: s.livesSaved, healthReturn: s.healthReturn,
+    livesSaved: s.livesSaved, healthReturn: s.healthReturn, schoolYears: s.schoolYears, schoolReturn: s.schoolReturn,
   },
   debtCosts: { interestRate: s.interestRate, riskPremium: s.riskPremium, crowding: s.crowding },
 });

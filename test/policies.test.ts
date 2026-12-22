@@ -42,7 +42,7 @@ test("different choices face the same world events", () => {
   assert.deepEqual(run(raiseOnce(2)).map((t) => t.events), run().map((t) => t.events));
 });
 test("extra spending helps growth and jobs at first, and adds to debt", () => {
-  for (const choice of [{ health: 1 }, { building: 1 }]) {
+  for (const choice of [{ health: 1 }, { education: 1 }, { building: 1 }]) {
     const usual = run(), spent = run(once(choice));
     assert.ok(spent[1].state.wealth > usual[1].state.wealth && spent[1].state.unemployment < usual[1].state.unemployment);
     assert.ok(spent.at(-1)!.state.debt > usual.at(-1)!.state.debt);
@@ -63,7 +63,7 @@ test("spending paid for by tax leaves debt almost unchanged", () => {
 });
 test("impossible choices are refused", () => {
   const refuse = (choices: object, from = start) => assert.throws(() => stepCountry(from, outside, rules, choices), RangeError);
-  for (const size of [3, -3, NaN]) for (const name of ["tax", "health", "building"]) refuse({ [name]: size });
+  for (const size of [3, -3, NaN]) for (const name of ["tax", "health", "education", "building"]) refuse({ [name]: size });
   refuse({ tax: 1 }, { ...start, dials: { ...UNTOUCHED, tax: 9.5 } });
   refuse({ taxes: 1 });
 });

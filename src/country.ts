@@ -2,6 +2,7 @@ import { nextBirthRate, type BirthRateRule } from "./birth-rate.ts";
 import type { PopulationRules } from "./calibrate.ts";
 import { extraInterest, nextDebt, type DebtCosts } from "./economy.ts";
 import { mean, sum, total, type BySex } from "./history.ts";
+import { nextLessons, workersLessons, type Lessons } from "./education.ts";
 import { applyRule, type LinearRule } from "./least-squares.ts";
 import { lifeExpectancy, stepPopulation } from "./population.ts";
 import {
@@ -42,6 +43,12 @@ export type CountryState = {
   lifeExpectancy: number;
   /** The part of that which comes from health spending choices. */
   extraYears: number;
+  /** Extra learning at each age from education spending choices. */
+  lessons: Lessons;
+  /** Average years of schooling of an adult at the start. */
+  usualSchooling: number;
+  /** The same now. The part above or below usual comes from education spending choices. */
+  schooling: number;
   debt: number;
   /** Debt a year earlier, which set this year's interest bill. */
   debtBefore: number;
@@ -85,20 +92,26 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
 
   const birthRate = nextBirthRate(rules.birthRate, state.birthRates, { wealth: state.wealth });
   const level = birthRate / sum(rules.population.fertility);
+  const { migrationShare } = rules.population;
   const { population } = stepPopulation(state.population, {
     fertility: rules.population.fertility.map((rate) => rate * level),
     mortality,
-    netMigration: outside.netMigration, migrationShare: rules.population.migrationShare,
+    netMigration: outside.netMigration, migrationShare,
   });
+  const arriving = (share: number[]) => share.map((s) => s * outside.netMigration);
+  const lessons = nextLessons(state.lessons, dials.education, rules.policies.schoolYears, population,
+    { female: arriving(migrationShare.female), male: arriving(migrationShare.male) });
+  const schooling = state.usualSchooling + workersLessons(lessons, population);
 
   const usualPersonGrowth = applyRule(rules.growth, {
     recent: mean(state.personGrowth), workers: workingAge(population) - workingAge(state.population),
   });
   // Government borrowing uses up savings that would have built businesses. It is slow, so it costs income but not jobs.
   const crowdedOut = rules.debtCosts.crowding * (state.debt - state.debtBefore);
-  // Better roads and healthier people make work go further. Also slow, so also not counted as jobs.
+  // Better roads, and healthier and better taught people, make work go further. Also slow, so also not counted as jobs.
   const paidOff = rules.policies.buildingReturn * (state.works - state.worksBefore)
-    + rules.policies.healthReturn * (extraYears - state.extraYears);
+    + rules.policies.healthReturn * (extraYears - state.extraYears)
+    + rules.policies.schoolReturn * (schooling - state.schooling);
   const usualGrowth = ((1 + usualPersonGrowth / 100) * (total(population) / total(state.population)) - 1) * 100 - crowdedOut + paidOff;
   const dialChanges = [...state.dialChanges, changes].slice(-POLICY_MEMORY);
   const growth = usualGrowth + outside.shock.growth + demandGrowth(dialChanges, rules.policies);
@@ -118,7 +131,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   return {
     year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
     works: nextWorks(state.works, dials.building, growth), worksBefore: state.works,
-    care, lifeExpectancy: lives, extraYears,
+    care, lifeExpectancy: lives, extraYears, lessons, schooling, usualSchooling: state.usualSchooling,
     usualUnemployment: state.usualUnemployment,
     birthRates: [...state.birthRates.slice(1), birthRate],
     personGrowth: [...state.personGrowth.slice(1), usualPersonGrowth],

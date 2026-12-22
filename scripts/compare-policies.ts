@@ -2,6 +2,7 @@
 // Usage: npm run policies -- 7   (any whole number picks different futures)
 import { range, total } from "../src/history.ts";
 import { doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
+import { educationScore } from "../src/education.ts";
 import { healthScore, type Choices } from "../src/policies.ts";
 import { drawSettings, typical } from "../src/versions.ts";
 import { dice } from "../src/world-events.ts";
@@ -14,6 +15,7 @@ const plans: Record<string, Governor> = {
   "no change": doNothing,
   "tax down 1%": once({ tax: -1 }), "tax up 1%": once({ tax: 1 }), "tax up 2%": once({ tax: 2 }),
   "health up, borrowed": once({ health: 1 }), "health up, taxed": once({ health: 1, tax: 1 }), "health cut": once({ health: -1 }),
+  "education up, borrowed": once({ education: 1 }), "education up, taxed": once({ education: 1, tax: 1 }), "education cut": once({ education: -1 }),
   "building up, borrowed": once({ building: 1 }), "building up, taxed": once({ building: 1, tax: 1 }), "building cut": once({ building: -1 }),
 };
 
@@ -41,6 +43,7 @@ console.table(Object.fromEntries(Object.keys(plans).map((name) => [name, {
   "debt, middle (% GDP)": middle(futures.map((f) => end(f[name]).debt)).toFixed(0),
   "life expectancy, middle": middle(futures.map((f) => end(f[name]).lifeExpectancy)).toFixed(1),
   "health /100": healthScore(middle(futures.map((f) => end(f[name]).lifeExpectancy))).toFixed(1),
+  "education /100": educationScore(middle(futures.map((f) => end(f[name]).schooling))).toFixed(1),
   "GDP per person, middle ($000)": middle(futures.map((f) => income(f[name]) / 1000)).toFixed(1),
   "went broke": futures.filter((f) => isBroke(end(f[name]))).length,
   "poorer than no change": futures.filter((f) => income(f[name]) < income(f["no change"])).length,

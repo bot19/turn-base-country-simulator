@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0
+
+- Education is a new dial: money changes what 5 to 21 year olds learn, which changes income once they are workers. Each age group is followed.
+- Education is scored out of 100 on the UN's scale.
+- `npm run policies` compares twelve choices. Its other results moved slightly, because each version now draws two more numbers.
+
 ## 0.11.0
 
 - Health replaces the vague "services" dial: spending changes death rates slowly, which changes life expectancy, population and income.

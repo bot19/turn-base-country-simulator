@@ -4,6 +4,7 @@ import { usable } from "./birth-rate-score.ts";
 import { calibrate } from "./calibrate.ts";
 import { BUDGET, type CountryRules, type CountryState } from "./country.ts";
 import { KINDS, learnEconomyRule, pastOf } from "./economy.ts";
+import { NO_LESSONS } from "./education.ts";
 import { figure, loadEconomy, type EconomySeries } from "./economy-panel.ts";
 import { loadHistory, mean, range, yearOf } from "./history.ts";
 import { lifeExpectancy } from "./population.ts";
@@ -30,7 +31,7 @@ export function australiaRules(settings: Settings = typical, knownTo = 2010): Co
     birthRate: learnRule(births, usable(births, learning, ["wealth"], 1991, 2010), 1991, 2010, { causes: ["wealth"], momentum: true }),
     growth: learnEconomyRule(economy, learning, 1991, 2010, KINDS.growth, ["recent", "workers"]),
     budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, crisisSpending: 0, 
-    policies: { taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0 },
+    policies: { taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0, schoolYears: 0, schoolReturn: 0 },
     debtCosts: { interestRate: 0, riskPremium: 0, crowding: 0 },
   };
   const population = populationRules.get(knownTo) ?? calibrate(loadHistory("australia"), 1990, knownTo);
@@ -43,6 +44,9 @@ let learned: Omit<CountryRules, "population"> | undefined;
 /** Australia's own average debt leak in 1991-2010, for checks against later history. The sandbox starts in 2023, so it uses 1991-2023. */
 export const LEAK_TO_2010 = 0.16;
 
+/** Average years of schooling of an adult in 2023, from the UN. Used for every start year. */
+const SCHOOLING = 12.9;
+
 /** Australia as it really was in `year`. The budget figures need the IMF download. */
 export const australiaIn = (year: number, budget = { balance: real("balance", year), debt: real("debt", year), debtBefore: real("debt", year - 1) }): CountryState => ({
   year, population: yearOf(loadHistory("australia"), year).population,
@@ -50,5 +54,6 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   growth: real("growth", year), wealth: real("wealth", year), unemployment: real("unemployment", year),
   usualUnemployment: mean(range(year - 4, year).map((y) => real("unemployment", y))), crisisCost: 0,
   dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0,
-  care: 0, extraYears: 0, lifeExpectancy: lifeExpectancy(yearOf(loadHistory("australia"), year).mortality), ...budget,
+  care: 0, extraYears: 0, lifeExpectancy: lifeExpectancy(yearOf(loadHistory("australia"), year).mortality),
+  lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, ...budget,
 });

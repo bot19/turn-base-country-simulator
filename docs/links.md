@@ -25,6 +25,8 @@
 | Spending → growth, short run | Researched | See below |
 | Building → growth, long run | Researched | See below |
 | Health spending → death rates | Researched | See below |
+| Education spending → schooling | Assumed | See below. The studies disagree |
+| Schooling → income | Researched | See below |
 | Longer lives → income | Assumed | See below. The studies disagree |
 
 ## Uncertain numbers are ranges
@@ -45,6 +47,8 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Yearly income from each extra 1 of public works | 0.04 | 0.16 | 0.22 |
 | Fewer deaths per 1% more spent on health (%) | 0.1 | 0.3 | 1 |
 | Extra income per extra year of life (%) | 0 | 0.4 | 2 |
+| Extra years of schooling from a full education, per 1% more spent | 0 | 0.027 | 0.07 |
+| Extra income per extra year of schooling (%) | 5 | 9 | 13 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -72,11 +76,12 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 
 ## Spending
 
-Two dials. **Health** is running hospitals, doctors and medicines. **Building** is roads, rail and hospital buildings.
+Three dials. **Health** is running hospitals, doctors and medicines. **Education** is running schools, training and universities.
+**Building** is roads, rail and public buildings.
 The order is borrowed from [International Futures](https://ifs.du.edu/ifs/help/understand/sociopolitical/equations/policygov.html): money, then
 service, then people, then the economy. The 0-100 scores and slow reactions are borrowed from [Democracy 4](https://www.positech.co.uk/democracy4/modding.html).
 
-- **Short run, both:** [IMF working paper 15/95](https://infrastructuregovern.imf.org/content/dam/PIMA/Knowledge-Hub/Publications/pubdocuments/The%20Macroeconomic%20Effects%20of%20Public%20Investment%20Evidence%20from%20Advanced%20Economies.pdf)
+- **Short run, all three:** [IMF working paper 15/95](https://infrastructuregovern.imf.org/content/dam/PIMA/Knowledge-Hub/Publications/pubdocuments/The%20Macroeconomic%20Effects%20of%20Public%20Investment%20Evidence%20from%20Advanced%20Economies.pdf)
   finds an extra 1% of GDP of building lifts output 0.4% in the same year, and says this matches spending in general.
   [Ramey 2019](https://www.nber.org/papers/w25531) puts most estimates at 0.6 to 1. A
   [44-country study](https://www.nber.org/papers/w16479) finds about zero where the currency floats, as Australia's does (both: summary only).
@@ -87,7 +92,7 @@ service, then people, then the economy. The 0-100 scores and slow reactions are 
   We use 0.16, which makes a lasting 1% rise add about 2.3% to income in the end, near the 2.5% in the IMF paper's model.
   The low end is a quarter of that, because the paper finds countries that waste money get about a quarter of the benefit.
 - **Wear:** 4.5% a year, from the [IMF's figure for rich countries](https://infrastructuregovern.imf.org/content/dam/PIMA/Knowledge-Hub/dataset/InvestmentandCapitalStockDatabaseUserManualandFAQ_May2021.pdf).
-- **Limits:** health 1% of GDP a year and 3% in total; building 1% a year and 2% in total. Assumed. Rich countries spend about 3% on building.
+- **Limits:** health 1% of GDP a year and 3% in total; education 1% a year and 2% in total; building 1% a year and 2% in total. Assumed. Rich countries spend about 3% on building.
 
 ## Health
 
@@ -103,6 +108,26 @@ service, then people, then the economy. The 0-100 scores and slow reactions are 
   year of life as [0.035 years of schooling](https://ifs.du.edu/ifs/help/understand/health/forward/productivity.html); at an assumed 10% per year of schooling that is
   about 0.4%. The high end is our judgement.
 - **Score:** 0 is an average life of 50 years, 100 is 100 years. Assumed scale.
+
+## Education
+
+`money → learning while aged 5 to 21 → those people become workers → income`. The model follows each age group, so the delay
+comes from children growing up.
+
+- **Money to schooling:** a US study finds 10% more per pupil for all twelve school years adds
+  [0.27 years of schooling and 7.25% to wages](https://www.nber.org/papers/w20847) (summary only). That is 0.027 years per 1%. The wage gain is
+  bigger than the extra years explain, so better teaching matters too. Counting all of it as years gives our high end, 0.07.
+- **Disputed for Australia:** real spending per student rose almost 14% in the decade to 2013-14 while
+  [results stalled or fell](https://theconversation.com/full-response-from-the-productivity-commission-64970) (Productivity Commission). So the range starts at zero.
+- **Schooling to income:** [about 9% per year](https://econpapers.repec.org/RePEc:wbk:wbrwps:8402), a world average of what individuals earn
+  (summary only). We assume the whole country gains the same. The range is our judgement.
+- **Size:** Australia spent about 5.5% of GDP in 2023, 4.1% public and 1.4% private
+  ([OECD](https://www.oecd.org/en/publications/education-at-a-glance-2026_c0e523a9-en/australia_99acb2b4-en.html), search summary only). So 1% of GDP is about 18% more.
+  That is a big change, beyond the 10% studied.
+- **Spread evenly** over ages 5 to 21. Assumed. Some evidence says early years matter more.
+- **Migrants** went to school elsewhere, so they dilute the effect. They are assumed to match the starting average.
+- **Score:** average adult years of schooling, where 15 is 100, as in the UN's human development index. Australia's
+  [12.9 years in 2023](https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Statistical_Annex_HDI_Table.pdf) scores 86.
 
 ## Tax
 
@@ -146,6 +171,9 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Cutting health still raises income** in all 100 versions, because it lowers debt. The cost is shorter lives. An AI told only to maximise income
   would cut it, so the goal must count people's lives and happiness.
 - **Ageing does not raise the need for health care yet.** Older countries need more spending to stand still.
+- **Schooling stays at 12.9 years if nothing changes.** Really it is still rising as better-schooled young people replace older workers.
+- **Fewer children do not make education cheaper,** and more children do not stretch it.
+- **Education only affects income.** It does not yet affect health, birth rates, unemployment or happiness.
 - **Pandemics do not cause deaths yet,** only lost income and migration.
 - **Building never fails or runs late.** Dice for this come with the disaster-protection step.
 - **Debt in 2011-2023 is too low** (33% in 2023, really 49%), because deficits and the leak were both bigger than before 2011.
