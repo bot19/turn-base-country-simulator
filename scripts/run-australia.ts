@@ -1,14 +1,21 @@
-// Runs all linked systems for Australia from 2010. Only migration and price rises come from real history.
+// Runs all linked systems for Australia from 2010. Real history supplies migration, price rises,
+// and the fact that a COVID-sized pandemic began in 2020.
 import { australiaIn, australiaRules, real } from "../src/australia.ts";
 import { stepCountry, type CountryState } from "../src/country.ts";
+import { CALM, VULNERABILITY, shockOn } from "../src/world-events.ts";
 import { loadHistory, mean, total, yearOf } from "../src/history.ts";
 
 const history = loadHistory("australia");
 const rules = australiaRules();
 const start = australiaIn(2010);
+const covid = [{ kind: "pandemic", severity: 100, started: 2020 }] as const;
 const states: CountryState[] = [];
-for (let state = start; state.year < 2023; states.push(state))
-  state = stepCountry(state, { netMigration: yearOf(history, state.year + 1).netMigration, prices: real("prices", state.year + 1) }, rules);
+for (let state = start; state.year < 2023; states.push(state)) {
+  const year = state.year + 1;
+  // Real migration already includes the border closures.
+  const shock = { ...shockOn(VULNERABILITY.AUS, [...covid], year), migration: CALM.migration };
+  state = stepCountry(state, { netMigration: yearOf(history, year).netMigration, prices: real("prices", year), shock }, rules);
+}
 
 const actual = (y: number) => ({
   people: total(yearOf(history, y).population) / 1e6, wealth: real("wealth", y) / 1000,

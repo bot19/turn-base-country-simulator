@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- World events: financial crises, pandemics and oil crashes, with chain reactions and a repeatable seed.
+- Uncertain numbers are now ranges, and the sandbox plays 100 versions of the country.
+- Fixed unemployment creeping up in long runs: growth is now compared with the country's own usual pace.
+- Added the "believable, not a forecast" goal and method.
+
 ## 0.6.0
 
 - `stepCountry`: six linked systems move Australia forward one year at a time.

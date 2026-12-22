@@ -2,10 +2,11 @@ import { groupOf, loadPanel } from "./birth-rate-panel.ts";
 import { learnRule, recentRates } from "./birth-rate.ts";
 import { usable } from "./birth-rate-score.ts";
 import { calibrate } from "./calibrate.ts";
-import { AUSTRALIA_JOBS, BUDGET, DEBT_LEAK, type CountryRules, type CountryState } from "./country.ts";
+import { BUDGET, type CountryRules, type CountryState } from "./country.ts";
 import { KINDS, learnEconomyRule, pastOf } from "./economy.ts";
 import { figure, loadEconomy, type EconomySeries } from "./economy-panel.ts";
-import { loadHistory, yearOf } from "./history.ts";
+import { loadHistory, mean, range, yearOf } from "./history.ts";
+import { typical, withSettings, type Settings } from "./versions.ts";
 
 const births = loadPanel();
 const economy = loadEconomy();
@@ -18,17 +19,22 @@ export function real(name: EconomySeries, year: number): number {
   return value;
 }
 
-/** Rules learned from 1990-2010 only, except jobs, which comes from a study using data to 2015. */
-export const australiaRules = (): CountryRules => ({
-  population: calibrate(loadHistory("australia"), 1990, 2010),
-  birthRate: learnRule(births, usable(births, learning, ["wealth"], 1991, 2010), 1991, 2010, { causes: ["wealth"], momentum: true }),
-  growth: learnEconomyRule(economy, learning, 1991, 2010, KINDS.growth, ["recent", "workers"]),
-  jobs: AUSTRALIA_JOBS, budget: BUDGET, debtLeak: DEBT_LEAK,
-});
+/** Learned parts use 1990-2010 only. The uncertain numbers come from `settings`. */
+export function australiaRules(settings: Settings = typical): CountryRules {
+  learned ??= {
+    population: calibrate(loadHistory("australia"), 1990, 2010),
+    birthRate: learnRule(births, usable(births, learning, ["wealth"], 1991, 2010), 1991, 2010, { causes: ["wealth"], momentum: true }),
+    growth: learnEconomyRule(economy, learning, 1991, 2010, KINDS.growth, ["recent", "workers"]),
+    budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, crisisSpending: 0,
+  };
+  return withSettings(learned, settings);
+}
+let learned: CountryRules | undefined;
 
 /** Australia as it really was in `year`. The budget figures need the IMF download. */
 export const australiaIn = (year: number, budget = { balance: real("balance", year), debt: real("debt", year) }): CountryState => ({
   year, population: yearOf(loadHistory("australia"), year).population,
   birthRates: recentRates(births, "AUS", year), personGrowth: pastOf(economy, "AUS", KINDS.growth, year)!,
-  growth: real("growth", year), wealth: real("wealth", year), unemployment: real("unemployment", year), ...budget,
+  growth: real("growth", year), wealth: real("wealth", year), unemployment: real("unemployment", year),
+  usualUnemployment: mean(range(year - 4, year).map((y) => real("unemployment", y))), crisisCost: 0, ...budget,
 });

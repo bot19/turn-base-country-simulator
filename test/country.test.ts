@@ -2,14 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { groupOf } from "../src/birth-rate-panel.ts";
 import { australiaIn, australiaRules } from "../src/australia.ts";
-import { BUDGET, DEBT_LEAK, stepCountry } from "../src/country.ts";
+import { BUDGET, stepCountry } from "../src/country.ts";
+import { RANGES } from "../src/versions.ts";
+import { CALM } from "../src/world-events.ts";
 import { KINDS, learnEconomyRule } from "../src/economy.ts";
 import { hasBudgetData, loadEconomy } from "../src/economy-panel.ts";
 import { averageLeak } from "../src/economy-score.ts";
 
 const rules = australiaRules();
 const start = australiaIn(2010, { balance: -4, debt: 20 });
-const outside = { netMigration: 180_000, prices: 2.5 };
+const outside = { netMigration: 180_000, prices: 2.5, shock: CALM };
 
 test("a turn repeats exactly and leaves the old state alone", () => {
   const copy = structuredClone(start);
@@ -18,8 +20,8 @@ test("a turn repeats exactly and leaves the old state alone", () => {
 });
 
 test("weaker growth means more unemployment, a bigger deficit and more debt", () => {
-  const slump = { ...rules, growth: { ...rules.growth, base: rules.growth.base - 5 } };
-  const usual = stepCountry(start, outside, rules), bad = stepCountry(start, outside, slump);
+  const slump = { ...outside, shock: { growth: -5, budget: -5, migration: 1 } };
+  const usual = stepCountry(start, outside, rules), bad = stepCountry(start, slump, rules);
   assert.ok(bad.unemployment > usual.unemployment && bad.balance < usual.balance && bad.debt > usual.debt);
 });
 
@@ -27,7 +29,7 @@ test("50 quiet years stay within believable limits", () => {
   let state = start;
   for (let i = 0; i < 50; i++) state = stepCountry(state, outside, rules);
   assert.equal(state.year, 2060);
-  assert.ok(state.unemployment >= 0 && state.unemployment < 25, `unemployment ${state.unemployment}`);
+  assert.ok(Math.abs(state.unemployment - state.usualUnemployment) < 0.5, `unemployment ${state.unemployment}`);
   assert.ok(state.birthRates.at(-1)! > 0.8 && state.birthRates.at(-1)! < 3, `births per woman ${state.birthRates.at(-1)}`);
   assert.ok(state.balance > -10 && state.balance < 10, `balance ${state.balance}`);
   assert.ok(state.debt > 0 && state.debt < 200, `debt ${state.debt}`);
@@ -39,5 +41,5 @@ test("stored budget numbers match what the data gives", { skip: !hasBudgetData()
   const rule = learnEconomyRule(panel, learning, 1991, 2010, KINDS.budget, ["level", "growth", "growthBefore"]);
   for (const [n, w] of Object.entries(BUDGET.weights)) assert.ok(Math.abs(rule.weights[n] - w) < 0.001);
   assert.ok(Math.abs(rule.base - BUDGET.base) < 0.001);
-  assert.ok(Math.abs(averageLeak(panel, learning, 1991, 2010) - DEBT_LEAK) < 0.01);
+  assert.ok(Math.abs(averageLeak(panel, learning, 1991, 2010) - RANGES.debtLeak[1]) < 0.01);
 });

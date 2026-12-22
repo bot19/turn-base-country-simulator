@@ -1,0 +1,29 @@
+import type { CountryRules } from "./country.ts";
+
+/** Numbers we are unsure about: [low, typical, high]. Reasons are in docs/links.md. */
+export const RANGES = {
+  joblessPerPoint: [-0.5, -0.35, -0.2],
+  jobsRecovery: [0.1, 0.2, 0.35],
+  growthShift: [-0.6, 0, 0.6],
+  debtLeak: [0, 1.83, 2.5],
+  crisisSpending: [0.5, 1, 1.75],
+  shockStrength: [0.7, 1, 1.4],
+} as const;
+export type Settings = Record<keyof typeof RANGES, number>;
+
+export const typical = Object.fromEntries(Object.entries(RANGES).map(([k, r]) => [k, r[1]])) as Settings;
+
+/** Draws one believable version of the country. Values near typical come up most often. */
+export function drawSettings(random: () => number): Settings {
+  return Object.fromEntries(Object.entries(RANGES).map(([k, [low, mid, high]]) => {
+    const u = random(), split = (mid - low) / (high - low);
+    return [k, u < split ? low + Math.sqrt(u * (high - low) * (mid - low)) : high - Math.sqrt((1 - u) * (high - low) * (high - mid))];
+  })) as Settings;
+}
+
+export const withSettings = (rules: CountryRules, s: Settings): CountryRules => ({
+  ...rules,
+  growth: { ...rules.growth, base: rules.growth.base + s.growthShift },
+  jobs: { perPointOfGrowth: s.joblessPerPoint, recovery: s.jobsRecovery },
+  debtLeak: s.debtLeak, crisisSpending: s.crisisSpending,
+});

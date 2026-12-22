@@ -6,3 +6,12 @@
 - Report failed backtests in the README as they are.
 - Before committing: `npm run typecheck && npm test`.
 - Label every new link tested, researched or assumed in docs/links.md.
+
+## How to add a system
+
+The goal is a believable country with sensible consequences, not a match to every real number.
+
+1. Pick a logical number for the link, with a low-high range in src/versions.ts.
+2. Find one or two pieces of isolated evidence for it.
+3. Link it, run `npm run australia` and `npm run sandbox`, and look for anything wildly off.
+4. If something is, find the likely cause and adjust that. Never bend one link to hide something the model leaves out.

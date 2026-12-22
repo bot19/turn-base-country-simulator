@@ -1,0 +1,31 @@
+// Plays 50 years of Australia with random world events, then 100 different versions of the country.
+// Usage: npm run sandbox -- 7   (any whole number picks a different future)
+import { range, total } from "../src/history.ts";
+import { play } from "../src/sandbox.ts";
+import { drawSettings, typical } from "../src/versions.ts";
+import { dice } from "../src/world-events.ts";
+
+const seed = Number(process.argv[2] ?? 1);
+if (!Number.isInteger(seed)) throw new Error("The seed must be a whole number");
+const YEARS = 50;
+const turns = play(YEARS, typical, dice(seed));
+console.log(`One future (seed ${seed}): years when something started, and every tenth year`);
+console.table(Object.fromEntries(turns.filter((t) => t.state.year % 10 === 0 || t.events.some((e) => e.started === t.state.year)).map(({ state: s, events }) => [s.year, {
+  "new events (severity)": events.filter((e) => e.started === s.year).map((e) => `${e.kind} ${e.severity}`).join(", "),
+  growth: s.growth.toFixed(1), unemployment: s.unemployment.toFixed(1), balance: s.balance.toFixed(1), debt: s.debt.toFixed(0),
+  "people (m)": (total(s.population) / 1e6).toFixed(1),
+}])));
+
+const versions = range(1, 100).map((i) => { const random = dice(seed * 1000 + i); return play(YEARS, drawSettings(random), random); });
+const spread = (pick: (v: (typeof versions)[number]) => number, digits: number) => {
+  const sorted = versions.map(pick).sort((a, b) => a - b);
+  return { "low (1 in 10)": sorted[9].toFixed(digits), middle: sorted[49].toFixed(digits), "high (1 in 10)": sorted[90].toFixed(digits) };
+};
+console.log(`100 versions of the country, each with its own future, after ${YEARS} years`);
+console.table({
+  "people (m)": spread((v) => total(v.at(-1)!.state.population) / 1e6, 1),
+  "GDP per person ($000)": spread((v) => v.at(-1)!.state.wealth / 1000, 0),
+  "debt (% GDP)": spread((v) => v.at(-1)!.state.debt, 0),
+  "worst unemployment (%)": spread((v) => Math.max(...v.map((t) => t.state.unemployment)), 1),
+  "years of recession": spread((v) => v.filter((t) => t.state.growth < 0).length, 0),
+});

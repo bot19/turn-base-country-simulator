@@ -4,7 +4,9 @@ A sandbox country, loosely following real-world rules, for an AI to govern one y
 Each system is tested alone against real history before it is linked to others.
 
 **Status:** Australia runs one year at a time with six linked systems: population, birth rates, growth, jobs,
-budget and debt. There are no policies, world events or AI governor yet.
+budget and debt. Random world events hit it. There are no policies or AI governor yet.
+
+**Goal:** a believable country where choices have sensible consequences. It is not a forecast.
 
 ## Run it
 
@@ -19,6 +21,7 @@ npm run combine          # population and birth rates linked, for Australia
 npm run data:economy     # needed once for the next two: downloads IMF budget data
 npm run economy:test     # economy rules, in countries they never learned from
 npm run australia        # all systems linked, 2010-2023, against real history
+npm run sandbox -- 7     # 50 years with random world events; change 7 for a different future
 npm run data:australia   # download the source data again (also: data:birth-rate)
 ```
 
@@ -76,19 +79,24 @@ and it still misses the recent drop: it predicts 1.79 births per woman in 2023, 
 
 ## Everything linked: Australia from 2010
 
-One turn is one year (`stepCountry` in [src/country.ts](src/country.ts)). Only migration and price rises come from real history.
+One turn is one year (`stepCountry` in [src/country.ts](src/country.ts)). Real history supplies migration, price rises,
+and the fact that a pandemic began in 2020.
 
 | Average miss, 2011-2023 | Model | Guess: nothing changes after 2010 |
 |---|---|---|
 | People | **0.13m** | 2.48m |
-| GDP per person | **$420** | $4,140 |
-| Unemployment | 0.83 points | **0.60** |
-| Budget balance | **1.32 points of GDP** | 2.40 |
-| Debt | **3.74 points of GDP** | 20.82 |
+| GDP per person | **$290** | $4,140 |
+| Unemployment | 0.63 points | **0.60** |
+| Budget balance | **1.06 points of GDP** | 2.40 |
+| Debt | **4.48 points of GDP** | 20.82 |
 
-- **Read this with care.** It is one country, "nothing changes" is an easy guess to beat on people, GDP and debt,
-  and the unemployment link comes from a study using data up to 2015.
-- **It cannot foresee shocks.** It missed the 2020 deficit (2.6% predicted, 8.7% real) and the later fall in unemployment.
+This is a check that nothing is wildly off, not proof of accuracy. It is one country, and the size of the pandemic
+shock was set by looking at 2020.
+
+## World events and many versions
+
+Financial crises, pandemics and oil crashes arrive by dice roll, sometimes together. How much they hurt depends on the country.
+Because many numbers are uncertain, the sandbox also plays 100 versions of Australia, each with slightly different numbers.
 
 Every link is labelled tested, researched or assumed in [docs/links.md](docs/links.md), with known problems.
 
