@@ -66,8 +66,8 @@ test("impossible choices are refused", () => {
   for (const size of [3, -3, NaN]) for (const name of ["tax", "health", "education", "building"]) refuse({ [name]: size });
   refuse({ tax: 1 }, { ...start, dials: { ...UNTOUCHED, tax: 9.5 } });
   refuse({ taxes: 1 });
-  refuse({ migration: 60 });
-  refuse({ migration: 50 }, { ...start, dials: { ...UNTOUCHED, migration: 120 } });
+  refuse({ skilled: 60 });
+  refuse({ skilled: 50 }, { ...start, dials: { ...UNTOUCHED, skilled: 120 } });
 });
 
 test("cutting health for 20 years means shorter lives, and the harm builds slowly", () => {

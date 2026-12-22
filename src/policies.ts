@@ -2,23 +2,24 @@ import { sum } from "./history.ts";
 
 /**
  * What a government can turn up or down. Health is running hospitals, doctors and medicines; education is
- * running schools, training and universities; building is roads, rail and public buildings;
- * migration is how many more people arrive than leave each year.
+ * running schools, training and universities; building is roads, rail and public buildings.
+ * Skilled, family and refugees are how many of each arrive each year. Support is help for each refugee to settle and find work.
  */
-export const DIALS = ["tax", "health", "education", "building", "migration"] as const;
+export const DIALS = ["tax", "health", "education", "building", "skilled", "family", "refugees", "support"] as const;
 export type Dials = Record<(typeof DIALS)[number], number>;
 
-/** This year's changes, in % of GDP, or thousands of people a year for migration. Each stays until changed again. Anything left out is unchanged. */
+/** This year's changes, in % of GDP unless `LIMITS` gives another unit. Each stays until changed again. Anything left out is unchanged. */
 export type Choices = Partial<Dials>;
 export const NO_CHANGE: Choices = {};
-export const UNTOUCHED: Dials = { tax: 0, health: 0, education: 0, building: 0, migration: 0 };
+export const UNTOUCHED: Dials = { tax: 0, health: 0, education: 0, building: 0, skilled: 0, family: 0, refugees: 0, support: 0 };
 
 /** Assumed limits. The evidence comes from modest changes, and rich countries spend only about 3% of GDP on building.
- * Governments steer migration but cannot set it exactly. */
+ * Governments steer migration but cannot set it exactly. No kind can fall below zero arrivals. */
 export const LIMITS: Record<keyof Dials, { perYear: number; total: number; unit: string }> = {
   tax: { perYear: 2, total: 10, unit: "% of GDP" }, health: { perYear: 1, total: 3, unit: "% of GDP" },
   education: { perYear: 1, total: 2, unit: "% of GDP" }, building: { perYear: 1, total: 2, unit: "% of GDP" },
-  migration: { perYear: 50, total: 150, unit: " thousand people" },
+  skilled: { perYear: 50, total: 150, unit: " thousand people" }, family: { perYear: 20, total: 50, unit: " thousand people" },
+  refugees: { perYear: 10, total: 20, unit: " thousand people" }, support: { perYear: 10, total: 20, unit: "% of GDP per person" },
 };
 
 /** Checks the choices and fills in the ones left out. */
@@ -38,10 +39,11 @@ export const applyChanges = (now: Dials, change: Dials): Dials =>
   ({
     tax: now.tax + change.tax, health: now.health + change.health,
     education: now.education + change.education, building: now.building + change.building,
-    migration: now.migration + change.migration,
+    skilled: now.skilled + change.skilled, family: now.family + change.family,
+    refugees: now.refugees + change.refugees, support: now.support + change.support,
   });
 
-/** What the dials add to the budget balance, before any effect on growth. Migration only reaches the budget through growth. */
+/** What the dials add to the budget balance, before any effect on growth. Newcomers are counted separately. */
 export const budgetEffect = ({ tax, health, education, building }: Dials) => tax - health - education - building;
 
 export type PolicyRules = {

@@ -1,9 +1,10 @@
-// Compares choices, each made once and 1% of GDP unless noted, in the same futures, across 100 versions of the country.
+// Compares choices, each made in the first year or two and 1% of GDP unless noted, in the same futures, across 100 versions of the country.
 // Usage: npm run policies -- 7   (any whole number picks different futures)
 import { range, total } from "../src/history.ts";
 import { doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
 import { educationScore } from "../src/education.ts";
 import { happinessScore, happyYears } from "../src/happiness.ts";
+import { MIX, byKind, crimeScore } from "../src/newcomers.ts";
 import { healthScore, type Choices } from "../src/policies.ts";
 import { drawSettings, typical } from "../src/versions.ts";
 import { dice } from "../src/world-events.ts";
@@ -12,13 +13,18 @@ const seed = Number(process.argv[2] ?? 1);
 if (!Number.isInteger(seed)) throw new Error("The seed must be a whole number");
 const YEARS = 50, FIRST = 2023;
 const once = (choices: Choices): Governor => (s) => (s.year === FIRST ? choices : {});
+const twice = (choices: Choices): Governor => (s) => (s.year < FIRST + 2 ? choices : {});
+/** In the usual mix of skilled, family and refugees. */
+const everyone = (thousands: number): Choices => byKind((kind) => thousands * MIX[kind]);
 const plans: Record<string, Governor> = {
   "no change": doNothing,
   "tax down 1%": once({ tax: -1 }), "tax up 1%": once({ tax: 1 }), "tax up 2%": once({ tax: 2 }),
   "health up, borrowed": once({ health: 1 }), "health up, taxed": once({ health: 1, tax: 1 }), "health cut": once({ health: -1 }),
   "education up, borrowed": once({ education: 1 }), "education up, taxed": once({ education: 1, tax: 1 }), "education cut": once({ education: -1 }),
   "building up, borrowed": once({ building: 1 }), "building up, taxed": once({ building: 1, tax: 1 }), "building cut": once({ building: -1 }),
-  "migration up 50,000": once({ migration: 50 }), "migration cut 50,000": once({ migration: -50 }),
+  "migration up 50,000": once(everyone(50)), "migration cut 50,000": once(everyone(-50)),
+  "skilled up 20,000": twice({ skilled: 10 }), "family up 20,000": twice({ family: 10 }), "refugees up 20,000": twice({ refugees: 10 }),
+  "refugees up 20,000, with help": twice({ refugees: 10, support: 10 }), "no refugees": twice({ refugees: -10 }),
 };
 
 console.log("Compared with no change, in one future: GDP per person (%), then people");
@@ -41,6 +47,7 @@ const end = (t: Turn[]) => t.at(-1)!.state;
 // Going broke counts as the worst result for income and happiness.
 const unlessBroke = (pick: (s: Turn["state"]) => number) => (t: Turn[]) => (isBroke(end(t)) ? 0 : pick(end(t)));
 const income = unlessBroke((s) => s.wealth / 1000), happiness = unlessBroke((s) => happinessScore(s.happiness)), happy = unlessBroke(happyYears);
+const crime = (t: Turn[]) => crimeScore(end(t).crime);
 const lifeExpectancy = (t: Turn[]) => end(t).lifeExpectancy;
 const middleOf = (name: string, pick: (t: Turn[]) => number, digits: number) => middle(futures.map((f) => pick(f[name]))).toFixed(digits);
 const worse = (name: string, pick: (t: Turn[]) => number) => futures.filter((f) => pick(f[name]) < pick(f["no change"])).length;
@@ -53,6 +60,7 @@ table((name) => ({
   "health /100": healthScore(Number(middleOf(name, lifeExpectancy, 3))).toFixed(1),
   "education /100": middleOf(name, (t) => educationScore(end(t).schooling), 1),
   "GDP per person ($000)": middleOf(name, income, 1),
+  "crime /100": middleOf(name, crime, 1),
   "happiness /100": middleOf(name, happiness, 2),
   "people (m)": middleOf(name, (t) => total(end(t).population) / 1e6, 1),
   "happy years": middleOf(name, happy, 2),
@@ -60,5 +68,5 @@ table((name) => ({
 console.log("How many of the 100 versions went broke, or ended worse than with no change");
 table((name) => ({
   "went broke": futures.filter((f) => isBroke(end(f[name]))).length,
-  poorer: worse(name, income), "less happy": worse(name, happiness), "fewer happy years": worse(name, happy),
+  poorer: worse(name, income), "more crime (by over 0.1)": futures.filter((f) => crime(f[name]) > crime(f["no change"]) + 0.1).length, "less happy": worse(name, happiness), "fewer happy years": worse(name, happy),
 }));

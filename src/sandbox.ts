@@ -1,11 +1,11 @@
-import { australiaIn, australiaRules } from "./australia.ts";
+import { USUAL_MIGRATION, australiaIn, australiaRules } from "./australia.ts";
 import { stepCountry, type CountryState } from "./country.ts";
 import { NO_CHANGE, type Choices } from "./policies.ts";
 import type { Settings } from "./versions.ts";
 import { VULNERABILITY, rollEvents, shockOn, type WorldEvent } from "./world-events.ts";
 
 /** Migration and price rises in an ordinary year. Assumed. */
-export const ORDINARY = { netMigration: 230_000, prices: 2.5 };
+export const ORDINARY = { netMigration: USUAL_MIGRATION, prices: 2.5 };
 
 /** Debt (% of GDP) at which nobody will lend any more and the game ends. Assumed: a little above Japan, the most indebted rich country. */
 export const BROKE = 250;

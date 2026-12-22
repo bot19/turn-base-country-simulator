@@ -8,6 +8,10 @@ export type HappinessRules = {
   joblessPain: number;
   /** Points lost for each 1% that income per person falls in a year. It passes once income stops falling. */
   slumpPain: number;
+  /** Points lost when crime grows about 2.7 times. A 10% rise costs a tenth of this. */
+  crimePain: number;
+  /** Points lost for each 1% of the population who are newcomers yet to find work. Stands in for lower trust between people. */
+  strainPain: number;
 };
 
 export type LivingConditions = {
@@ -16,6 +20,10 @@ export type LivingConditions = {
   unemployment: number;
   /** % that income per person fell this year. 0 if it grew. */
   incomeDrop: number;
+  /** Crime per person, where 1 is the starting level. */
+  crime: number;
+  /** % of the population who are newcomers yet to find work. */
+  strain: number;
 };
 
 /** Happiness out of 10, moved by what changed since last year. */
@@ -23,7 +31,9 @@ export const nextHappiness = (happiness: number, before: LivingConditions, now: 
   happiness + rules.incomeJoy * Math.log(now.wealth / before.wealth)
   + rules.lifeJoy * (now.lifeExpectancy - before.lifeExpectancy)
   - rules.joblessPain * (now.unemployment - before.unemployment)
-  - rules.slumpPain * (now.incomeDrop - before.incomeDrop);
+  - rules.slumpPain * (now.incomeDrop - before.incomeDrop)
+  - rules.crimePain * Math.log(now.crime / before.crime)
+  - rules.strainPain * (now.strain - before.strain);
 
 export const happinessScore = (happiness: number) => Math.min(Math.max(happiness * 10, 0), 100);
 

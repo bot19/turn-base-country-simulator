@@ -30,6 +30,13 @@
 | Migration → ages → income | Researched | See below. Costs are missing |
 | Migration → income, beyond ages | Assumed | See below. Typical is no effect |
 | Longer lives → income | Assumed | See below. The studies disagree |
+| Migrant type → finding work | Researched | See Migrant types |
+| Migrant type → pay, budget cost, unemployment | Assumed | See Migrant types |
+| Scarce jobs → newcomers left without work | Assumed | See Migrant types |
+| Help for refugees → finding work sooner | Assumed | See Migrant types. One Finnish study |
+| Unemployment → crime | Researched | See Crime |
+| Refugees without work → crime, a year later | Assumed | See Crime. **The studies disagree** |
+| Crime, newcomers yet to settle → happiness | Assumed | See Crime |
 | Income, length of life, jobs, falling income → happiness | Researched | See below. **Real Australian happiness went the other way** |
 
 ## Uncertain numbers are ranges
@@ -57,6 +64,12 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Happiness lost per point of unemployment | 0.005 | 0.04 | 0.054 |
 | Happiness lost per 1% fall in income per person, while it lasts | 0.01 | 0.024 | 0.03 |
 | Change in income per 1% that extra migration adds to the population (%) | -0.1 | 0 | 0.1 |
+| Work gets harder to find, per point of unemployment above usual (%) | 2 | 6 | 12 |
+| Refugees find work sooner, per 10% of GDP per person spent on each (%) | 0 | 10 | 30 |
+| More crime per point of unemployment (%) | 0 | 1.5 | 4 |
+| More crime per 1% of the population who are refugees without work (%) | 0 | 6 | 20 |
+| Happiness lost if crime grows about 2.7 times | 0.01 | 0.1 | 0.3 |
+| Happiness lost per 1% of the population who are newcomers without work | 0 | 0.02 | 0.06 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -160,20 +173,72 @@ Nothing else depends on it.
 
 - **Ages do most of the work:** 63% of our net migrants are 15 to 34.
 - **Checked against the [Productivity Commission](https://assets.pc.gov.au/inquiries/completed/migrant-intake/report/migrant-intake-report.pdf)** (2016, chapter 10).
-  Halving migration leaves income per person 3% lower by 2060. Ours gives 4.7% lower after 50 years for 100,000 fewer a year.
-  With no migration they get 7% lower. We get 15%, partly because our debt climbs and drags on income, so our limit stops well short of that.
+  Halving migration leaves income per person 3% lower by 2060. Ours gives 4.2% lower after 50 years for 100,000 fewer a year, in the usual mix.
+  With no migration they get 7% lower. We got 15% in version 0.14.0, partly because our debt climbs and drags on income, so our limit stops well short of that.
 - **Found and fixed:** a change in the share of workers used to build momentum, which nearly doubled its effect (zero migration gave 25% lower).
   Now it changes income once. This also makes ageing less costly in every run: with no change, income after 50 years is about 8% higher than before.
   The growth rule's original test was run without this change.
 - **Budget:** 50,000 more a year improves the federal balance by $16.6 billion in the tenth year
   ([Parliamentary Budget Office, December 2026](https://www.pbo.gov.au/publications-and-data/publications/policy-costing-analyses/analysis-net-overseas-migration-scenarios)),
-  roughly 0.4% of GDP by our estimate. Ours gives about half that. Theirs leaves out state costs and does not scale up infrastructure or defence.
+  roughly 0.4% of GDP by our estimate. Ours gives about a quarter of that (half in 0.14.0, before newcomers without work had a cost), so migration may look too costly for the budget here. Theirs leaves out state costs and does not scale up infrastructure or defence.
 - **Beyond ages, disputed:** the Productivity Commission has output per worker about 2% *lower* with migration, spread over 26% more people, so about -0.08 per 1%.
   The [IMF](https://www.imf.org/en/blogs/articles/2020/06/19/blog-weo-chapter4-migration-to-advanced-economies-can-raise-growth) says migration raises productivity (search summary only). So the range runs either side of zero.
-- **Jobs:** no effect. An [Australian study](https://researchportalplus.anu.edu.au/en/publications/the-relationship-between-immigration-to-australia-and-the-labour-/) finds almost none on locals' work or wages (summary only).
-- **Limits:** 50,000 a year and 150,000 in total. Assumed. Governments can steer migration but not set it exactly.
-- **One kind of migrant.** Treasury finds skilled migrants add far more to the budget over their lives than refugees or parents
-  ([2021](https://treasury.gov.au/publication/p2021-220773)). We use today's mix.
+- **Jobs:** almost no effect from skilled migrants. An [Australian study](https://researchportalplus.anu.edu.au/en/publications/the-relationship-between-immigration-to-australia-and-the-labour-/) finds almost none on locals' work or wages (summary only).
+- **Limits:** see Migrant types. Governments can steer migration but not set it exactly.
+
+## Migrant types
+
+`arrive → find work, or wait → income, tax, unemployment, crime, happiness`. Three types: skilled, family and refugees.
+The model uses how soon people find work. It does not use country of origin or culture.
+
+| | Skilled | Family | Refugees |
+|---|---|---|---|
+| Share of ordinary arrivals | 67% | 24% | 9% |
+| Arrive without work, beyond the usual share (% of all arrivals) | 4 | 20 | 55 |
+| Share of that gap closed each year | 30% | 10% | 10% |
+| Pay against the average migrant | 1.13 | 0.78 | 0.59 |
+| Most the AI can change it (thousands: a year / in total) | 50 / 150 | 20 / 50 | 10 / 20 |
+
+- **Mix:** 137,100 skilled and 52,500 family places in 2023-24
+  ([Home Affairs](https://www.homeaffairs.gov.au/how-to-engage-us-subsite/files/2023-24-permanent-migration-program.pdf)), and
+  [20,000 refugees](https://www.oecd.org/en/publications/international-migration-outlook-2024_50b0353e-en/full-report/australia_820af7cf.html) (both: search summary only).
+  Students and others here for a time are spread across the types. Assumed.
+- **Finding work:** set to fit the [ABS](https://www.abs.gov.au/statistics/people/people-and-communities/migrant-settlement-outcomes/2024). In 2019-20, 76% of all
+  Australians aged 15 to 64 earned an income, as did 76% of skilled, 66% of family and 49% of refugee migrants. For refugees it was 26% within
+  5 years of arriving and 57% after more than 10.
+- **Pay:** median incomes of $43,600 skilled, $30,000 family and $22,800 refugees (Productivity Commission 2016, chapter 5). Gaps narrow
+  over time, but ours stay fixed.
+- **Budget:** each person without work costs half of GDP per person a year: 0.2 in payments and 0.3 in lost tax. Our judgement. One refugee then costs about
+  2.75 years of GDP per person in all, which is close to [Treasury's 2021 finding](https://treasury.gov.au/publication/p2021-220773) that a refugee costs the budget about $315,000 more than
+  an average Australian over a lifetime.
+- **Scarce jobs:** each point of unemployment above usual makes work 6% harder to find. Assumed. This is how too many people and too few jobs shows up.
+- **Help for refugees:** a [Finnish reform](https://econpapers.repec.org/RePEc:ucp:jlabec:doi:10.1086/683667) raised earnings 47% over ten years for those it affected, by changing the training and
+  not by spending more (summary only). So the size per dollar is our guess, and the range starts at zero.
+- **Double counting avoided:** the growth and jobs rules already include usual migration. Only the difference from it is charged.
+
+## Crime
+
+Crime per person, where 50 is the level at the start and 100 is twice that. It counts reported crime, not prisoners, because prison figures
+miss most youth crime.
+
+- **Unemployment:** one more point raises property crime by [1.8% to 4%](https://jhr.uwpress.org/content/43/2/413) (US, 1974-2000; summary only). Violent
+  crime responds [less clearly](https://econpapers.repec.org/RePEc:ucp:jlawec:v:44:y:2001:i:1:p:259-83). So we use 1.5% for all crime. This applies to everyone.
+- **Refugees, for a rise:**
+  - [Germany](https://ftp.zew.de/pub/zew-docs/dp/dp23047.pdf): two more crimes a year later for every three refugees, mostly theft and violence. That works out at about 20% per 1% of the population,
+    our high end. The authors see signs of over-reporting.
+  - [Turkey](https://docs.iza.org/dp15335.pdf): crime rose, but it cannot say who committed it.
+  - [Victoria, 2017-18](https://www.abc.net.au/news/2018-08-11/melbourne-sudanese-crime-statistics-victoria/10065402): Sudan-born people were about 1% of alleged offenders,
+    six times their share of the population. They are a younger group, and one group does not stand for all refugees.
+- **Refugees, for no rise:** the [United States](https://docs.iza.org/dp11612.pdf) shows no clear link. In Germany, Germans were
+  [not victims more often](https://docs.iza.org/dp12469.pdf). So the low end is zero.
+- **Typical, 6%:** our judgement, between those. No Australian study we found shows cause.
+- **Why it fades with work:** in [Switzerland](https://www.aeaweb.org/articles?id=10.1257/aer.20170263), people who lived through war as children were 35% more prone to violent crime than other asylum seekers, and
+  being allowed to work removed two-thirds of that (abstract only).
+- **Skilled and family migrants** have no effect of their own, only through unemployment.
+- **Crime to happiness:** victims of violence in Australia lose [0.3 to 0.4 points out of 10](https://openaccess.city.ac.uk/id/eprint/15524/1/EJ%20Revision%203Aug16.pdf), but few people are victims in a year, which gives
+  our low end. Fear among everyone else is our guess.
+- **Trust:** a [review of 87 studies](https://www.annualreviews.org/doi/abs/10.1146/annurev-polisci-052918-020708) links diversity to modestly lower trust (summary only). We use a small loss of happiness while newcomers are still
+  finding work. The size is assumed.
 
 ## Tax
 
@@ -215,9 +280,13 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Indonesia recovers from a pandemic too fast.**
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
 - **Cutting health still raises income** in all 100 versions, because it lowers debt. The cost is shorter lives. An AI told only to maximise income
-  would cut it. Happiness alone misses it in a third of versions (lower in 67 of 100). Happy years catch it (lower in 97).
-- **More migration has almost no downside yet.** Housing costs, crowding and strain on services are missing, so it helps in all 100 versions.
+  would cut it. Happiness alone misses it in a third of versions (lower in 68 of 100). Happy years catch it (lower in 97).
+- **More skilled migration has almost no downside yet.** Housing costs, crowding and strain on services are missing, so it lowers income in none of the 100 versions.
   Fix this before an AI controls it.
+- **Happy years say to take no refugees.** They average over people living here, so they miss what refugees themselves gain: safety, and often their lives.
+  Decide how to count this before an AI governs.
+- **All types of migrant have the same ages,** pay gaps never close, and refugees' children are not followed. Australian youth crime figures suggest they matter.
+- **Policing, courts and youth sentencing are missing,** so crime can only be changed through jobs and migration.
 - **Happiness leaves out** friends and family, freedom, trust, inequality and housing. The first three are strong in the World Happiness Report.
 - **Ageing does not raise the need for health care yet.** Older countries need more spending to stand still.
 - **Schooling stays at 12.9 years if nothing changes.** Really it is still rising as better-schooled young people replace older workers.

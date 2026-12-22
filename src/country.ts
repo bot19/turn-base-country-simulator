@@ -5,6 +5,9 @@ import { nextHappiness, type HappinessRules } from "./happiness.ts";
 import { mean, sum, total, type BySex } from "./history.ts";
 import { nextLessons, workersLessons, type Lessons } from "./education.ts";
 import { applyRule, type LinearRule } from "./least-squares.ts";
+import {
+  MIX, budgetCostOf, byKind, helpFrom, jobDemand, joblessFrom, nextCrime, nextWaiting, payEffect, shareOf, type ByKind, type CrimeRules, type NewcomerRules,
+} from "./newcomers.ts";
 import { lifeExpectancy, stepPopulation } from "./population.ts";
 import {
   NO_CHANGE, POLICY_MEMORY, applyChanges, budgetEffect, checkChoices, demandGrowth, nextCare, nextWorks, type Choices, type Dials, type PolicyRules,
@@ -31,7 +34,7 @@ export type CountryState = {
   balance: number;
   /** The part of the deficit caused by shocks. It halves each year. */
   crisisCost: number;
-  /** Tax, spending (% of GDP) and migration (thousands of people a year) compared with the starting year. */
+  /** Every policy compared with the starting year. Units are in `LIMITS`. */
   dials: Dials;
   /** Yearly changes to them whose effects are still arriving, oldest first. */
   dialChanges: Dials[];
@@ -55,6 +58,20 @@ export type CountryState = {
   happiness: number;
   /** % that income per person fell this year. 0 if it grew. */
   incomeDrop: number;
+  /** Newcomers who would be working if they worked as much as other Australians, but are not yet. */
+  waiting: ByKind;
+  /** The same if migration policy had never changed. Growth and jobs already allow for these people. */
+  usualWaiting: ByKind;
+  /** Points of unemployment caused by the difference between those two. */
+  newcomerJobless: number;
+  /** What that difference, and extra help for refugees, costs the budget. % of GDP. */
+  newcomerCost: number;
+  /** Refugees in `waiting` a year earlier, as a % of the population. Their effect on crime takes a year. */
+  refugeesBefore: number;
+  /** `waiting` as a % of the population. */
+  strain: number;
+  /** Crime per person, where 1 is the starting level. */
+  crime: number;
   debt: number;
   /** Debt a year earlier, which set this year's interest bill. */
   debtBefore: number;
@@ -77,6 +94,8 @@ export type CountryRules = {
   policies: PolicyRules;
   debtCosts: DebtCosts;
   happiness: HappinessRules;
+  newcomers: NewcomerRules;
+  crime: CrimeRules;
 };
 
 /** Tested: learned from 1991-2010 in the learning countries. See docs/economy-test.md. */
@@ -84,6 +103,10 @@ export const BUDGET: LinearRule = { base: -1.042, weights: { level: -0.29, growt
 
 /** Share of people aged 15 to 64. */
 export const workingAge = (p: BySex) => ((sum(p.female.slice(15, 65)) + sum(p.male.slice(15, 65))) / total(p)) * 100;
+
+/** % of the population who are out of work because migration policy changed. Below zero if there are fewer than usual. */
+const extraWaiting = (s: { population: BySex; waiting: ByKind; usualWaiting: ByKind }) =>
+  shareOf(byKind((kind) => s.waiting[kind] - s.usualWaiting[kind]), total(s.population));
 
 /** Moves the country forward one year. Pure: same inputs always give the same result. */
 export function stepCountry(state: CountryState, outside: Outside, rules: CountryRules, choices: Choices = NO_CHANGE): CountryState {
@@ -101,7 +124,8 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const level = birthRate / sum(rules.population.fertility);
   const { migrationShare } = rules.population;
   // A closed border stops extra migrants too.
-  const extraMigrants = dials.migration * 1000 * outside.shock.migration, netMigration = outside.netMigration + extraMigrants;
+  const extra = byKind((kind) => dials[kind] * 1000 * outside.shock.migration), extraMigrants = extra.skilled + extra.family + extra.refugees;
+  const netMigration = outside.netMigration + extraMigrants;
   const { population } = stepPopulation(state.population, {
     fertility: rules.population.fertility.map((rate) => rate * level),
     mortality,
@@ -112,6 +136,12 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     { female: arriving(migrationShare.female), male: arriving(migrationShare.male) });
   const schooling = state.usualSchooling + workersLessons(lessons, population);
 
+  const usualArrivals = byKind((kind) => MIX[kind] * outside.netMigration), arrivals = byKind((kind) => Math.max(usualArrivals[kind] + extra[kind], 0));
+  const demand = jobDemand(state.unemployment, state.usualUnemployment, rules.newcomers);
+  const waiting = nextWaiting(state.waiting, arrivals, demand, helpFrom(dials.support, rules.newcomers));
+  const usualWaiting = nextWaiting(state.usualWaiting, usualArrivals, demand);
+  const waitingBefore = extraWaiting(state), waitingNow = extraWaiting({ population, waiting, usualWaiting });
+
   const workers = workingAge(population) - workingAge(state.population);
   const usualPersonGrowth = applyRule(rules.growth, { recent: mean(state.personGrowth), workers });
   // Government borrowing uses up savings that would have built businesses. It is slow, so it costs income but not jobs.
@@ -120,31 +150,42 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const paidOff = rules.policies.buildingReturn * (state.works - state.worksBefore)
     + rules.policies.healthReturn * (extraYears - state.extraYears)
     + rules.policies.schoolReturn * (schooling - state.schooling)
-    + rules.policies.newcomerReturn * (extraMigrants / total(state.population)) * 100;
+    + rules.policies.newcomerReturn * (extraMigrants / total(state.population)) * 100
+    + payEffect(extra, total(state.population)) - (waitingNow - waitingBefore);
   const usualGrowth = ((1 + usualPersonGrowth / 100) * (total(population) / total(state.population)) - 1) * 100 - crowdedOut + paidOff;
   const dialChanges = [...state.dialChanges, changes].slice(-POLICY_MEMORY);
   const growth = usualGrowth + outside.shock.growth + demandGrowth(dialChanges, rules.policies);
   const personGrowth = ((1 + growth / 100) / (total(population) / total(state.population)) - 1) * 100;
 
   // Growth below the country's own usual pace costs jobs; otherwise unemployment drifts back to normal.
-  const jobless = state.unemployment + rules.jobs.perPointOfGrowth * (growth - usualGrowth)
-    + rules.jobs.recovery * (state.usualUnemployment - state.unemployment);
+  const othersJobless = state.unemployment - state.newcomerJobless, newcomerJobless = joblessFrom(waitingNow);
+  const jobless = othersJobless + rules.jobs.perPointOfGrowth * (growth - usualGrowth)
+    + rules.jobs.recovery * (state.usualUnemployment - othersJobless) + newcomerJobless;
 
   // Policies and interest are kept apart, or the budget rule would treat them as passing blips and undo them.
-  const underlying = state.balance + state.crisisCost - budgetEffect(state.dials)
+  const underlying = state.balance + state.crisisCost - budgetEffect(state.dials) + state.newcomerCost
     + extraInterest(state.debtBefore, rules.debtCosts);
   const crisisCost = Math.max(-outside.shock.budget * rules.crisisSpending, state.crisisCost / 2);
+  const newcomerCost = budgetCostOf(waitingNow) + (arrivals.refugees / total(population)) * dials.support;
   const balance = underlying + applyRule(rules.budget, { level: underlying, growth, growthBefore: state.growth }) - crisisCost
-    + budgetEffect(dials) - extraInterest(state.debt, rules.debtCosts);
+    + budgetEffect(dials) - newcomerCost - extraInterest(state.debt, rules.debtCosts);
+
+  const unemployment = Math.min(Math.max(jobless, 0), 100);
+  // Crime follows this year's jobs, but refugees who were already here last year.
+  const refugeeShare = (s: Pick<CountryState, "waiting" | "population">) => (s.waiting.refugees / total(s.population)) * 100;
+  const crime = nextCrime(state.crime, { unemployment: state.unemployment, refugeesWaiting: state.refugeesBefore },
+    { unemployment, refugeesWaiting: refugeeShare(state) }, rules.crime);
 
   const now = {
     wealth: state.wealth * (1 + personGrowth / 100), lifeExpectancy: lives,
-    unemployment: Math.min(Math.max(jobless, 0), 100), incomeDrop: Math.max(-personGrowth, 0),
+    unemployment, incomeDrop: Math.max(-personGrowth, 0),
+    crime, strain: shareOf(waiting, total(population)),
   };
   return {
     ...now, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
     works: nextWorks(state.works, dials.building, growth), worksBefore: state.works,
+    waiting, usualWaiting, newcomerJobless, newcomerCost, refugeesBefore: refugeeShare(state),
     care, extraYears, lessons, schooling, usualSchooling: state.usualSchooling,
     usualUnemployment: state.usualUnemployment,
     birthRates: [...state.birthRates.slice(1), birthRate],

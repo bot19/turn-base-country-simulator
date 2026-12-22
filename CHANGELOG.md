@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.0
+
+- Migration is now three policies: skilled, family and refugees. They differ in how soon they find work, what they earn and what they cost.
+- New policy: help for refugees to settle and find work.
+- When jobs are scarce, more newcomers are left without work.
+- Crime is a new score. It rises with unemployment, and with refugees without work a year after they arrive. It lowers happiness.
+- Results with no policy change are the same as in 0.14.0, apart from small changes in happiness.
+- Recorded that happy years favour taking no refugees, because they leave out what refugees gain. This must be settled before an AI governs.
+
 ## 0.14.0
 
 - Migration is a new policy: up to 50,000 more or fewer people a year, 150,000 in total.

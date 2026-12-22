@@ -1,0 +1,74 @@
+/** Why people came. What matters is how soon they find work, not which country they are from. */
+export const KINDS_OF_NEWCOMER = ["skilled", "family", "refugees"] as const;
+export type ByKind = Record<(typeof KINDS_OF_NEWCOMER)[number], number>;
+
+export const byKind = (value: (kind: keyof ByKind) => number): ByKind =>
+  ({ skilled: value("skilled"), family: value("family"), refugees: value("refugees") });
+
+/** Share of ordinary migration, from the 2023-24 permanent places. Students and others here for a time are counted in these shares. */
+export const MIX: ByKind = { skilled: 0.67, family: 0.24, refugees: 0.09 };
+/** Share of all arrivals who would be working if they worked as much as other Australians, but are not yet. */
+const WITHOUT_WORK: ByKind = { skilled: 0.04, family: 0.2, refugees: 0.55 };
+/** Share of that gap closed each year. */
+const SETTLING_SPEED: ByKind = { skilled: 0.3, family: 0.1, refugees: 0.1 };
+/** Pay compared with the average migrant. */
+const PAY: ByKind = { skilled: 1.13, family: 0.78, refugees: 0.59 };
+/** Share of the economy that is paid out as wages. */
+const WAGES = 0.6;
+/** Share of those without work who are looking for it, and so count as unemployed. */
+const LOOKING = 0.4;
+/** Share of people who are working or looking for work. */
+const WORKFORCE = 0.55;
+/** Budget cost of one person without work, as a share of GDP per person: 0.2 in payments and 0.3 in tax not collected. */
+const BUDGET_COST = 0.5;
+
+export type NewcomerRules = {
+  /** Share by which finding work gets harder for each point of unemployment above usual. */
+  jobScarcity: number;
+  /** Share by which refugees find work sooner, for each 10% of GDP per person spent on helping each one. */
+  supportBoost: number;
+};
+export type CrimeRules = {
+  /** % more crime for each extra point of unemployment. */
+  joblessCrime: number;
+  /** % more crime, a year later, for each 1% of the population who are refugees without work. */
+  refugeeCrime: number;
+};
+
+/** How easy it is to find work: 1 in a usual year, less when jobs are scarce. */
+export const jobDemand = (unemployment: number, usual: number, rules: NewcomerRules) =>
+  Math.min(Math.max(1 - rules.jobScarcity * (unemployment - usual), 0.2), 1.3);
+
+/** People still without work, after this year's arrivals join and some of last year's find jobs. */
+export const nextWaiting = (waiting: ByKind, arrivals: ByKind, demand: number, help = 1): ByKind =>
+  byKind((kind) => {
+    const found = Math.min(SETTLING_SPEED[kind] * demand * (kind === "refugees" ? help : 1), 1);
+    const without = 1 - Math.min((1 - WITHOUT_WORK[kind]) * demand, 1);
+    return waiting[kind] * (1 - found) + Math.max(arrivals[kind], 0) * without;
+  });
+
+/** Where the number without work settles if arrivals and jobs stay as usual. */
+export const usualWaiting = (netMigration: number): ByKind =>
+  byKind((kind) => (netMigration * MIX[kind] * WITHOUT_WORK[kind]) / SETTLING_SPEED[kind]);
+
+export const helpFrom = (support: number, rules: NewcomerRules) => Math.max(1 + (rules.supportBoost * support) / 10, 0);
+
+/** % of the population. */
+export const shareOf = (people: ByKind, population: number) => ((people.skilled + people.family + people.refugees) / population) * 100;
+
+/** % change in income because chosen arrivals earn more or less than the average migrant. */
+export const payEffect = (extra: ByKind, population: number) =>
+  shareOf(byKind((kind) => extra[kind] * (PAY[kind] - 1)), population) * WAGES;
+
+/** Points of unemployment, and % of GDP, for each 1% of the population who are newcomers without work. */
+export const joblessFrom = (share: number) => (share * LOOKING) / WORKFORCE;
+export const budgetCostOf = (share: number) => share * BUDGET_COST;
+
+type CrimeCauses = { unemployment: number; refugeesWaiting: number };
+/** Crime per person, where 1 is the starting level, moved by what changed since last year. */
+export const nextCrime = (crime: number, before: CrimeCauses, now: CrimeCauses, rules: CrimeRules) =>
+  crime * Math.exp((rules.joblessCrime * (now.unemployment - before.unemployment)
+    + rules.refugeeCrime * (now.refugeesWaiting - before.refugeesWaiting)) / 100);
+
+/** Crime out of 100: 50 is the level at the start, 100 is twice that. */
+export const crimeScore = (crime: number) => Math.min(crime * 50, 100);

@@ -13,13 +13,14 @@ const rules = australiaRules(typical, 2023);
 const end = (choices: Partial<Dials>) => play(50, typical, dice(7), (s) => (s.year === 2023 ? choices : {}), start).at(-1)!.state;
 
 test("richer, longer lives and more jobs each raise happiness by the stated amount", () => {
-  const life = { wealth: 50_000, lifeExpectancy: 80, unemployment: 5, incomeDrop: 0 };
+  const life = { wealth: 50_000, lifeExpectancy: 80, unemployment: 5, incomeDrop: 0, crime: 1, strain: 0 };
   const gain = (change: Partial<typeof life>) => nextHappiness(7, life, { ...life, ...change }, rules.happiness) - 7;
   assert.equal(gain({}), 0);
   assert.ok(Math.abs(gain({ wealth: 100_000 }) - 0.229) < 0.001);
   assert.ok(Math.abs(gain({ lifeExpectancy: 81 }) - 0.027) < 1e-9);
   assert.ok(Math.abs(gain({ unemployment: 6 }) + 0.04) < 1e-9);
   assert.ok(Math.abs(gain({ incomeDrop: 1 }) + 0.024) < 1e-9);
+  assert.ok(Math.abs(gain({ crime: 1.1 }) + 0.0095) < 0.0001);
 });
 test("a deep recession hurts at once, and most of it heals within ten years", () => {
   const slump = { growth: -8, budget: -8, migration: 1 };

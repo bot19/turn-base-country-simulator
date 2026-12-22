@@ -4,7 +4,7 @@ A sandbox country, loosely following real-world rules, for an AI to govern one y
 Each system is tested alone against real history before it is linked to others.
 
 **Status:** Australia runs one year at a time with linked systems: population, birth rates, growth, jobs,
-budget, debt, health, education and happiness. Random world events hit it. Tax, health, education, building and migration can be changed.
+budget, debt, health, education, crime and happiness. Random world events hit it. Tax, health, education, building and three types of migration can be changed.
 There is no AI governor yet.
 
 **Goal:** a believable country where choices have sensible consequences. It is not a forecast.
@@ -107,35 +107,42 @@ Every link is labelled tested, researched or assumed in [docs/links.md](docs/lin
 
 ## Policies: tax, health, education, building and migration
 
-A government can change five things each year: tax, health, education, building (roads, rail, public buildings) and migration. Every choice
+A government can change tax, health, education, building (roads, rail, public buildings), skilled, family and refugee migration, and help for refugees. Every choice
 can be replayed against the same world events, so the difference comes from the choice and not from luck. Middle of 100 versions
-after 50 years (`npm run policies`, seed 1), for one change in 2024, of 1% of GDP unless noted:
+after 50 years (`npm run policies`, seed 1), for one change in 2024, of 1% of GDP unless noted. The migrant types change over two years:
 
-| Choice | Debt (% of GDP) | Life expectancy | Education /100 | GDP per person | Happiness /100 | Happy years | Went broke |
-|---|---|---|---|---|---|---|---|
-| No change | 104 | 89.6 | 86.0 | $133,100 | 73.1 | 65.4 | 3 of 100 |
-| Cut tax | 219 | 89.6 | 86.0 | $120,600 | 72.5 | 64.9 | 41 |
-| Raise tax | 41 | 89.6 | 86.0 | $135,700 | 73.1 | 65.5 | 0 |
-| More health, borrowed | 220 | 89.7 | 86.0 | $121,600 | 72.5 | 65.1 | 40 |
-| More health, paid by tax | 104 | 89.8 | 86.0 | $132,400 | 73.2 | 65.8 | 3 |
-| Cut health | 41 | 89.2 | 86.0 | $136,300 | 73.1 | 65.3 | 0 |
-| More education, borrowed | 209 | 89.6 | 88.1 | $126,200 | 72.6 | 65.0 | 39 |
-| More education, paid by tax | 101 | 89.6 | 88.1 | $136,700 | 73.2 | 65.5 | 2 |
-| Cut education | 43 | 89.6 | 83.4 | $131,300 | 73.0 | 65.4 | 0 |
-| More building, borrowed | 210 | 89.6 | 86.0 | $125,500 | 72.5 | 65.0 | 40 |
-| More building, paid by tax | 102 | 89.6 | 86.0 | $136,600 | 73.1 | 65.5 | 2 |
-| Cut building | 42 | 89.6 | 86.0 | $132,400 | 73.1 | 65.4 | 0 |
-| 50,000 more migrants a year | 90 | 89.6 | 86.0 | $136,300 | 73.1 | 65.5 | 1 |
-| 50,000 fewer migrants a year | 124 | 89.6 | 86.0 | $129,000 | 73.0 | 65.3 | 9 |
+| Choice | Debt (% of GDP) | Life expectancy | Education /100 | GDP per person | Crime /100 | Happiness /100 | Happy years | Went broke |
+|---|---|---|---|---|---|---|---|---|
+| No change | 104 | 89.6 | 86.0 | $133,100 | 50.5 | 73.1 | 65.5 | 3 of 100 |
+| Cut tax | 219 | 89.6 | 86.0 | $120,600 | 50.6 | 72.5 | 64.9 | 41 |
+| Raise tax | 41 | 89.6 | 86.0 | $135,700 | 50.5 | 73.2 | 65.5 | 0 |
+| More health, borrowed | 220 | 89.7 | 86.0 | $121,600 | 50.6 | 72.5 | 65.2 | 40 |
+| More health, paid by tax | 104 | 89.8 | 86.0 | $132,400 | 50.5 | 73.2 | 65.8 | 3 |
+| Cut health | 41 | 89.2 | 86.0 | $136,300 | 50.5 | 73.1 | 65.3 | 0 |
+| More education, borrowed | 209 | 89.6 | 88.1 | $126,200 | 50.6 | 72.6 | 65.0 | 39 |
+| More education, paid by tax | 101 | 89.6 | 88.1 | $136,700 | 50.5 | 73.2 | 65.5 | 2 |
+| Cut education | 43 | 89.6 | 83.4 | $131,300 | 50.5 | 73.1 | 65.5 | 0 |
+| More building, borrowed | 210 | 89.6 | 86.0 | $125,500 | 50.6 | 72.6 | 65.0 | 40 |
+| More building, paid by tax | 102 | 89.6 | 86.0 | $136,600 | 50.5 | 73.2 | 65.5 | 2 |
+| Cut building | 42 | 89.6 | 86.0 | $132,400 | 50.5 | 73.1 | 65.5 | 0 |
+| 50,000 more migrants a year, usual mix | 95 | 89.6 | 86.0 | $135,800 | 50.8 | 73.1 | 65.5 | 1 |
+| 50,000 fewer migrants a year, usual mix | 117 | 89.6 | 86.0 | $129,900 | 50.3 | 73.1 | 65.5 | 7 |
+| 20,000 more skilled migrants a year | 98 | 89.6 | 86.0 | $134,700 | 50.5 | 73.1 | 65.5 | 2 |
+| 20,000 more family migrants a year | 102 | 89.6 | 86.0 | $133,400 | 50.6 | 73.1 | 65.4 | 2 |
+| 20,000 more refugees a year | 110 | 89.6 | 86.0 | $132,200 | 51.9 | 72.9 | 65.3 | 3 |
+| 20,000 more refugees a year, with help | 106 | 89.6 | 86.0 | $132,500 | 51.4 | 73.0 | 65.4 | 3 |
+| No refugees | 98 | 89.6 | 86.0 | $133,600 | 49.3 | 73.3 | 65.7 | 2 |
 
 - Borrowing helps at first and hurts later. Building pays off if it is paid for.
 - **Cutting health makes the country richer but costs lives.** In one typical future, cutting 1% leaves about 106,000 fewer people alive after 50 years.
 - **Happy years** are length x quality of life: 80 years at 70 out of 100 is 56 happy years. They catch what income and happiness alone miss.
-  Cutting health leaves people richer in all 100 versions, less happy in 67, and with fewer happy years in 97.
+  Cutting health leaves people richer in all 100 versions, less happy in 68, and with fewer happy years in 97.
 - **Education is slow.** In the same future, more education paid for by tax lowers income for over 10 years, then lifts it by about 2% after 50, once
   the children taught have become workers. Cutting it looks nearly free for 10 years.
-- **Migration looks better than it is.** Migrants are mostly young workers, so more of them helps income and debt. Its costs, such as dearer
-  housing and crowded services, are not modelled yet. An AI should not control it until they are.
+- **Who migrates matters.** 20,000 more skilled migrants a year lower income in none of the 100 versions. The same number of refugees lowers it slightly in 97 of 100, and raises
+  crime by about 3% after 50 years. Helping refugees settle shrinks both effects.
+- **Skilled migration still looks better than it is.** Dearer housing and crowded services are not modelled yet. An AI should not control it until they are.
+- **What refugees gain is not counted,** so happy years favour taking none. That is a gap in the goal, not a finding.
 - Going broke (debt above 250% of GDP) counts as the worst income. The direction of each link is built in, so these runs show the size of
   the trade-offs and do not prove them.
 
