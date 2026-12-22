@@ -2,22 +2,24 @@ import { sum } from "./history.ts";
 
 /**
  * What a government can turn up or down. Health is running hospitals, doctors and medicines; education is
- * running schools, training and universities; building is roads, rail and public buildings.
+ * running schools, training and universities; building is roads, rail and public buildings; homes is building public homes.
  * Family and refugees are how many of each arrive each year. Skilled is how many places are offered: fewer come if the country is poor, unsafe or short of jobs. Support is help for each refugee to settle and find work.
  */
-export const DIALS = ["tax", "health", "education", "building", "skilled", "family", "refugees", "support"] as const;
+export const DIALS = ["tax", "health", "education", "building", "homes", "skilled", "family", "refugees", "support"] as const;
 export type Dials = Record<(typeof DIALS)[number], number>;
 
 /** This year's changes, in % of GDP unless `LIMITS` gives another unit. Each stays until changed again. Anything left out is unchanged. */
 export type Choices = Partial<Dials>;
 export const NO_CHANGE: Choices = {};
-export const UNTOUCHED: Dials = { tax: 0, health: 0, education: 0, building: 0, skilled: 0, family: 0, refugees: 0, support: 0 };
+export const UNTOUCHED: Dials = { tax: 0, health: 0, education: 0, building: 0, homes: 0, skilled: 0, family: 0, refugees: 0, support: 0 };
 
 /** Assumed limits. The evidence comes from modest changes, and rich countries spend only about 3% of GDP on building.
- * Governments steer migration but cannot set it exactly. No kind can fall below zero arrivals. */
-export const LIMITS: Record<keyof Dials, { perYear: number; total: number; unit: string }> = {
+ * Governments steer migration but cannot set it exactly. No kind can fall below zero arrivals.
+ * Australia builds few public homes, so there is nothing to cut: `lowest` is 0. */
+export const LIMITS: Record<keyof Dials, { perYear: number; total: number; lowest?: number; unit: string }> = {
   tax: { perYear: 2, total: 10, unit: "% of GDP" }, health: { perYear: 1, total: 3, unit: "% of GDP" },
   education: { perYear: 1, total: 2, unit: "% of GDP" }, building: { perYear: 1, total: 2, unit: "% of GDP" },
+  homes: { perYear: 0.5, total: 1, lowest: 0, unit: "% of GDP" },
   skilled: { perYear: 50, total: 150, unit: " thousand people" }, family: { perYear: 20, total: 50, unit: " thousand people" },
   refugees: { perYear: 10, total: 20, unit: " thousand people" }, support: { perYear: 10, total: 20, unit: "% of GDP per person" },
 };
@@ -27,24 +29,25 @@ export function checkChoices(now: Dials, choices: Choices): Dials {
   for (const name of Object.keys(choices)) if (!(name in LIMITS)) throw new RangeError(`There is no policy called ${name}`);
   const changes = { ...UNTOUCHED, ...choices };
   for (const name of DIALS) {
-    const { perYear, total, unit } = LIMITS[name], change = changes[name];
+    const { perYear, total, lowest = -total, unit } = LIMITS[name], change = changes[name];
     if (!Number.isFinite(change) || Math.abs(change) > perYear)
       throw new RangeError(`${name} can change by at most ${perYear}${unit} a year, not ${change}`);
     if (Math.abs(now[name] + change) > total + 1e-9)
       throw new RangeError(`${name} can move at most ${total}${unit} from where it started`);
+    if (now[name] + change < lowest - 1e-9) throw new RangeError(`${name} cannot go below ${lowest}${unit}`);
   }
   return changes;
 }
 export const applyChanges = (now: Dials, change: Dials): Dials =>
   ({
     tax: now.tax + change.tax, health: now.health + change.health,
-    education: now.education + change.education, building: now.building + change.building,
+    education: now.education + change.education, building: now.building + change.building, homes: now.homes + change.homes,
     skilled: now.skilled + change.skilled, family: now.family + change.family,
     refugees: now.refugees + change.refugees, support: now.support + change.support,
   });
 
 /** What the dials add to the budget balance, before any effect on growth. Newcomers are counted separately. */
-export const budgetEffect = ({ tax, health, education, building }: Dials) => tax - health - education - building;
+export const budgetEffect = ({ tax, health, education, building, homes }: Dials) => tax - health - education - building - homes;
 
 export type PolicyRules = {
   /** % of GDP lost by the second year, for each 1% of GDP of extra tax. */
@@ -81,7 +84,7 @@ export const pulse = (changes: number[], size: number, fades: number): number =>
 /** Points of growth from people and businesses having more or less to spend. This part moves jobs. */
 export const demandGrowth = (changes: Dials[], rules: PolicyRules) =>
   pulse(changes.map((c) => c.tax), -rules.taxDamage, rules.taxRecovery)
-  + pulse(changes.map((c) => c.health + c.education + c.building), rules.spendingBoost, 1);
+  + pulse(changes.map((c) => c.health + c.education + c.building + c.homes), rules.spendingBoost, 1);
 
 /** Share of public buildings, roads and rail that wears out each year. */
 const WEAR = 0.045;

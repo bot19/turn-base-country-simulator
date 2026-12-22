@@ -7,6 +7,7 @@ import { BUDGET, type CountryRules, type CountryState } from "./country.ts";
 import { KINDS, learnEconomyRule, pastOf } from "./economy.ts";
 import { NO_LESSONS } from "./education.ts";
 import { figure, loadEconomy, type EconomySeries } from "./economy-panel.ts";
+import { adults } from "./housing.ts";
 import { loadHistory, mean, range, total, yearOf } from "./history.ts";
 import { shareOf, usualWaiting } from "./newcomers.ts";
 import { lifeExpectancy } from "./population.ts";
@@ -36,8 +37,8 @@ export function australiaRules(settings: Settings = typical, knownTo = 2010): Co
     budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, ageCost: 0, pensionFade: 0, healthPriceRise: 0, crisisSpending: 0, 
     policies: { taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0, schoolYears: 0, schoolReturn: 0, newcomerReturn: 0 },
     debtCosts: { interestRate: 0, riskPremium: 0, crowding: 0 },
-    happiness: { incomeJoy: 0, lifeJoy: 0, joblessPain: 0, slumpPain: 0, crimePain: 0, strainPain: 0 },
-    newcomers: { jobScarcity: 0, supportBoost: 0 }, pull: { jobsPull: 0, incomePull: 0, safetyPull: 0 }, source: { schoolWork: 0, schoolPay: 0, warCrime: 0, youthCrime: 0 }, crime: { joblessCrime: 0, refugeeCrime: 0 },
+    happiness: { incomeJoy: 0, lifeJoy: 0, joblessPain: 0, slumpPain: 0, crimePain: 0, strainPain: 0, housingPain: 0 },
+    newcomers: { jobScarcity: 0, supportBoost: 0 }, pull: { jobsPull: 0, incomePull: 0, safetyPull: 0 }, source: { schoolWork: 0, schoolPay: 0, warCrime: 0, youthCrime: 0 }, crime: { joblessCrime: 0, refugeeCrime: 0 }, housing: { scarcityPrice: 0, builderSpeed: 0, publicKept: 0 },
   };
   const population = populationRules.get(knownTo) ?? calibrate(loadHistory("australia"), 1990, knownTo);
   populationRules.set(knownTo, population);
@@ -53,6 +54,10 @@ export const LEAK_TO_2010 = 0.16;
 const SCHOOLING = 12.9;
 /** Average answer in 2022-2024, World Happiness Report. Used for every start year. */
 const HAPPINESS = 6.97;
+
+/** Homes in December 2023, ABS. Earlier start years are assumed to have had as many adults per home. */
+const HOMES = 11_134_600;
+const adultsIn = (year: number) => adults(yearOf(loadHistory("australia"), year).population);
 
 /** Long-run yearly migration. Treasury's assumption in its 2026 Intergenerational Report, close to the 20-year average of 242,000. */
 export const USUAL_MIGRATION = 235_000;
@@ -74,5 +79,6 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   migrationNeed: migrationNeed(yearOf(loadHistory("australia"), year).population, yearOf(loadHistory("australia"), year).mortality, australiaRules(typical, year).population.migrationShare),
   sources: USUAL_SOURCES, waiting: usualWaiting(USUAL_MIGRATION), usualWaiting: usualWaiting(USUAL_MIGRATION), newcomerJobless: 0, newcomerCost: 0, crime: 1, placesFilled: 1, unplanned: 0,
   refugeesBefore: (usualWaiting(USUAL_MIGRATION).refugees / total(yearOf(loadHistory("australia"), year).population)) * 100,
-  strain: shareOf(usualWaiting(USUAL_MIGRATION), total(yearOf(loadHistory("australia"), year).population)), ...budget,
+  strain: shareOf(usualWaiting(USUAL_MIGRATION), total(yearOf(loadHistory("australia"), year).population)), 
+  homes: (HOMES * adultsIn(year)) / adultsIn(2023), housingCost: 1, builderPace: ((adultsIn(year) / adultsIn(year - 10)) ** 0.1 - 1) * 100, ...budget,
 });

@@ -42,6 +42,10 @@ export const RANGES = {
   youthCrime: [0, 0.03, 0.05],
   farArrivals: [0, 0.003, 0.008],
   nearArrivals: [0.002, 0.01, 0.04],
+  scarcityPrice: [1.5, 2.5, 3.6],
+  builderSpeed: [0.02, 0.03, 0.06],
+  publicKept: [0.33, 0.5, 1],
+  housingPain: [0, 0.1, 0.3],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -65,9 +69,10 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
     livesSaved: s.livesSaved, healthReturn: s.healthReturn, schoolYears: s.schoolYears, schoolReturn: s.schoolReturn, newcomerReturn: s.newcomerReturn,
   },
   debtCosts: { interestRate: s.interestRate, riskPremium: s.riskPremium, crowding: s.crowding },
-  happiness: { incomeJoy: s.incomeJoy, lifeJoy: s.lifeJoy, joblessPain: s.joblessPain, slumpPain: s.slumpPain, crimePain: s.crimePain, strainPain: s.strainPain },
+  happiness: { incomeJoy: s.incomeJoy, lifeJoy: s.lifeJoy, joblessPain: s.joblessPain, slumpPain: s.slumpPain, crimePain: s.crimePain, strainPain: s.strainPain, housingPain: s.housingPain },
   newcomers: { jobScarcity: s.jobScarcity, supportBoost: s.supportBoost },
   pull: { jobsPull: s.jobsPull, incomePull: s.incomePull, safetyPull: s.safetyPull },
   source: { schoolWork: s.schoolWork, schoolPay: s.schoolPay, warCrime: s.warCrime, youthCrime: s.youthCrime },
+  housing: { scarcityPrice: s.scarcityPrice, builderSpeed: s.builderSpeed, publicKept: s.publicKept },
   crime: { joblessCrime: s.joblessCrime, refugeeCrime: s.refugeeCrime },
 });

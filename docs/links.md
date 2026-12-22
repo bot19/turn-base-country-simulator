@@ -27,6 +27,10 @@
 | Health spending → death rates | Researched | See below |
 | Education spending → schooling | Assumed | See below. The studies disagree |
 | Schooling → income | Researched | See below |
+| Adults per home → housing cost | Researched | See Housing |
+| Shortage → more building | Assumed | Set to fit one event. See Housing |
+| Public homes → more homes | Researched | See Housing. Half replace private homes |
+| Housing cost → happiness | Assumed | See Housing. Weak evidence |
 | Migration → ages → income | Researched | See below. Costs are missing |
 | Migration → income, beyond ages | Assumed | See below. Typical is no effect |
 | Longer lives → income | Assumed | See below. The studies disagree |
@@ -187,8 +191,8 @@ Nothing else depends on it.
   standard deviations. We convert all three surveys using 2.2 points, the spread in their world survey. That is rough for the US and European ones, which used 4-point scales.
 - **Happy years** = life expectancy x happiness / 10. An established idea ("happy life years"), and the agreed goal for the AI.
 - **Alarm: the direction is wrong for Australia.** From 2011 to 2023 income, length of life and jobs all improved, so these links say happiness should have risen
-  by about 0.13. The [real score](https://ourworldindata.org/grapher/happiness-cantril-ladder) fell from 7.35 to 7.06, and to 6.97 a year later. Something we leave out matters more. Housing costs and
-  loneliness are our guesses, untested. We did not bend a link to hide this.
+  by about 0.13. The [real score](https://ourworldindata.org/grapher/happiness-cantril-ladder) fell from 7.35 to 7.06, and to 6.97 a year later. Something we leave out matters more. Loneliness and
+  housing were our guesses. Housing is now linked, but its effect is far too small to explain this. We did not bend a link to hide this.
 - **Use it to compare choices, not to predict the score.** What we leave out mostly cancels when two choices are compared.
 
 ## Migration
@@ -331,6 +335,29 @@ miss most youth crime.
 - **Trust:** a [review of 87 studies](https://www.annualreviews.org/doi/abs/10.1146/annurev-polisci-052918-020708) links diversity to modestly lower trust (summary only). We use a small loss of happiness while newcomers are still
   finding work. The size is assumed.
 
+## Housing
+
+`more adults than builders expected → homes get scarce → rents and prices rise → less happy`, then builders slowly catch up.
+Housing cost means rents and prices together, compared with incomes. 100 is the start.
+
+- **Borrowed from the Reserve Bank's** [model of the housing market](https://www.rba.gov.au/publications/rdp/2019/2019-01/full.html) (2019), which we read.
+  Its rule of thumb: 1% more homes makes housing 2.5% cheaper. It cites others at 3.6 and an average of 3.1, and says two newer studies find less. Our range is 1.5 to 3.6; the low end is our judgement.
+- **Builder speed, 3% of a shortage a year (2 to 6): set to fit one event.** The Reserve Bank finds the late-2000s migration surge left rents 9% higher by 2018. Builders must be slow for that to last. With our population data we get 4.9%.
+  Even with no reaction from builders we could not reach 9%, because our data shows a smaller surge. A first try at a 12% high end left almost no trace by 2018 (0.4%), so we cut it.
+- **Another check:** a [study of Australian neighbourhoods](https://www.abs.gov.au/system/files/documents/add0b5cafb5f8517a490571012d7f6c0/Annual%20Overseas%20Migration%20and%20Housing%20Markets%20Evidence%20from%20Australian%20Neighborhoods.pdf)
+  finds rents up 2.8% (houses) to 4.3% (units) for each 1% of the population who arrive, close to our 2.5% (search summary only). Its effect on house prices is unclear.
+- **Surpluses close faster, 10% a year.** Assumed: builders stop when homes do not sell. Homes knocked down (0.2% a year) and the most that can be added (2% a year) are rough, from
+  [National Housing Supply and Affordability Council](https://nhsac.gov.au/sites/nhsac.gov.au/files/2025-05/ar-state-housing-system-2025.pdf) figures (search summary only) and our judgement.
+- **Start:** [11.13 million homes](https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/total-value-dwellings/dec-quarter-2023) in December 2023, about 2 adults each. 2023 counts as balanced here, though it was already tight.
+- **Public homes:** about $500,000 each, from the [Social Housing Accelerator](https://treasury.gov.au/policy-topics/housing/social-housing-accelerator) ($2 billion for about 4,000). A US study finds
+  each adds only [a third to a half of a home](https://realestate.wharton.upenn.edu/working-papers/do-low-income-housing-subsidies-increase-housing-consumption/), because private builders build less (both: search summary only). Homes for the
+  very poorest replace fewer, so the high end is 1. Limits: 0.5% of GDP a year, 1% in total. Assumed.
+- **Housing to happiness: weak evidence.** In [14 European countries](https://pmc.ncbi.nlm.nih.gov/articles/PMC9914515/) people who spend over 30% of income on housing are less satisfied, but the study cannot show cause and does not
+  control for income. Our size, 0.1 points when costs grow 2.7 times, is a judgement. It is small partly because about two in three households own their home and gain when prices rise.
+- **Births, left out on purpose.** A [10% rise in prices](https://www.mortgagebusiness.com.au/regulation/16403-housing-market-linked-to-birth-rate-university-of-sydney) goes with 2.8% more births among owners and 4.9% fewer among renters
+  in Britain. With two owners for each renter that is about zero. Our own [birth-rate test](birth-rate-test.md) found no help from it either.
+- **Left out:** interest rates (which the Reserve Bank says matter more than population), price booms and crashes, planning rules, who owns and who rents, homelessness, and smaller households as people age.
+
 ## Ageing
 
 `fewer births, longer lives → more older people → more pensions, health and aged care → bigger deficit`. Lower income from fewer workers was already modelled.
@@ -396,13 +423,13 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
 - **Cutting health never lowers income** in any of the 100 versions, because it lowers debt. The cost is shorter lives. An AI told only to maximise income
   would cut it. Happiness alone mostly misses it (lower in 32 of 100). Happy years catch it more often (lower in 50); many of the rest would go broke without the cut.
-- **More skilled migration has almost no downside yet.** Housing costs, crowding and strain on services are missing, so it lowers income in none of the 100 versions.
+- **More skilled migration still has too little downside.** Housing now gets dearer, but crowded roads, schools and hospitals are missing. It lowers income and 50-year happiness in none of the 100 versions.
   Fix this before an AI controls it.
 - **Happy years say to take no refugees.** They average over people living here, so they miss what refugees themselves gain: safety, and often their lives.
   Decide how to count this before an AI governs.
 - **Skilled and family migrants have the same ages,** pay gaps never close, and refugees' children are not followed. Australian youth crime figures suggest they matter.
 - **Policing, courts and youth sentencing are missing,** so crime can only be changed through jobs and migration.
-- **Happiness leaves out** friends and family, freedom, trust, inequality and housing. The first three are strong in the World Happiness Report.
+- **Happiness leaves out** friends and family, freedom, trust and inequality. The first three are strong in the World Happiness Report.
 - **Debt looks too gloomy if nobody acts.** We reach about 117% of GDP by 2066 in a typical run. Treasury has 27%, but assumes tax rises, spending reforms and more births.
 - **People do not work longer** as they live longer, and the pension age never changes. Both would soften ageing.
 - **Schooling stays at 12.9 years if nothing changes.** Really it is still rising as better-schooled young people replace older workers.

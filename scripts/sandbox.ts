@@ -16,6 +16,7 @@ console.log(`One future (seed ${seed}): years when something started, and every 
 console.table(Object.fromEntries(turns.filter((t) => t.state.year % 10 === 0 || t.events.some((e) => e.started === t.state.year)).map(({ state: s, events }) => [s.year, {
   "new events (severity)": events.filter((e) => e.started === s.year).map((e) => `${e.near ? "nearby " : ""}${e.kind} ${e.severity}`).join(", "),
   growth: s.growth.toFixed(1), unemployment: s.unemployment.toFixed(1), balance: s.balance.toFixed(1), debt: s.debt.toFixed(0), "happiness /100": happinessScore(s.happiness).toFixed(1), "crime /100": crimeScore(s.crime).toFixed(1),
+  "housing cost (start is 100)": (s.housingCost * 100).toFixed(0),
   "people (m)": (total(s.population) / 1e6).toFixed(1), "working-age people per person over 65": workingAgePerOlder(s.population).toFixed(1),
   "migrants needed (000)": (s.migrationNeed / 1000).toFixed(0), "refugees from wars, unplanned (000)": (s.unplanned / 1000).toFixed(1), "skilled places filled (%)": (s.placesFilled * 100).toFixed(0),
 }])));

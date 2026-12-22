@@ -3,6 +3,7 @@ import { nextBirthRate, type BirthRateRule } from "./birth-rate.ts";
 import type { PopulationRules } from "./calibrate.ts";
 import { extraInterest, nextDebt, type DebtCosts } from "./economy.ts";
 import { nextHappiness, type HappinessRules } from "./happiness.ts";
+import { nextHousing, type Housing, type HousingRules } from "./housing.ts";
 import { mean, sum, total, type BySex } from "./history.ts";
 import { nextLessons, workersLessons, type Lessons } from "./education.ts";
 import { applyRule, type LinearRule } from "./least-squares.ts";
@@ -19,7 +20,7 @@ import { withWar, type WarRefugees } from "./wars.ts";
 import type { Shock } from "./world-events.ts";
 
 /** Everything the simulator remembers about a country. Percentages unless noted. */
-export type CountryState = {
+export type CountryState = Housing & {
   year: number;
   population: BySex;
   /** Births per woman, last 6 years, oldest first. */
@@ -128,6 +129,7 @@ export type CountryRules = {
   pull: PullRules;
   source: SourceRules;
   crime: CrimeRules;
+  housing: HousingRules;
 };
 
 /** Tested: learned from 1991-2010 in the learning countries. See docs/economy-test.md. */
@@ -220,13 +222,14 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const crime = nextCrime(state.crime, { unemployment: state.unemployment, refugeesWaiting: state.refugeesBefore },
     { unemployment, refugeesWaiting: refugeeShare(state) }, rules.crime);
 
+  const housing = nextHousing(state, state.population, population, total(population), dials.homes, rules.housing);
   const now = {
     wealth: state.wealth * (1 + personGrowth / 100), lifeExpectancy: lives,
     unemployment, incomeDrop: Math.max(-personGrowth, 0),
-    crime, strain: shareOf(waiting, total(population)),
+    crime, strain: shareOf(waiting, total(population)), housingCost: housing.housingCost,
   };
   return {
-    ...now, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
+    ...now, ...housing, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
     works: nextWorks(state.works, dials.building, growth), worksBefore: state.works,
     ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),

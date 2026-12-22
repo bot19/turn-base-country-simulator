@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.21.0
+
+- Housing: when adults arrive or grow up faster than builders expect, homes get scarce, housing gets dearer and people are less happy. Builders slowly catch up.
+- New choice: public homes, up to 1% of GDP a year.
+- 100,000 more skilled migrants a year make housing about 7% dearer after 10 to 20 years. That is not enough to stop skilled migration looking too good. Crowded services are still missing.
+- `npm run policies` now uses four processor threads and takes about 11 seconds.
+- Sandbox futures differ from 0.20.0 for the same seed, because new uncertain numbers use up dice rolls.
+
 ## 0.20.0
 
 - Wars abroad are a new world event. Each sends refugees: most stay next door, a few arrive unplanned, and some fill planned places.
