@@ -25,7 +25,7 @@ export function australiaRules(settings: Settings = typical): CountryRules {
     population: calibrate(loadHistory("australia"), 1990, 2010),
     birthRate: learnRule(births, usable(births, learning, ["wealth"], 1991, 2010), 1991, 2010, { causes: ["wealth"], momentum: true }),
     growth: learnEconomyRule(economy, learning, 1991, 2010, KINDS.growth, ["recent", "workers"]),
-    budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, crisisSpending: 0,
+    budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, crisisSpending: 0, tax: { damage: 0, recovery: 0 },
   };
   return withSettings(learned, settings);
 }
@@ -36,5 +36,5 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   year, population: yearOf(loadHistory("australia"), year).population,
   birthRates: recentRates(births, "AUS", year), personGrowth: pastOf(economy, "AUS", KINDS.growth, year)!,
   growth: real("growth", year), wealth: real("wealth", year), unemployment: real("unemployment", year),
-  usualUnemployment: mean(range(year - 4, year).map((y) => real("unemployment", y))), crisisCost: 0, ...budget,
+  usualUnemployment: mean(range(year - 4, year).map((y) => real("unemployment", y))), crisisCost: 0, tax: 0, taxChanges: [], ...budget,
 });

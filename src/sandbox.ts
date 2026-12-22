@@ -1,5 +1,6 @@
 import { australiaIn, australiaRules } from "./australia.ts";
 import { stepCountry, type CountryState } from "./country.ts";
+import { NO_CHANGE, type Choices } from "./policies.ts";
 import type { Settings } from "./versions.ts";
 import { VULNERABILITY, rollEvents, shockOn, type WorldEvent } from "./world-events.ts";
 
@@ -8,8 +9,14 @@ export const ORDINARY = { netMigration: 230_000, prices: 2.5 };
 
 export type Turn = { state: CountryState; events: WorldEvent[] };
 
-/** Plays Australia forward from 2023 with random world events. */
-export function play(years: number, settings: Settings, random: () => number, start = australiaIn(2023)): Turn[] {
+/** Whoever runs the country: sees it as it stands, then chooses for the coming year. */
+export type Governor = (state: CountryState) => Choices;
+export const doNothing: Governor = () => NO_CHANGE;
+
+/** Plays Australia forward from 2023. `random` is for world events only, so every governor can face the same future. */
+export function play(
+  years: number, settings: Settings, random: () => number, govern: Governor = doNothing, start = australiaIn(2023),
+): Turn[] {
   const rules = australiaRules(settings);
   const turns: Turn[] = [];
   let state = start, events: WorldEvent[] = [];
@@ -17,7 +24,7 @@ export function play(years: number, settings: Settings, random: () => number, st
     const year = state.year + 1;
     events = rollEvents(events, year, random);
     const shock = shockOn(VULNERABILITY.AUS, events, year, settings.shockStrength);
-    state = stepCountry(state, { netMigration: ORDINARY.netMigration * shock.migration, prices: ORDINARY.prices, shock }, rules);
+    state = stepCountry(state, { netMigration: ORDINARY.netMigration * shock.migration, prices: ORDINARY.prices, shock }, rules, govern(state));
     turns.push({ state, events });
   }
   return turns;

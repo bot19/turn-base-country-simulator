@@ -4,6 +4,7 @@ import { nextDebt } from "./economy.ts";
 import { mean, sum, total, type BySex } from "./history.ts";
 import { applyRule, type LinearRule } from "./least-squares.ts";
 import { stepPopulation } from "./population.ts";
+import { NO_CHANGE, TAX_MEMORY, checkChoices, taxGrowth, type Choices, type TaxRules } from "./policies.ts";
 import type { Shock } from "./world-events.ts";
 
 /** Everything the simulator remembers about a country. Percentages unless noted. */
@@ -21,10 +22,14 @@ export type CountryState = {
   unemployment: number;
   /** Where unemployment settles when nothing unusual is happening. */
   usualUnemployment: number;
-  /** % of GDP; negative is a deficit. Includes crisis costs. */
+  /** % of GDP; negative is a deficit. Includes crisis costs and tax changes. */
   balance: number;
   /** The part of the deficit caused by shocks. It halves each year. */
   crisisCost: number;
+  /** Tax compared with the starting year, in % of GDP. The extra money is saved, not spent. */
+  tax: number;
+  /** Yearly tax changes whose effects are still arriving, oldest first. */
+  taxChanges: number[];
   debt: number;
 };
 
@@ -42,6 +47,7 @@ export type CountryRules = {
   debtLeak: number;
   /** Extra deficit for each point of growth lost to a shock. */
   crisisSpending: number;
+  tax: TaxRules;
 };
 
 /** Tested: learned from 1991-2010 in the learning countries. See docs/economy-test.md. */
@@ -51,7 +57,8 @@ export const BUDGET: LinearRule = { base: -1.042, weights: { level: -0.29, growt
 export const workingAge = (p: BySex) => ((sum(p.female.slice(15, 65)) + sum(p.male.slice(15, 65))) / total(p)) * 100;
 
 /** Moves the country forward one year. Pure: same inputs always give the same result. */
-export function stepCountry(state: CountryState, outside: Outside, rules: CountryRules): CountryState {
+export function stepCountry(state: CountryState, outside: Outside, rules: CountryRules, choices: Choices = NO_CHANGE): CountryState {
+  checkChoices(state.tax, choices);
   const year = state.year + 1;
 
   const birthRate = nextBirthRate(rules.birthRate, state.birthRates, { wealth: state.wealth });
@@ -66,19 +73,22 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     recent: mean(state.personGrowth), workers: workingAge(population) - workingAge(state.population),
   });
   const usualGrowth = ((1 + usualPersonGrowth / 100) * (total(population) / total(state.population)) - 1) * 100;
-  const growth = usualGrowth + outside.shock.growth;
+  const tax = state.tax + choices.taxChange;
+  const taxChanges = [...state.taxChanges, choices.taxChange].slice(-TAX_MEMORY);
+  const growth = usualGrowth + outside.shock.growth + taxGrowth(taxChanges, rules.tax);
   const personGrowth = ((1 + growth / 100) / (total(population) / total(state.population)) - 1) * 100;
 
   // Growth below the country's own usual pace costs jobs; otherwise unemployment drifts back to normal.
   const jobless = state.unemployment + rules.jobs.perPointOfGrowth * (growth - usualGrowth)
     + rules.jobs.recovery * (state.usualUnemployment - state.unemployment);
 
-  const underlying = state.balance + state.crisisCost;
+  // Tax is kept apart, or the budget rule would treat it as a passing blip and undo it.
+  const underlying = state.balance + state.crisisCost - state.tax;
   const crisisCost = Math.max(-outside.shock.budget * rules.crisisSpending, state.crisisCost / 2);
-  const balance = underlying + applyRule(rules.budget, { level: underlying, growth, growthBefore: state.growth }) - crisisCost;
+  const balance = underlying + applyRule(rules.budget, { level: underlying, growth, growthBefore: state.growth }) - crisisCost + tax;
 
   return {
-    year, population, growth, balance, crisisCost,
+    year, population, growth, balance, crisisCost, tax, taxChanges,
     usualUnemployment: state.usualUnemployment,
     birthRates: [...state.birthRates.slice(1), birthRate],
     personGrowth: [...state.personGrowth.slice(1), usualPersonGrowth],

@@ -4,7 +4,8 @@ A sandbox country, loosely following real-world rules, for an AI to govern one y
 Each system is tested alone against real history before it is linked to others.
 
 **Status:** Australia runs one year at a time with six linked systems: population, birth rates, growth, jobs,
-budget and debt. Random world events hit it. There are no policies or AI governor yet.
+budget and debt. Random world events hit it. The first policy, tax, works.
+There is no AI governor yet.
 
 **Goal:** a believable country where choices have sensible consequences. It is not a forecast.
 
@@ -22,6 +23,7 @@ npm run data:economy     # needed once for the next two: downloads IMF budget da
 npm run economy:test     # economy rules, in countries they never learned from
 npm run australia        # all systems linked, 2010-2023, against real history
 npm run sandbox -- 7     # 50 years with random world events; change 7 for a different future
+npm run tax -- 7         # tax choices compared in the same futures
 npm run data:australia   # download the source data again (also: data:birth-rate)
 ```
 
@@ -99,6 +101,21 @@ Financial crises, pandemics and oil crashes arrive by dice roll, sometimes toget
 Because many numbers are uncertain, the sandbox also plays 100 versions of Australia, each with slightly different numbers.
 
 Every link is labelled tested, researched or assumed in [docs/links.md](docs/links.md), with known problems.
+
+## Policies: tax
+
+A government can raise or cut tax each year. Every choice can be replayed against the same world events, so the difference comes
+from the choice and not from luck. Middle of 100 versions after 50 years (`npm run tax`):
+
+| Tax, changed once in 2024 | Debt (% of GDP) | GDP per person |
+|---|---|---|
+| Cut by 1% of GDP | 127 | $126,700 |
+| No change | 106 | $126,400 |
+| Raise by 1% of GDP | 84 | $126,000 |
+| Raise by 2% of GDP | 63 | $125,300 |
+
+The direction is built in, so these runs show the size of the trade-off and do not prove it. High debt does no harm in the model
+yet, which makes tax cuts look better than they should.
 
 ## Data
 

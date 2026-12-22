@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+- First policy: tax can be raised or cut each year, with effects on growth, jobs, budget and debt.
+- `play()` takes a governor that makes each year's choices. World events stay the same whatever it chooses.
+- `npm run tax` compares tax choices in the same futures.
+- Recorded that high debt does no harm yet, which must be fixed before an AI governs.
+
 ## 0.7.0
 
 - World events: financial crises, pandemics and oil crashes, with chain reactions and a repeatable seed.

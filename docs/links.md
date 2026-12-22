@@ -17,6 +17,8 @@
 | Unemployment → back to usual | Assumed | A fifth of the gap closes each year |
 | Shock → extra deficit | Assumed | About 1 point of GDP per point of growth lost, 2.5 for oil. Rough average of seven country cases in 2015-2020 |
 | World event → growth | Assumed | See below |
+| Tax → growth | Researched | See below |
+| Tax → budget balance | Assumed | A rise of 1% of GDP adds 1% of GDP a year, less what slower growth costs. The extra is saved, not spent |
 
 ## Uncertain numbers are ranges
 
@@ -30,6 +32,19 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Yearly debt leak (% of GDP) | 0 | 1.83 | 2.5 |
 | Extra deficit per point of growth lost | 0.5 | 1 | 1.75 |
 | Strength of shocks | 0.7 | 1 | 1.4 |
+| GDP lost by year two per 1% of GDP of extra tax (%) | 0.3 | 1 | 2 |
+| Share of that loss won back over the next four years | 0 | 0.5 | 1 |
+
+## Tax
+
+- **Size and timing:** [IMF working paper 18/220](https://www.imf.org/-/media/files/publications/wp/2018/wp18220.pdf.md), 10 rich countries
+  including Australia, 1978-2014. A tax rise worth 1% of GDP cuts output by about 1%, with the low point after two years. The loss is about 2% when
+  tax rates rise. The low end, 0.3, is our judgement: broadening what is taxed did much less harm, and was not clearly different from zero.
+- **Recovery is disputed:** the IMF paper still finds a loss after four years for rate rises. An
+  [Australian study](https://econpapers.repec.org/RePEc:een:camaaa:2024-63) says gains from tax cuts are offset within two years
+  (we could read only its summary). So the range runs from no recovery to full recovery, and the four-year pace is assumed.
+- **Cuts mirror rises.** Assumed.
+- **Limits:** at most 2% of GDP a year and 10% in total. Assumed, because the evidence covers modest changes.
 
 ## World events
 
@@ -59,5 +74,9 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Saudi Arabia in 2009 is too mild** because an oil crash hit at the same time. The dice can combine them; the table does not.
 - **Indonesia recovers from a pandemic too fast.**
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
-- **Nothing pushes back:** the government never changes course, so debt climbs to about 105% of GDP in 50 years.
+- **Nothing pushes back:** the government never changes course, so debt climbs to about 105% of GDP in 50 years. Tax can now be changed, but nobody decides to.
+- **High debt does no harm yet:** no interest bill and no lost confidence. Tax rises therefore only ever cost income, and an AI told to
+  maximise income would always cut tax. Fix this before anyone governs.
+- **Tax is one dial:** it does not separate income tax, GST or company tax, or show who pays.
+- **Tax money may last too well:** the IMF paper finds the extra revenue shrinks and is no longer clear after three years. Ours stays.
 - Only Australia can be played so far. Other countries need their own population data.
