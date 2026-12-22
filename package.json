@@ -1,6 +1,6 @@
 {
   "name": "turn-base-country-simulator",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,7 +13,8 @@
     "typecheck": "tsc",
     "data:birth-rate": "node scripts/fetch-birth-rate-panel.ts",
     "birth-rate:choose": "node scripts/choose-birth-rate-rule.ts",
-    "birth-rate:test": "node scripts/test-birth-rate-rule.ts"
+    "birth-rate:test": "node scripts/test-birth-rate-rule.ts",
+    "combine": "node scripts/combine-population.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

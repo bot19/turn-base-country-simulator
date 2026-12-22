@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Birth-rate system linked to Australia's population system. The linked model beats both simple guesses for 2011-2023.
+- Final birth-rate test recorded: the rule passes, the wealth link does not.
+
 ## 0.3.0
 
 - Birth-rate rule learned from other countries, with data for 159 countries.

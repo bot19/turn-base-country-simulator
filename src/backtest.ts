@@ -12,6 +12,8 @@ export function backtest(
   history: History, from: number, to: number, end: number,
   /** Diagnosis only: swap in real rates to see which assumption causes the error. */
   useReal: { fertility?: boolean; mortality?: boolean } = {},
+  /** Births per woman for each predicted year, from the birth-rate system. Default: no change. */
+  birthRates?: number[],
 ): Backtest {
   const rules = calibrate(history, from, to);
   const start = yearOf(history, to).population;
@@ -24,8 +26,10 @@ export function backtest(
   });
 
   let population = start;
-  const model = years.map((year) => {
-    const fertility: ByAge = useReal.fertility ? real(year).fertility : rules.fertility;
+  const model = years.map((year, i) => {
+    // The birth-rate system sets the level; the learned age pattern of mothers stays the same.
+    const level = birthRates ? birthRates[i] / sum(rules.fertility) : 1;
+    const fertility: ByAge = useReal.fertility ? real(year).fertility : rules.fertility.map((r) => r * level);
     const next = stepPopulation(population, {
       fertility, mortality: useReal.mortality ? real(year).mortality : rules.mortalityIn(year),
       netMigration: real(year).netMigration, migrationShare: rules.migrationShare,
