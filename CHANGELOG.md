@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Economy rules: growth, jobs, budget balance and debt, with World Bank data for 159 countries.
+- IMF budget data is downloaded locally and not stored in the repo.
+- Test plan and pass mark, fixed before the final test is run.
+
 ## 0.4.0
 
 - Birth-rate system linked to Australia's population system. The linked model beats both simple guesses for 2011-2023.

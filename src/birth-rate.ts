@@ -1,4 +1,5 @@
 import { mean, range } from "./history.ts";
+import { solve } from "./least-squares.ts";
 import { valueOf, type Panel, type SeriesName } from "./birth-rate-panel.ts";
 
 /** Something outside the birth rate that can push it up or down. */
@@ -59,21 +60,4 @@ export function predictBirthRates(rule: BirthRateRule, panel: Panel, code: strin
   for (const year of range(start, end - 1))
     rates.push(nextBirthRate(rule, rates.slice(-6), causesIn(panel, code, year, rule.causes)));
   return rates.slice(6);
-}
-
-/** Gaussian elimination with row swaps. */
-function solve(matrix: number[][], right: number[]): number[] {
-  const m = matrix.map((row, i) => [...row, right[i]]);
-  const n = m.length;
-  for (let c = 0; c < n; c++) {
-    const pivot = range(c, n - 1).reduce((a, b) => (Math.abs(m[b][c]) > Math.abs(m[a][c]) ? b : a));
-    [m[c], m[pivot]] = [m[pivot], m[c]];
-    if (Math.abs(m[c][c]) < 1e-10) throw new Error("Causes overlap completely; the rule cannot be learned");
-    for (let r = 0; r < n; r++) {
-      if (r === c) continue;
-      const factor = m[r][c] / m[c][c];
-      for (let k = c; k <= n; k++) m[r][k] -= factor * m[c][k];
-    }
-  }
-  return m.map((row, i) => row[n] / row[i]);
 }
