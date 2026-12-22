@@ -2,6 +2,7 @@ import { USUAL_MIGRATION, australiaIn, australiaRules, ordinaryMigration } from 
 import { stepCountry, type CountryState } from "./country.ts";
 import { NO_CHANGE, type Choices } from "./policies.ts";
 import type { Settings } from "./versions.ts";
+import { warRefugees } from "./wars.ts";
 import { VULNERABILITY, rollEvents, shockOn, type WorldEvent } from "./world-events.ts";
 
 /** Migration and price rises in an ordinary year, in the long run. The price rise is assumed. */
@@ -31,7 +32,7 @@ export function play(
     const year = state.year + 1;
     events = rollEvents(events, year, random);
     const shock = shockOn(VULNERABILITY.AUS, events, year, settings.shockStrength);
-    state = stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year) }, rules, govern(state));
+    state = stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year), wars: warRefugees(events, year, settings) }, rules, govern(state));
     turns.push({ state, events });
     if (isBroke(state)) break;
   }

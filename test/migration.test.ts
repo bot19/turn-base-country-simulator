@@ -24,9 +24,14 @@ test("less migration for 20 years means fewer, older and slightly poorer people"
   assert.ok(less.debt > usual.debt);
 });
 test("the effect after 50 years is near the Productivity Commission's 3%", () => {
-  const usual = run(0)[49];
+  // Calm years, like theirs, so that bad luck cannot end a run early.
+  const calm = (step: number) => {
+    let s = start;
+    for (let i = 0; i < 50; i++) s = stepCountry(s, { ...ORDINARY, shock: CALM }, rules, i < 2 ? { skilled: step * MIX.skilled, family: step * MIX.family, refugees: step * MIX.refugees } : {});
+    return s.wealth;
+  };
   for (const step of [-50, 50]) {
-    const gap = Math.abs(run(step)[49].wealth / usual.wealth - 1);
+    const gap = Math.abs(calm(step) / calm(0) - 1);
     assert.ok(gap > 0.015 && gap < 0.07, `${step}: ${gap}`);
   }
 });

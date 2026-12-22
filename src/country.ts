@@ -15,6 +15,7 @@ import {
   NO_CHANGE, POLICY_MEMORY, applyChanges, budgetEffect, checkChoices, demandGrowth, nextCare, nextWorks, type Choices, type Dials, type PolicyRules,
 } from "./policies.ts";
 import { USUAL_SOURCES, blend, crimeRisk, easeOf, migrantsByAge, payOf, type SourceRules, type Sources } from "./source.ts";
+import { withWar, type WarRefugees } from "./wars.ts";
 import type { Shock } from "./world-events.ts";
 
 /** Everything the simulator remembers about a country. Percentages unless noted. */
@@ -83,6 +84,8 @@ export type CountryState = {
   healthPrice: number;
   /** Migrants needed each year to stop the number of working-age people falling. Advice only: nothing follows it by itself. */
   migrationNeed: number;
+  /** Refugees who came this year without being invited. A government can offset them by planning fewer. */
+  unplanned: number;
   /** Share of the skilled places offered this year that were filled. */
   placesFilled: number;
   /** `waiting` as a % of the population. */
@@ -96,9 +99,9 @@ export type CountryState = {
 
 /**
  * What the world does to the country this year. `rivalIncome` is GDP per person in a typical rich country, which competes for skilled migrants.
- * Leave it out when replaying history: real migration already shows how many came. `sources` is who comes this year, if not the usual groups.
+ * Leave it out when replaying history: real migration already shows how many came. `sources` is who comes this year, if not the usual groups. `wars` is who comes because of wars.
  */
-export type Outside = { netMigration: number; prices: number; shock: Shock; rivalIncome?: number; sources?: Partial<Sources> };
+export type Outside = { netMigration: number; prices: number; shock: Shock; rivalIncome?: number; sources?: Partial<Sources>; wars?: WarRefugees };
 
 export type CountryRules = {
   population: PopulationRules;
@@ -157,10 +160,12 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const come = (places: number) => rivalIncome === undefined ? places : skilledArrivals(places, state, rivalIncome, rules.pull);
   const usualPlaces = MIX.skilled * outside.netMigration, usualSkilled = come(usualPlaces);
   const places = usualPlaces + offered.skilled, skilled = come(places);
-  const extra = { ...offered, skilled: skilled - usualSkilled }, extraMigrants = extra.skilled + extra.family + extra.refugees;
+  const wars = outside.wars && { ...outside.wars, people: outside.wars.people * outside.shock.migration }, unplanned = wars?.people ?? 0;
+  const extra = { ...offered, skilled: skilled - usualSkilled, refugees: offered.refugees + unplanned }, extraMigrants = extra.skilled + extra.family + extra.refugees;
   const usualMigration = outside.netMigration - usualPlaces + usualSkilled;
   const usualArrivals = { ...byKind((kind) => MIX[kind] * outside.netMigration), skilled: usualSkilled }, coming = addKinds(usualArrivals, extra);
   const from: Sources = { ...USUAL_SOURCES, ...outside.sources };
+  if (wars) from.refugees = withWar(from.refugees, Math.max(coming.refugees - unplanned, 0), wars);
   const migrants = migrantsByAge(usualMigration, migrationShare, usualArrivals, coming, from);
   const { population } = stepPopulation(state.population, {
     fertility: rules.population.fertility.map((rate) => rate * level),
@@ -225,7 +230,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
     works: nextWorks(state.works, dials.building, growth), worksBefore: state.works,
     ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),
-    placesFilled: places > 0 ? skilled / places : 1, waiting, sources, usualWaiting, newcomerJobless, newcomerCost, refugeesBefore: refugeeShare(state),
+    unplanned, placesFilled: places > 0 ? skilled / places : 1, waiting, sources, usualWaiting, newcomerJobless, newcomerCost, refugeesBefore: refugeeShare(state),
     care, extraYears, lessons, schooling, usualSchooling: state.usualSchooling,
     usualUnemployment: state.usualUnemployment,
     birthRates: [...state.birthRates.slice(1), birthRate],

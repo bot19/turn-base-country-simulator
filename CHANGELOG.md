@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.0
+
+- Wars abroad are a new world event. Each sends refugees: most stay next door, a few arrive unplanned, and some fill planned places.
+- Each war has its own size, distance and level of schooling, and long wars leave more people who grew up in one.
+- Wars barely move Australia: 1 more version of 100 goes broke. New dice rolls change every seed's future, so 50 of 100 now go broke if nobody acts (47 before), mostly by luck.
+- The check against the Productivity Commission now uses calm years. It shows less migration costs about twice what they found.
+- Notes corrected: refugees with degrees do work, often in jobs below their skills.
+
 ## 0.19.0
 
 - Source: each group of newcomers now carries its age, schooling and experience of war. These change how soon they find work, what they earn and their effect on crime.

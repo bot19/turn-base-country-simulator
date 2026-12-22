@@ -72,7 +72,7 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, happiness: HAPPINESS, incomeDrop: 0,
   usualAgeSpending: ageSpending(yearOf(loadHistory("australia"), year).population), ageingCost: 0, pension: 1, healthPrice: 1,
   migrationNeed: migrationNeed(yearOf(loadHistory("australia"), year).population, yearOf(loadHistory("australia"), year).mortality, australiaRules(typical, year).population.migrationShare),
-  sources: USUAL_SOURCES, waiting: usualWaiting(USUAL_MIGRATION), usualWaiting: usualWaiting(USUAL_MIGRATION), newcomerJobless: 0, newcomerCost: 0, crime: 1, placesFilled: 1,
+  sources: USUAL_SOURCES, waiting: usualWaiting(USUAL_MIGRATION), usualWaiting: usualWaiting(USUAL_MIGRATION), newcomerJobless: 0, newcomerCost: 0, crime: 1, placesFilled: 1, unplanned: 0,
   refugeesBefore: (usualWaiting(USUAL_MIGRATION).refugees / total(yearOf(loadHistory("australia"), year).population)) * 100,
   strain: shareOf(usualWaiting(USUAL_MIGRATION), total(yearOf(loadHistory("australia"), year).population)), ...budget,
 });

@@ -45,6 +45,8 @@
 | War in childhood → crime | Assumed | See Source. Researched for violent crime only |
 | Younger refugees → crime | Assumed | See Source |
 | Younger group → ages of the population | Researched | See Source |
+| War abroad → unplanned refugees | Assumed | See Wars. Checked against boat arrivals |
+| War abroad → who fills planned refugee places | Assumed | See Wars |
 | Refugees without work → crime, a year later | Assumed | See Crime. **The studies disagree** |
 | Crime, newcomers yet to settle → happiness | Assumed | See Crime |
 | Income, length of life, jobs, falling income → happiness | Researched | See below. **Real Australian happiness went the other way** |
@@ -90,6 +92,8 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Newcomers earn more, for each extra year of schooling (%) | 1 | 4 | 6 |
 | Refugees add more to crime if all lived through war as children, against none (%) | 0 | 20 | 35 |
 | Refugees add more to crime, for each year younger (%) | 0 | 3 | 5 |
+| Share of people fleeing a faraway war who arrive unplanned (%) | 0 | 0.3 | 0.8 |
+| The same for a war in our region (%) | 0.2 | 1 | 4 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -197,7 +201,8 @@ Nothing else depends on it.
 
 - **Ages do most of the work:** 63% of our net migrants are 15 to 34.
 - **Checked against the [Productivity Commission](https://assets.pc.gov.au/inquiries/completed/migrant-intake/report/migrant-intake-report.pdf)** (2016, chapter 10).
-  Halving migration leaves income per person 3% lower by 2060. Ours gives 4.2% lower after 50 years for 100,000 fewer a year, in the usual mix.
+  Halving migration leaves income per person 3% lower by 2060. Ours gives 6.1% lower after 50 calm years for 100,000 fewer a year, in the usual mix. That is about twice theirs. It was 4.2% before ageing and dearer health care were charged,
+  because fewer migrants now also means more debt.
   With no migration they get 7% lower. We got 15% in version 0.14.0, partly because our debt climbs and drags on income, so our limit stops well short of that.
 - **Found and fixed:** a change in the share of workers used to build momentum, which nearly doubled its effect (zero migration gave 25% lower).
   Now it changes income once. This also makes ageing less costly in every run: with no change, income after 50 years is about 8% higher than before.
@@ -253,15 +258,38 @@ The model uses how soon people find work, and what each group brings with it (se
 - **Only differences from the usual group count.** The other numbers already describe the usual ones, so the usual group changes nothing.
 - **Usual values:** assumed, except refugee ages. For schooling, a [study of recent refugees](https://aifs.gov.au/research/research-reports/recently-arrived-humanitarian-migrants) found 15% with none and another 18% with six years or less (search summary only).
 - **Age:** 3 years younger puts 32% of refugees under 20. The [ABS](https://www.abs.gov.au/AUSSTATS/abs@.nsf/DetailsPage/3417.02016) found 33%, against 24% of skilled migrants (2011, search summary only). Ours gives other migrants 26%.
-- **Schooling and work:** assumed, and the range starts at zero. In [Australia](https://aifs.gov.au/node/40846) refugees with overseas degrees or trades were 14 points *less* likely to move into paid work by year five,
-  because qualifications are often not recognised (search summary only).
+- **Schooling and work:** assumed, and the range starts at zero. In [Australia](https://aifs.gov.au/node/40846) refugees with overseas degrees or trades were 14 points less likely than *other refugees* to have moved into paid work by year five
+  (search summary only). It does not say they never work. Here more schooling never makes finding work harder.
+- **Lower-skilled work than before:** of refugees in work, 30% of women and 19% of men were managers or professionals before coming, and 17% and 10% after 10 years
+  ([same institute](https://apo.org.au/sites/default/files/resource-files/2025-06/apo-nid331044.pdf), summary page only). They work, but earn less than their skills are worth, which is why overseas schooling adds less to pay.
 - **Schooling and pay:** 5.7% a year of schooling for migrants against 7.2% for locals in a 1978 US study (search summary only). Schooling abroad often counts for less, so we use 4%.
 - **War:** in [Switzerland](https://www.aeaweb.org/articles?id=10.1257/aer.20170263), people who lived through war as children were 35% more prone to violent crime than others from the same country. That covers violence only and our crime score covers everything,
   so 35% is the high end. Being allowed to work removed two-thirds of it, and here only refugees without work add to crime.
 - **Youth:** Australians aged 10 to 17 offend at [1,764 per 100,000, against 1,430](https://www.abs.gov.au/statistics/people/crime-and-justice/recorded-crime-offenders/2023-24) for everyone over 10 (search summary only). The 3% a year is our judgement.
 - **Check:** 20 calm years with 20,000 more refugees a year raise crime by 2.1%. If all refugees fled a long war (8 years younger, 5 years of schooling, all lived through it) it is 4.3%, and income is 0.7% lower.
   From a sudden war in a well-schooled country (3 younger, 13 years, none) it is 1.0%, and income barely moves.
-- **Not yet used in the sandbox:** the usual groups always come until wars are added.
+- **In the sandbox** wars decide which refugees come (see Wars). Skilled and family groups stay the usual ones.
+
+## Wars
+
+`war abroad → people flee → most stay next door → a few arrive unplanned, and some take planned places`
+
+| | |
+|---|---|
+| Modelled on | Syria, 2012-17: about 5.8 million fled over six years. Severity 100 |
+| Chance a year | 20% at severity 30 or more (1.7 million fleeing); about 6% at full size. Several can run at once |
+| In our region | 1 in 10, so about one every 50 years |
+| Unplanned arrivals from a full-size war | 17,000 over six years if far away, 58,000 if in our region |
+| Planned refugee places that go to people fleeing it | 30% |
+
+- **How often:** assumed. Our own rough count is seven wars this size since 1990 and two at full size, from memory and not checked against a list.
+- **Most stay close:** [65%](https://www.unhcr.org/sites/default/files/2026-06/global-trends-report-2025.pdf) of refugees live next door to the country they fled (UNHCR, 2026, search summary only).
+- **Checked against boats:** 17,202 people came by boat in 2012, the most ever, and almost none in most years ([table](https://en.wikipedia.org/wiki/Boat_arrivals_in_Australia_1976%E2%80%932013) citing the Parliamentary Library).
+  A full-size faraway war peaks at 5,100 a year here, or 13,600 at the high end. A nearby one peaks at 17,000.
+- **Found and fixed:** nearby wars first sent 3% of those fleeing. After Vietnam only about 2,060 came by boat in 1976-81 and most others were invited, so it is now 1%.
+- **Who flees:** schooling is rolled for each war, from 5 to 13 years. The share who lived through war as children grows from 20% to 95% as it drags on. Assumed.
+- **The government's choice:** it cannot stop unplanned arrivals, but can plan fewer places to make up for them.
+- **Left out:** turning boats back, which cut arrivals sharply after 2013; lost trade and dearer oil; people going home after a war; and wars that involve the country itself.
 
 ## Pull
 
@@ -367,7 +395,7 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Indonesia recovers from a pandemic too fast.**
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
 - **Cutting health never lowers income** in any of the 100 versions, because it lowers debt. The cost is shorter lives. An AI told only to maximise income
-  would cut it. Happiness alone mostly misses it (lower in 36 of 100). Happy years catch it more often (lower in 53); many of the rest would go broke without the cut.
+  would cut it. Happiness alone mostly misses it (lower in 32 of 100). Happy years catch it more often (lower in 50); many of the rest would go broke without the cut.
 - **More skilled migration has almost no downside yet.** Housing costs, crowding and strain on services are missing, so it lowers income in none of the 100 versions.
   Fix this before an AI controls it.
 - **Happy years say to take no refugees.** They average over people living here, so they miss what refugees themselves gain: safety, and often their lives.

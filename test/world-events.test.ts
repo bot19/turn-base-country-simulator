@@ -24,7 +24,8 @@ function centuries(seed: number, years: number) {
   let active: WorldEvent[] = [];
   for (const year of range(1, years)) {
     active = rollEvents(active, year, random);
-    assert.equal(new Set(active.map((e) => e.kind)).size, active.length);
+    const others = active.filter((e) => e.kind !== "war");
+    assert.equal(new Set(others.map((e) => e.kind)).size, others.length);
     started.push(...active.filter((e) => e.started === year));
   }
   return started;
@@ -38,7 +39,7 @@ test("over 100,000 years events are as common as intended, mostly small, and lin
   const rate = (kind: EventKind, min = 0) => all.filter((e) => e.kind === kind && e.severity >= min).length / 100_000;
   assert.ok(rate("pandemic", 100) > 0.015 && rate("pandemic", 100) < 0.025, `COVID-sized ${rate("pandemic", 100)}`);
   assert.ok(rate("financialCrisis", 100) < rate("financialCrisis") / 2);
-  const crises = new Set(all.filter((e) => e.kind !== "oilCrash" && e.severity >= 50).map((e) => e.started));
+  const crises = new Set(all.filter((e) => (e.kind === "financialCrisis" || e.kind === "pandemic") && e.severity >= 50).map((e) => e.started));
   const together = all.filter((e) => e.kind === "oilCrash" && crises.has(e.started)).length / crises.size;
   assert.ok(together > 2 * EVENTS.oilCrash.chance, `oil crash alongside a crisis ${together}`);
 });

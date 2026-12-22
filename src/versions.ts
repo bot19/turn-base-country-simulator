@@ -40,6 +40,8 @@ export const RANGES = {
   schoolPay: [1, 4, 6],
   warCrime: [0, 0.2, 0.35],
   youthCrime: [0, 0.03, 0.05],
+  farArrivals: [0, 0.003, 0.008],
+  nearArrivals: [0.002, 0.01, 0.04],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
