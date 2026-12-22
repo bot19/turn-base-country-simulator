@@ -1,12 +1,13 @@
 // Runs all linked systems for Australia from 2010. Real history supplies migration, price rises,
 // and the fact that a COVID-sized pandemic began in 2020.
-import { australiaIn, australiaRules, real } from "../src/australia.ts";
+import { LEAK_TO_2010, australiaIn, australiaRules, real } from "../src/australia.ts";
 import { stepCountry, type CountryState } from "../src/country.ts";
 import { CALM, VULNERABILITY, shockOn } from "../src/world-events.ts";
+import { typical } from "../src/versions.ts";
 import { loadHistory, mean, total, yearOf } from "../src/history.ts";
 
 const history = loadHistory("australia");
-const rules = australiaRules();
+const rules = australiaRules({ ...typical, debtLeak: LEAK_TO_2010 });
 const start = australiaIn(2010);
 const covid = [{ kind: "pandemic", severity: 100, started: 2020 }] as const;
 const states: CountryState[] = [];

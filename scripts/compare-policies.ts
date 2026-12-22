@@ -1,24 +1,30 @@
-// Compares tax choices in the same futures, across 100 versions of the country.
-// Usage: npm run tax -- 7   (any whole number picks different futures)
+// Compares tax and spending choices, each made once and 1% of GDP unless noted, in the same futures, across 100 versions of the country.
+// Usage: npm run policies -- 7   (any whole number picks different futures)
 import { range } from "../src/history.ts";
 import { doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
+import type { Choices } from "../src/policies.ts";
 import { drawSettings, typical } from "../src/versions.ts";
 import { dice } from "../src/world-events.ts";
 
 const seed = Number(process.argv[2] ?? 1);
 if (!Number.isInteger(seed)) throw new Error("The seed must be a whole number");
 const YEARS = 50, FIRST = 2023;
-const once = (size: number): Governor => (s) => ({ taxChange: s.year === FIRST ? size : 0 });
-const plans: Record<string, Governor> = { "cut 1%": once(-1), "no change": doNothing, "raise 1%": once(1), "raise 2%": once(2) };
+const once = (choices: Choices): Governor => (s) => (s.year === FIRST ? choices : {});
+const plans: Record<string, Governor> = {
+  "no change": doNothing,
+  "tax down 1%": once({ tax: -1 }), "tax up 1%": once({ tax: 1 }), "tax up 2%": once({ tax: 2 }),
+  "services up, borrowed": once({ services: 1 }), "services up, taxed": once({ services: 1, tax: 1 }), "services cut": once({ services: -1 }),
+  "building up, borrowed": once({ building: 1 }), "building up, taxed": once({ building: 1, tax: 1 }), "building cut": once({ building: -1 }),
+};
 
-const usual = play(YEARS, typical, dice(seed)), raised = play(YEARS, typical, dice(seed), once(1));
-console.log("Raising tax by 1% of GDP: difference from no change, in one future");
-console.table(Object.fromEntries([1, 2, 3, 6, 10, 25, 50].filter((n) => n <= Math.min(usual.length, raised.length)).map((n) => {
-  const a = usual[n - 1].state, b = raised[n - 1].state, gap = (x: number) => x.toFixed(2);
-  return [`year ${n}`, {
-    "GDP per person (%)": gap((b.wealth / a.wealth - 1) * 100), "unemployment (points)": gap(b.unemployment - a.unemployment),
-    "balance (% GDP)": gap(b.balance - a.balance), "debt (% GDP)": gap(b.debt - a.debt),
-  }];
+console.log("GDP per person compared with no change (%), in one future");
+const usual = play(YEARS, typical, dice(seed));
+console.table(Object.fromEntries(Object.entries(plans).slice(1).map(([name, g]) => {
+  const turns = play(YEARS, typical, dice(seed), g);
+  return [name, Object.fromEntries([1, 2, 6, 10, 25, 50].map((n) => {
+    const a = usual[n - 1]?.state, b = turns[n - 1]?.state;
+    return [`year ${n}`, a && b ? ((b.wealth / a.wealth - 1) * 100).toFixed(2) : "broke"];
+  }))];
 })));
 
 const futures = range(1, 100).map((i) => {

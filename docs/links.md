@@ -12,7 +12,7 @@
 | Past growth, working-age share → growth | Assumed | [Economy test](economy-test.md): beat one of two guesses |
 | Growth → budget balance | Tested | Economy test |
 | Balance, growth, prices → debt | Tested | Economy test; mostly arithmetic |
-| Average yearly debt leak (1.83% of GDP) | Assumed | Did not clearly improve the debt rule |
+| Yearly debt leak (0.43% of GDP) | Assumed | Australia's own average. See Debt below |
 | Growth → unemployment | Researched | Each point of growth below the country's own usual pace adds 0.35 points. [Reserve Bank of Australia, RDP 2015-14](https://www.rba.gov.au/publications/rdp/2015/2015-14/estimation.html), table 1 |
 | Unemployment → back to usual | Assumed | A fifth of the gap closes each year |
 | Shock → extra deficit | Assumed | About 1 point of GDP per point of growth lost, 2.5 for oil. Rough average of seven country cases in 2015-2020 |
@@ -21,7 +21,10 @@
 | Debt above 250% of GDP → broke, game over | Assumed | A little above Japan, which peaked at 229% in our data |
 | World event → growth | Assumed | See below |
 | Tax → growth | Researched | See below |
-| Tax → budget balance | Assumed | A rise of 1% of GDP adds 1% of GDP a year, less what slower growth costs. The extra is saved, not spent |
+| Tax → budget balance | Assumed | A rise of 1% of GDP adds 1% of GDP a year, less what slower growth costs. The extra is saved unless spending is raised too |
+| Spending → growth, short run | Researched | See below |
+| Building → growth, long run | Researched | See below |
+| Services → anything lasting | Missing | See known problems |
 
 ## Uncertain numbers are ranges
 
@@ -32,11 +35,13 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Unemployment change per point of growth | -0.5 | -0.35 | -0.2 |
 | Share of the unemployment gap closed each year | 0.1 | 0.2 | 0.35 |
 | Shift in yearly growth per person (points) | -0.6 | 0 | 0.6 |
-| Yearly debt leak (% of GDP) | 0 | 1.83 | 2.5 |
+| Yearly debt leak (% of GDP) | -0.3 | 0.43 | 1.4 |
 | Extra deficit per point of growth lost | 0.5 | 1 | 1.75 |
 | Strength of shocks | 0.7 | 1 | 1.4 |
 | GDP lost by year two per 1% of GDP of extra tax (%) | 0.3 | 1 | 2 |
 | Share of that loss won back over the next four years | 0 | 0.5 | 1 |
+| GDP gained by year two per 1% of GDP of extra spending (%) | 0.1 | 0.5 | 1 |
+| Yearly income from each extra 1 of public works | 0.04 | 0.16 | 0.22 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -55,6 +60,29 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 - **Disputed:** [an IMF study](https://www.imf.org/en/publications/wp/issues/2016/12/31/public-debt-and-growth-24080/index.md) links high debt to a much
   bigger slowdown, while [another](https://cepr.org/article/high-public-debt-harmful-economic-growth-new-evidence) finds no proof that debt is the
   cause in rich countries. So the range starts at zero.
+
+- **The leak** is debt growth that deficits, growth and prices do not explain. We used 1.83% of GDP a year, the average of the learning countries.
+  Australia's own figure for 1991-2010 is 0.16. The average was pulled up by countries that put surpluses into savings funds instead of
+  repaying debt, such as Kuwait (24.9 in an unfiltered average) and Singapore (10.8).
+- **It is not steady:** -0.3 in 1991-2000, 0.6 in 2001-2010, 1.4 in 2011-2019. The sandbox starts after 2023, so it uses the 1991-2023 average,
+  0.43, with the lowest and highest of those periods as its range. The 2011-2023 history check may only use 0.16.
+
+## Spending
+
+Two dials. **Services** is everyday spending, such as health and welfare. **Building** is roads, rail and hospitals.
+
+- **Short run, both:** [IMF working paper 15/95](https://infrastructuregovern.imf.org/content/dam/PIMA/Knowledge-Hub/Publications/pubdocuments/The%20Macroeconomic%20Effects%20of%20Public%20Investment%20Evidence%20from%20Advanced%20Economies.pdf)
+  finds an extra 1% of GDP of building lifts output 0.4% in the same year, and says this matches spending in general.
+  [Ramey 2019](https://www.nber.org/papers/w25531) puts most estimates at 0.6 to 1. A
+  [44-country study](https://www.nber.org/papers/w16479) finds about zero where the currency floats, as Australia's does (both: summary only).
+  So the range is 0.1 to 1. The boost fading fully over four years is assumed.
+- **Long run, building only:** the average estimate is that 1% more public works raises output 0.106%
+  ([Bom and Ligthart 2014](https://econpapers.repec.org/RePEc:bla:jecsur:v:28:y:2014:i:5:p:889-916), summary only). With works worth about
+  [47% of GDP](https://imf.org/external/np/fad/publicinvestment/pdf/csupdate_aug19.pdf) in rich countries, each extra 1 returns about 0.22 a year. That is our high end.
+  We use 0.16, which makes a lasting 1% rise add about 2.3% to income in the end, near the 2.5% in the IMF paper's model.
+  The low end is a quarter of that, because the paper finds countries that waste money get about a quarter of the benefit.
+- **Wear:** 4.5% a year, from the [IMF's figure for rich countries](https://infrastructuregovern.imf.org/content/dam/PIMA/Knowledge-Hub/dataset/InvestmentandCapitalStockDatabaseUserManualandFAQ_May2021.pdf).
+- **Limits:** services 2% of GDP a year and 10% in total; building 1% a year and 2% in total. Assumed. Rich countries spend about 3% on building.
 
 ## Tax
 
@@ -95,9 +123,12 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Saudi Arabia in 2009 is too mild** because an oil crash hit at the same time. The dice can combine them; the table does not.
 - **Indonesia recovers from a pandemic too fast.**
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
-- **Nothing pushes back:** the government never changes course, so debt keeps climbing and feeds on its own interest. Tax can now be changed, but nobody decides to.
-- **Going broke may be too common:** about half of the versions do within 50 years if nobody acts. The yearly debt leak, an average over many
-  kinds of country, is a likely cause. A real government would also react long before then.
+- **Cutting services looks free.** It only lowers debt, so it raised income in all 100 versions. Real cuts hurt health, schooling and happiness, which are
+  not modelled yet. This must be fixed before an AI governs, or it will cut everything.
+- **Building never fails or runs late.** Dice for this come with the disaster-protection step.
+- **Debt in 2011-2023 is too low** (33% in 2023, really 49%), because deficits and the leak were both bigger than before 2011.
+- **Nothing pushes back:** the government never changes course, so debt keeps climbing and feeds on its own interest. Tax and spending can now be changed, but nobody decides to.
+- **One version in 20 or so goes broke** within 50 years if nobody acts. A real government would react long before then.
 - **Lenders never panic:** interest rises smoothly with debt, then the game ends at 250%. Real lenders can lose confidence suddenly.
 - **Old loans reprice at once:** real governments keep their old, cheaper loans for years.
 - **Tax is one dial:** it does not separate income tax, GST or company tax, or show who pays.

@@ -6,6 +6,7 @@ import { BUDGET, type CountryRules, type CountryState } from "./country.ts";
 import { KINDS, learnEconomyRule, pastOf } from "./economy.ts";
 import { figure, loadEconomy, type EconomySeries } from "./economy-panel.ts";
 import { loadHistory, mean, range, yearOf } from "./history.ts";
+import { UNTOUCHED } from "./policies.ts";
 import { typical, withSettings, type Settings } from "./versions.ts";
 
 const births = loadPanel();
@@ -25,17 +26,22 @@ export function australiaRules(settings: Settings = typical): CountryRules {
     population: calibrate(loadHistory("australia"), 1990, 2010),
     birthRate: learnRule(births, usable(births, learning, ["wealth"], 1991, 2010), 1991, 2010, { causes: ["wealth"], momentum: true }),
     growth: learnEconomyRule(economy, learning, 1991, 2010, KINDS.growth, ["recent", "workers"]),
-    budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, crisisSpending: 0, tax: { damage: 0, recovery: 0 },
+    budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, crisisSpending: 0, 
+    policies: { taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0 },
     debtCosts: { interestRate: 0, riskPremium: 0, crowding: 0 },
   };
   return withSettings(learned, settings);
 }
 let learned: CountryRules | undefined;
 
+/** Australia's own average debt leak in 1991-2010, for checks against later history. The sandbox starts in 2023, so it uses 1991-2023. */
+export const LEAK_TO_2010 = 0.16;
+
 /** Australia as it really was in `year`. The budget figures need the IMF download. */
 export const australiaIn = (year: number, budget = { balance: real("balance", year), debt: real("debt", year), debtBefore: real("debt", year - 1) }): CountryState => ({
   year, population: yearOf(loadHistory("australia"), year).population,
   birthRates: recentRates(births, "AUS", year), personGrowth: pastOf(economy, "AUS", KINDS.growth, year)!,
   growth: real("growth", year), wealth: real("wealth", year), unemployment: real("unemployment", year),
-  usualUnemployment: mean(range(year - 4, year).map((y) => real("unemployment", y))), crisisCost: 0, tax: 0, taxChanges: [], ...budget,
+  usualUnemployment: mean(range(year - 4, year).map((y) => real("unemployment", y))), crisisCost: 0,
+  dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0, ...budget,
 });

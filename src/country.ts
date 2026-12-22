@@ -4,7 +4,9 @@ import { extraInterest, nextDebt, type DebtCosts } from "./economy.ts";
 import { mean, sum, total, type BySex } from "./history.ts";
 import { applyRule, type LinearRule } from "./least-squares.ts";
 import { stepPopulation } from "./population.ts";
-import { NO_CHANGE, TAX_MEMORY, checkChoices, taxGrowth, type Choices, type TaxRules } from "./policies.ts";
+import {
+  NO_CHANGE, POLICY_MEMORY, applyChanges, budgetEffect, checkChoices, demandGrowth, nextWorks, type Choices, type Dials, type PolicyRules,
+} from "./policies.ts";
 import type { Shock } from "./world-events.ts";
 
 /** Everything the simulator remembers about a country. Percentages unless noted. */
@@ -22,14 +24,18 @@ export type CountryState = {
   unemployment: number;
   /** Where unemployment settles when nothing unusual is happening. */
   usualUnemployment: number;
-  /** % of GDP; negative is a deficit. Includes crisis costs, tax changes and extra interest. */
+  /** % of GDP; negative is a deficit. Includes crisis costs, policies and extra interest. */
   balance: number;
   /** The part of the deficit caused by shocks. It halves each year. */
   crisisCost: number;
-  /** Tax compared with the starting year, in % of GDP. The extra money is saved, not spent. */
-  tax: number;
-  /** Yearly tax changes whose effects are still arriving, oldest first. */
-  taxChanges: number[];
+  /** Tax and spending compared with the starting year, in % of GDP. */
+  dials: Dials;
+  /** Yearly changes to them whose effects are still arriving, oldest first. */
+  dialChanges: Dials[];
+  /** Roads, rail and hospitals beyond what the starting budget would have built, in % of GDP. */
+  works: number;
+  /** The same a year earlier. New works start paying off the year after they are built. */
+  worksBefore: number;
   debt: number;
   /** Debt a year earlier, which set this year's interest bill. */
   debtBefore: number;
@@ -49,7 +55,7 @@ export type CountryRules = {
   debtLeak: number;
   /** Extra deficit for each point of growth lost to a shock. */
   crisisSpending: number;
-  tax: TaxRules;
+  policies: PolicyRules;
   debtCosts: DebtCosts;
 };
 
@@ -61,7 +67,7 @@ export const workingAge = (p: BySex) => ((sum(p.female.slice(15, 65)) + sum(p.ma
 
 /** Moves the country forward one year. Pure: same inputs always give the same result. */
 export function stepCountry(state: CountryState, outside: Outside, rules: CountryRules, choices: Choices = NO_CHANGE): CountryState {
-  checkChoices(state.tax, choices);
+  const changes = checkChoices(state.dials, choices);
   const year = state.year + 1;
 
   const birthRate = nextBirthRate(rules.birthRate, state.birthRates, { wealth: state.wealth });
@@ -77,25 +83,28 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   });
   // Government borrowing uses up savings that would have built businesses. It is slow, so it costs income but not jobs.
   const crowdedOut = rules.debtCosts.crowding * (state.debt - state.debtBefore);
-  const usualGrowth = ((1 + usualPersonGrowth / 100) * (total(population) / total(state.population)) - 1) * 100 - crowdedOut;
-  const tax = state.tax + choices.taxChange;
-  const taxChanges = [...state.taxChanges, choices.taxChange].slice(-TAX_MEMORY);
-  const growth = usualGrowth + outside.shock.growth + taxGrowth(taxChanges, rules.tax);
+  // Better roads and rail make everyone's work go further. Also slow, so also not counted as jobs.
+  const paidOff = rules.policies.buildingReturn * (state.works - state.worksBefore);
+  const usualGrowth = ((1 + usualPersonGrowth / 100) * (total(population) / total(state.population)) - 1) * 100 - crowdedOut + paidOff;
+  const dials = applyChanges(state.dials, changes);
+  const dialChanges = [...state.dialChanges, changes].slice(-POLICY_MEMORY);
+  const growth = usualGrowth + outside.shock.growth + demandGrowth(dialChanges, rules.policies);
   const personGrowth = ((1 + growth / 100) / (total(population) / total(state.population)) - 1) * 100;
 
   // Growth below the country's own usual pace costs jobs; otherwise unemployment drifts back to normal.
   const jobless = state.unemployment + rules.jobs.perPointOfGrowth * (growth - usualGrowth)
     + rules.jobs.recovery * (state.usualUnemployment - state.unemployment);
 
-  // Tax and interest are kept apart, or the budget rule would treat them as passing blips and undo them.
-  const underlying = state.balance + state.crisisCost - state.tax 
+  // Policies and interest are kept apart, or the budget rule would treat them as passing blips and undo them.
+  const underlying = state.balance + state.crisisCost - budgetEffect(state.dials)
     + extraInterest(state.debtBefore, rules.debtCosts);
   const crisisCost = Math.max(-outside.shock.budget * rules.crisisSpending, state.crisisCost / 2);
-  const balance = underlying + applyRule(rules.budget, { level: underlying, growth, growthBefore: state.growth }) - crisisCost + tax
-    - extraInterest(state.debt, rules.debtCosts);
+  const balance = underlying + applyRule(rules.budget, { level: underlying, growth, growthBefore: state.growth }) - crisisCost
+    + budgetEffect(dials) - extraInterest(state.debt, rules.debtCosts);
 
   return {
-    year, population, growth, balance, crisisCost, tax, taxChanges, debtBefore: state.debt,
+    year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
+    works: nextWorks(state.works, dials.building, growth), worksBefore: state.works,
     usualUnemployment: state.usualUnemployment,
     birthRates: [...state.birthRates.slice(1), birthRate],
     personGrowth: [...state.personGrowth.slice(1), usualPersonGrowth],

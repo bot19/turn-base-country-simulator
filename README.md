@@ -4,7 +4,7 @@ A sandbox country, loosely following real-world rules, for an AI to govern one y
 Each system is tested alone against real history before it is linked to others.
 
 **Status:** Australia runs one year at a time with six linked systems: population, birth rates, growth, jobs,
-budget and debt. Random world events hit it. The first policy, tax, works.
+budget and debt. Random world events hit it. Tax and public spending can be changed.
 There is no AI governor yet.
 
 **Goal:** a believable country where choices have sensible consequences. It is not a forecast.
@@ -23,7 +23,7 @@ npm run data:economy     # needed once for the next two: downloads IMF budget da
 npm run economy:test     # economy rules, in countries they never learned from
 npm run australia        # all systems linked, 2010-2023, against real history
 npm run sandbox -- 7     # 50 years with random world events; change 7 for a different future
-npm run tax -- 7         # tax choices compared in the same futures
+npm run policies -- 7    # tax and spending choices compared in the same futures
 npm run data:australia   # download the source data again (also: data:birth-rate)
 ```
 
@@ -87,14 +87,14 @@ and the fact that a pandemic began in 2020.
 | Average miss, 2011-2023 | Model | Guess: nothing changes after 2010 |
 |---|---|---|
 | People | **0.13m** | 2.48m |
-| GDP per person | **$690** | $4,140 |
+| GDP per person | **$500** | $4,140 |
 | Unemployment | 0.63 points | **0.60** |
-| Budget balance | **1.09 points of GDP** | 2.40 |
-| Debt | **2.03 points of GDP** | 20.82 |
+| Budget balance | **1.14 points of GDP** | 2.40 |
+| Debt | **10.65 points of GDP** | 20.82 |
 
 This is a check that nothing is wildly off, not proof of accuracy. It is one country, and the size of the pandemic
-shock was set by looking at 2020. Adding the cost of debt in 0.9.0 improved debt (it missed by 4.48) and worsened GDP per person
-(it missed by $290).
+shock was set by looking at 2020. Version 0.9.0 missed debt by only 2.03, but partly by luck: it assumed debt grows
+by an extra 1.83% of GDP a year, while Australia's own figure up to 2010 was 0.16. The honest figure does worse here. See [docs/links.md](docs/links.md).
 
 ## World events and many versions
 
@@ -103,21 +103,28 @@ Because many numbers are uncertain, the sandbox also plays 100 versions of Austr
 
 Every link is labelled tested, researched or assumed in [docs/links.md](docs/links.md), with known problems.
 
-## Policies: tax
+## Policies: tax and spending
 
-A government can raise or cut tax each year. Every choice can be replayed against the same world events, so the difference comes
-from the choice and not from luck. Middle of 100 versions after 50 years (`npm run tax`):
+A government can change three things each year: tax, services (everyday spending) and building (roads, rail, hospitals). Every choice
+can be replayed against the same world events, so the difference comes from the choice and not from luck. Middle of 100 versions
+after 50 years (`npm run policies`, seed 1), for one change of 1% of GDP in 2024:
 
-| Tax, changed once in 2024 | Debt (% of GDP) | GDP per person | Went broke |
-|---|---|---|---|
-| Cut by 1% of GDP | 256 | broke | 86 of 100 |
-| No change | 217 | $106,100 | 46 of 100 |
-| Raise by 1% of GDP | 112 | $123,500 | 5 of 100 |
-| Raise by 2% of GDP | 45 | $125,300 | 0 of 100 |
+| Choice | Debt (% of GDP) | GDP per person | Went broke | Poorer than no change |
+|---|---|---|---|---|
+| No change | 111 | $123,900 | 5 of 100 | - |
+| Cut tax | 227 | $109,800 | 46 | 92 |
+| Raise tax | 46 | $126,000 | 0 | 9 |
+| More services, borrowed | 228 | $109,200 | 46 | 95 |
+| More services, paid by tax | 112 | $123,500 | 5 | 95 |
+| Cut services | 46 | $126,600 | 0 | 0 |
+| More building, borrowed | 219 | $113,300 | 42 | 72 |
+| **More building, paid by tax** | 109 | **$126,900** | 3 | 1 |
+| Cut building | 48 | $122,700 | 0 | 57 |
 
-High debt now does harm: it costs interest, slows income a little, and above 250% of GDP the country is broke and the game ends.
-So a tax rise hurts at first and usually pays off later. Going broke counts as the worst income. The direction of each link is
-built in, so these runs show the size of the trade-off and do not prove it.
+- Borrowing helps at first and hurts later. Building pays off if it is paid for.
+- **Cutting services looks free, which is wrong.** Health and happiness are not modelled yet.
+- Going broke (debt above 250% of GDP) counts as the worst income. The direction of each link is built in, so these runs show the size of
+  the trade-offs and do not prove them.
 
 ## Data
 

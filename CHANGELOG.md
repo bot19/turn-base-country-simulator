@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0
+
+- Public spending: services and building can be raised or cut each year. Building pays off slowly and wears out.
+- `npm run policies` replaces `npm run tax` and compares nine choices.
+- Unexplained debt growth now uses Australia's own history, not an average that included oil states. With no action, 5 of 100
+  versions go broke, down from 46.
+- Australia 2011-2023: the average debt miss rose from 2.03 to 10.65 points of GDP. GDP per person improved from $690 to $500.
+- Recorded that cutting services looks free, which must be fixed before an AI governs.
+
 ## 0.9.0
 
 - Debt now costs something: interest that rises with debt, and slightly lower income.

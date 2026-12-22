@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { groupOf } from "../src/birth-rate-panel.ts";
-import { australiaIn, australiaRules } from "../src/australia.ts";
+import { LEAK_TO_2010, australiaIn, australiaRules } from "../src/australia.ts";
 import { BUDGET, stepCountry } from "../src/country.ts";
 import { RANGES, typical } from "../src/versions.ts";
 import { CALM, dice } from "../src/world-events.ts";
@@ -61,5 +61,8 @@ test("stored budget numbers match what the data gives", { skip: !hasBudgetData()
   const debts = learning.flatMap((c) => Array.from({ length: 20 }, (_, i) => 1991 + i)
     .filter((y) => figure(panel, c, "balance", y) !== undefined).map((y) => figure(panel, c, "debt", y)).filter((d) => d !== undefined));
   assert.ok(Math.abs(debts.reduce((a, b) => a + b) / debts.length - USUAL_DEBT) < 0.01);
-  assert.ok(Math.abs(averageLeak(panel, learning, 1991, 2010) - RANGES.debtLeak[1]) < 0.01);
+  assert.ok(Math.abs(averageLeak(panel, ["AUS"], 1990, 2010) - LEAK_TO_2010) < 0.01);
+  // The range runs from Australia's best decade to its worst.
+  for (const [i, from, to] of [[0, 1990, 2000], [1, 1990, 2023], [2, 2010, 2019]] as const)
+    assert.ok(Math.abs(averageLeak(panel, ["AUS"], from, to) - RANGES.debtLeak[i]) < 0.01);
 });
