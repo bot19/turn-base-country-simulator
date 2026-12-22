@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- `stepCountry`: six linked systems move Australia forward one year at a time.
+- Final economy test recorded: budget and debt pass, growth passes in part, jobs does not.
+- Unemployment uses a published Reserve Bank of Australia estimate instead.
+- Every link is labelled tested, researched or assumed.
+
 ## 0.5.0
 
 - Economy rules: growth, jobs, budget balance and debt, with World Bank data for 159 countries.

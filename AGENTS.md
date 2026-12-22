@@ -5,3 +5,4 @@
 - Learn rules only from years before the ones being predicted. Do not tweak rules to pass a backtest already seen.
 - Report failed backtests in the README as they are.
 - Before committing: `npm run typecheck && npm test`.
+- Label every new link tested, researched or assumed in docs/links.md.

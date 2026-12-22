@@ -3,7 +3,8 @@
 A sandbox country, loosely following real-world rules, for an AI to govern one year at a time.
 Each system is tested alone against real history before it is linked to others.
 
-**Status:** two linked systems built (Australia's population, and birth rates). There is no AI governor yet.
+**Status:** Australia runs one year at a time with six linked systems: population, birth rates, growth, jobs,
+budget and debt. There are no policies, world events or AI governor yet.
 
 ## Run it
 
@@ -14,7 +15,10 @@ npm install
 npm test
 npm run backtest         # population system alone, against real history
 npm run birth-rate:test  # birth-rate rule, in countries it never learned from
-npm run combine          # both systems linked, for Australia
+npm run combine          # population and birth rates linked, for Australia
+npm run data:economy     # needed once for the next two: downloads IMF budget data
+npm run economy:test     # economy rules, in countries they never learned from
+npm run australia        # all systems linked, 2010-2023, against real history
 npm run data:australia   # download the source data again (also: data:birth-rate)
 ```
 
@@ -56,7 +60,7 @@ Learned from 1990-2010, then predicted 2011-2025. Average yearly miss:
 
 Method, pass mark and full results: [docs/birth-rate-test.md](docs/birth-rate-test.md).
 
-## Both systems linked
+## Population and birth rates linked
 
 Australia, learned to 2010, predicted 2011-2023. Average yearly miss:
 
@@ -70,6 +74,24 @@ Australia, learned to 2010, predicted 2011-2023. Average yearly miss:
 The linked model beats both guesses on population, narrowly. This is one country whose results had already been seen,
 and it still misses the recent drop: it predicts 1.79 births per woman in 2023, and the real figure is 1.50.
 
+## Everything linked: Australia from 2010
+
+One turn is one year (`stepCountry` in [src/country.ts](src/country.ts)). Only migration and price rises come from real history.
+
+| Average miss, 2011-2023 | Model | Guess: nothing changes after 2010 |
+|---|---|---|
+| People | **0.13m** | 2.48m |
+| GDP per person | **$420** | $4,140 |
+| Unemployment | 0.83 points | **0.60** |
+| Budget balance | **1.32 points of GDP** | 2.40 |
+| Debt | **3.74 points of GDP** | 20.82 |
+
+- **Read this with care.** It is one country, "nothing changes" is an easy guess to beat on people, GDP and debt,
+  and the unemployment link comes from a study using data up to 2015.
+- **It cannot foresee shocks.** It missed the 2020 deficit (2.6% predicted, 8.7% real) and the later fall in unemployment.
+
+Every link is labelled tested, researched or assumed in [docs/links.md](docs/links.md), with known problems.
+
 ## Data
 
 [Australian Bureau of Statistics](https://www.abs.gov.au/) Data API, licensed CC BY 4.0. Years end 30 June.
@@ -78,6 +100,9 @@ about 140,000, while the ABS counted 538,300.
 
 Birth-rate panel: [World Bank](https://data.worldbank.org/) World Development Indicators and
 [OECD](https://www.oecd.org/) Analytical House Prices.
+
+Economy panel: World Bank. Government balance and debt come from the [IMF](https://www.imf.org/external/datamapper/)
+and are downloaded to `data/local/`, which git ignores, because we have not confirmed the terms for republishing.
 
 ## Versions
 
