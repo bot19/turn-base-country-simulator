@@ -41,6 +41,10 @@
 | Scarce jobs → newcomers left without work | Assumed | See Migrant types |
 | Help for refugees → finding work sooner | Assumed | See Migrant types. One Finnish study |
 | Unemployment → crime | Researched | See Crime |
+| Schooling before arrival → finding work, pay | Assumed | See Source. **An Australian study points the other way for work** |
+| War in childhood → crime | Assumed | See Source. Researched for violent crime only |
+| Younger refugees → crime | Assumed | See Source |
+| Younger group → ages of the population | Researched | See Source |
 | Refugees without work → crime, a year later | Assumed | See Crime. **The studies disagree** |
 | Crime, newcomers yet to settle → happiness | Assumed | See Crime |
 | Income, length of life, jobs, falling income → happiness | Researched | See below. **Real Australian happiness went the other way** |
@@ -82,6 +86,10 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Skilled places left empty for each point of unemployment above usual (%, compounding) | 10 | 20 | 36 |
 | Fewer skilled people wanting to come for each 1% income falls behind rich countries (%) | 0.76 | 2 | 3 |
 | The same for each 1% more crime (%) | 0 | 0.3 | 1 |
+| Newcomers find work sooner, for each extra year of schooling (%) | 0 | 3 | 8 |
+| Newcomers earn more, for each extra year of schooling (%) | 1 | 4 | 6 |
+| Refugees add more to crime if all lived through war as children, against none (%) | 0 | 20 | 35 |
+| Refugees add more to crime, for each year younger (%) | 0 | 3 | 5 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -205,7 +213,7 @@ Nothing else depends on it.
 ## Migrant types
 
 `arrive → find work, or wait → income, tax, unemployment, crime, happiness`. Three types: skilled, family and refugees.
-The model uses how soon people find work. It does not use country of origin or culture.
+The model uses how soon people find work, and what each group brings with it (see Source). It does not use nationality or culture.
 
 | | Skilled | Family | Refugees |
 |---|---|---|---|
@@ -231,6 +239,29 @@ The model uses how soon people find work. It does not use country of origin or c
 - **Help for refugees:** a [Finnish reform](https://econpapers.repec.org/RePEc:ucp:jlabec:doi:10.1086/683667) raised earnings 47% over ten years for those it affected, by changing the training and
   not by spending more (summary only). So the size per dollar is our guess, and the range starts at zero.
 - **Double counting avoided:** the growth and jobs rules already include usual migration. Only the difference from it is charged.
+
+## Source
+
+`age, schooling, war → how soon they work, what they earn, crime`. These describe the group that comes, not its country: one country can send engineers one year and people fleeing war the next.
+
+| Usual group | Years younger than the usual migrant (27) | Years of schooling | Lived through war as children |
+|---|---|---|---|
+| Skilled | 0 | 16 | none |
+| Family | 0 | 13 | none |
+| Refugees | 3 | 9 | half |
+
+- **Only differences from the usual group count.** The other numbers already describe the usual ones, so the usual group changes nothing.
+- **Usual values:** assumed, except refugee ages. For schooling, a [study of recent refugees](https://aifs.gov.au/research/research-reports/recently-arrived-humanitarian-migrants) found 15% with none and another 18% with six years or less (search summary only).
+- **Age:** 3 years younger puts 32% of refugees under 20. The [ABS](https://www.abs.gov.au/AUSSTATS/abs@.nsf/DetailsPage/3417.02016) found 33%, against 24% of skilled migrants (2011, search summary only). Ours gives other migrants 26%.
+- **Schooling and work:** assumed, and the range starts at zero. In [Australia](https://aifs.gov.au/node/40846) refugees with overseas degrees or trades were 14 points *less* likely to move into paid work by year five,
+  because qualifications are often not recognised (search summary only).
+- **Schooling and pay:** 5.7% a year of schooling for migrants against 7.2% for locals in a 1978 US study (search summary only). Schooling abroad often counts for less, so we use 4%.
+- **War:** in [Switzerland](https://www.aeaweb.org/articles?id=10.1257/aer.20170263), people who lived through war as children were 35% more prone to violent crime than others from the same country. That covers violence only and our crime score covers everything,
+  so 35% is the high end. Being allowed to work removed two-thirds of it, and here only refugees without work add to crime.
+- **Youth:** Australians aged 10 to 17 offend at [1,764 per 100,000, against 1,430](https://www.abs.gov.au/statistics/people/crime-and-justice/recorded-crime-offenders/2023-24) for everyone over 10 (search summary only). The 3% a year is our judgement.
+- **Check:** 20 calm years with 20,000 more refugees a year raise crime by 2.1%. If all refugees fled a long war (8 years younger, 5 years of schooling, all lived through it) it is 4.3%, and income is 0.7% lower.
+  From a sudden war in a well-schooled country (3 younger, 13 years, none) it is 1.0%, and income barely moves.
+- **Not yet used in the sandbox:** the usual groups always come until wars are added.
 
 ## Pull
 
@@ -341,7 +372,7 @@ Exposure and resilience were set by looking at these same events, so a match her
   Fix this before an AI controls it.
 - **Happy years say to take no refugees.** They average over people living here, so they miss what refugees themselves gain: safety, and often their lives.
   Decide how to count this before an AI governs.
-- **All types of migrant have the same ages,** pay gaps never close, and refugees' children are not followed. Australian youth crime figures suggest they matter.
+- **Skilled and family migrants have the same ages,** pay gaps never close, and refugees' children are not followed. Australian youth crime figures suggest they matter.
 - **Policing, courts and youth sentencing are missing,** so crime can only be changed through jobs and migration.
 - **Happiness leaves out** friends and family, freedom, trust, inequality and housing. The first three are strong in the World Happiness Report.
 - **Debt looks too gloomy if nobody acts.** We reach about 117% of GDP by 2066 in a typical run. Treasury has 27%, but assumes tax rises, spending reforms and more births.

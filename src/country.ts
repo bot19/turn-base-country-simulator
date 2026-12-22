@@ -7,13 +7,14 @@ import { mean, sum, total, type BySex } from "./history.ts";
 import { nextLessons, workersLessons, type Lessons } from "./education.ts";
 import { applyRule, type LinearRule } from "./least-squares.ts";
 import {
-  MIX, budgetCostOf, byKind, helpFrom, jobDemand, joblessFrom, nextCrime, nextWaiting, payEffect, shareOf, type ByKind, type CrimeRules, type NewcomerRules,
+  MIX, addKinds, budgetCostOf, byKind, helpFrom, jobDemand, joblessFrom, joinWaiting, nextCrime, nextWaiting, payEffect, shareOf, stillWaiting, type ByKind, type CrimeRules, type NewcomerRules,
 } from "./newcomers.ts";
 import { lifeExpectancy, stepPopulation } from "./population.ts";
 import { skilledArrivals, type PullRules } from "./pull.ts";
 import {
   NO_CHANGE, POLICY_MEMORY, applyChanges, budgetEffect, checkChoices, demandGrowth, nextCare, nextWorks, type Choices, type Dials, type PolicyRules,
 } from "./policies.ts";
+import { USUAL_SOURCES, blend, crimeRisk, easeOf, migrantsByAge, payOf, type SourceRules, type Sources } from "./source.ts";
 import type { Shock } from "./world-events.ts";
 
 /** Everything the simulator remembers about a country. Percentages unless noted. */
@@ -62,13 +63,15 @@ export type CountryState = {
   incomeDrop: number;
   /** Newcomers who would be working if they worked as much as other Australians, but are not yet. */
   waiting: ByKind;
-  /** The same if migration policy had never changed. Growth and jobs already allow for these people. */
+  /** Where the people in `waiting` came from, on average. */
+  sources: Sources;
+  /** The number waiting if migration policy and the groups who come had never changed. Growth and jobs already allow for these people. */
   usualWaiting: ByKind;
   /** Points of unemployment caused by the difference between those two. */
   newcomerJobless: number;
   /** What that difference, and extra help for refugees, costs the budget. % of GDP. */
   newcomerCost: number;
-  /** Refugees in `waiting` a year earlier, as a % of the population. Their effect on crime takes a year. */
+  /** Refugees in `waiting` a year earlier, as a % of the population, counted by how much each adds to crime. Their effect takes a year. */
   refugeesBefore: number;
   /** What the mix of ages cost the government at the start. % of GDP. */
   usualAgeSpending: number;
@@ -93,9 +96,9 @@ export type CountryState = {
 
 /**
  * What the world does to the country this year. `rivalIncome` is GDP per person in a typical rich country, which competes for skilled migrants.
- * Leave it out when replaying history: real migration already shows how many came.
+ * Leave it out when replaying history: real migration already shows how many came. `sources` is who comes this year, if not the usual groups.
  */
-export type Outside = { netMigration: number; prices: number; shock: Shock; rivalIncome?: number };
+export type Outside = { netMigration: number; prices: number; shock: Shock; rivalIncome?: number; sources?: Partial<Sources> };
 
 export type CountryRules = {
   population: PopulationRules;
@@ -120,6 +123,7 @@ export type CountryRules = {
   happiness: HappinessRules;
   newcomers: NewcomerRules;
   pull: PullRules;
+  source: SourceRules;
   crime: CrimeRules;
 };
 
@@ -155,20 +159,22 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const places = usualPlaces + offered.skilled, skilled = come(places);
   const extra = { ...offered, skilled: skilled - usualSkilled }, extraMigrants = extra.skilled + extra.family + extra.refugees;
   const usualMigration = outside.netMigration - usualPlaces + usualSkilled;
-  const netMigration = usualMigration + extraMigrants;
+  const usualArrivals = { ...byKind((kind) => MIX[kind] * outside.netMigration), skilled: usualSkilled }, coming = addKinds(usualArrivals, extra);
+  const from: Sources = { ...USUAL_SOURCES, ...outside.sources };
+  const migrants = migrantsByAge(usualMigration, migrationShare, usualArrivals, coming, from);
   const { population } = stepPopulation(state.population, {
     fertility: rules.population.fertility.map((rate) => rate * level),
     mortality,
-    netMigration, migrationShare,
+    netMigration: 1, migrationShare: migrants, // already people, not shares
   });
-  const arriving = (share: number[]) => share.map((s) => s * netMigration);
-  const lessons = nextLessons(state.lessons, dials.education, rules.policies.schoolYears, population,
-    { female: arriving(migrationShare.female), male: arriving(migrationShare.male) });
+  const lessons = nextLessons(state.lessons, dials.education, rules.policies.schoolYears, population, migrants);
   const schooling = state.usualSchooling + workersLessons(lessons, population);
 
-  const usualArrivals = { ...byKind((kind) => MIX[kind] * outside.netMigration), skilled: usualSkilled }, arrivals = byKind((kind) => Math.max(usualArrivals[kind] + extra[kind], 0));
+  const arrivals = byKind((kind) => Math.max(coming[kind], 0));
   const demand = jobDemand(state.unemployment, state.usualUnemployment, rules.newcomers);
-  const waiting = nextWaiting(state.waiting, arrivals, demand, helpFrom(dials.support, rules.newcomers));
+  const waited = stillWaiting(state.waiting, demand, helpFrom(dials.support, rules.newcomers), easeOf(state.sources, rules.source));
+  const joined = joinWaiting(arrivals, demand, easeOf(from, rules.source));
+  const waiting = addKinds(waited, joined), sources = blend(state.sources, waited, from, joined);
   const usualWaiting = nextWaiting(state.usualWaiting, usualArrivals, demand);
   const waitingBefore = extraWaiting(state), waitingNow = extraWaiting({ population, waiting, usualWaiting });
 
@@ -181,7 +187,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     + rules.policies.healthReturn * (extraYears - state.extraYears)
     + rules.policies.schoolReturn * (schooling - state.schooling)
     + rules.policies.newcomerReturn * (extraMigrants / total(state.population)) * 100
-    + payEffect(extra, total(state.population)) - (waitingNow - waitingBefore);
+    + payEffect(extra, coming, payOf(from, rules.source), total(state.population)) - (waitingNow - waitingBefore);
   const usualGrowth = ((1 + usualPersonGrowth / 100) * (total(population) / total(state.population)) - 1) * 100 - crowdedOut + paidOff;
   const dialChanges = [...state.dialChanges, changes].slice(-POLICY_MEMORY);
   const growth = usualGrowth + outside.shock.growth + demandGrowth(dialChanges, rules.policies);
@@ -205,7 +211,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
 
   const unemployment = Math.min(Math.max(jobless, 0), 100);
   // Crime follows this year's jobs, but refugees who were already here last year.
-  const refugeeShare = (s: Pick<CountryState, "waiting" | "population">) => (s.waiting.refugees / total(s.population)) * 100;
+  const refugeeShare = (s: CountryState) => (s.waiting.refugees / total(s.population)) * 100 * crimeRisk(s.sources.refugees, rules.source);
   const crime = nextCrime(state.crime, { unemployment: state.unemployment, refugeesWaiting: state.refugeesBefore },
     { unemployment, refugeesWaiting: refugeeShare(state) }, rules.crime);
 
@@ -219,7 +225,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
     works: nextWorks(state.works, dials.building, growth), worksBefore: state.works,
     ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),
-    placesFilled: places > 0 ? skilled / places : 1, waiting, usualWaiting, newcomerJobless, newcomerCost, refugeesBefore: refugeeShare(state),
+    placesFilled: places > 0 ? skilled / places : 1, waiting, sources, usualWaiting, newcomerJobless, newcomerCost, refugeesBefore: refugeeShare(state),
     care, extraYears, lessons, schooling, usualSchooling: state.usualSchooling,
     usualUnemployment: state.usualUnemployment,
     birthRates: [...state.birthRates.slice(1), birthRate],

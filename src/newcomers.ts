@@ -1,4 +1,4 @@
-/** Why people came. What matters is how soon they find work, not which country they are from. */
+/** Why people came. Where they lived before can change how each group does: see `source.ts`. */
 export const KINDS_OF_NEWCOMER = ["skilled", "family", "refugees"] as const;
 export type ByKind = Record<(typeof KINDS_OF_NEWCOMER)[number], number>;
 
@@ -39,13 +39,17 @@ export type CrimeRules = {
 export const jobDemand = (unemployment: number, usual: number, rules: NewcomerRules) =>
   Math.min(Math.max(1 - rules.jobScarcity * (unemployment - usual), 0.2), 1.3);
 
+const EVEN: ByKind = { skilled: 1, family: 1, refugees: 1 };
+/** Those of last year's people without work who still have none. `ease` is how easily each group finds it, where 1 is usual. */
+export const stillWaiting = (waiting: ByKind, demand: number, help = 1, ease = EVEN): ByKind =>
+  byKind((kind) => waiting[kind] * (1 - Math.min(SETTLING_SPEED[kind] * ease[kind] * demand * (kind === "refugees" ? help : 1), 1)));
+/** This year's arrivals who do not find work straight away. */
+export const joinWaiting = (arrivals: ByKind, demand: number, ease = EVEN): ByKind =>
+  byKind((kind) => Math.max(arrivals[kind], 0) * (1 - Math.min((1 - Math.min(WITHOUT_WORK[kind] / ease[kind], 1)) * demand, 1)));
+export const addKinds = (a: ByKind, b: ByKind): ByKind => byKind((kind) => a[kind] + b[kind]);
 /** People still without work, after this year's arrivals join and some of last year's find jobs. */
 export const nextWaiting = (waiting: ByKind, arrivals: ByKind, demand: number, help = 1): ByKind =>
-  byKind((kind) => {
-    const found = Math.min(SETTLING_SPEED[kind] * demand * (kind === "refugees" ? help : 1), 1);
-    const without = 1 - Math.min((1 - WITHOUT_WORK[kind]) * demand, 1);
-    return waiting[kind] * (1 - found) + Math.max(arrivals[kind], 0) * without;
-  });
+  addKinds(stillWaiting(waiting, demand, help), joinWaiting(arrivals, demand));
 
 /** Where the number without work settles if arrivals and jobs stay as usual. */
 export const usualWaiting = (netMigration: number): ByKind =>
@@ -56,9 +60,9 @@ export const helpFrom = (support: number, rules: NewcomerRules) => Math.max(1 + 
 /** % of the population. */
 export const shareOf = (people: ByKind, population: number) => ((people.skilled + people.family + people.refugees) / population) * 100;
 
-/** % change in income because chosen arrivals earn more or less than the average migrant. */
-export const payEffect = (extra: ByKind, population: number) =>
-  shareOf(byKind((kind) => extra[kind] * (PAY[kind] - 1)), population) * WAGES;
+/** % change in income because of who came: more or fewer than usual of each kind, or a group that earns more or less than usual (`pay`, where 1 is usual). */
+export const payEffect = (extra: ByKind, coming: ByKind, pay: ByKind, population: number) =>
+  shareOf(byKind((kind) => extra[kind] * (PAY[kind] - 1) + coming[kind] * PAY[kind] * (pay[kind] - 1)), population) * WAGES;
 
 /** Points of unemployment, and % of GDP, for each 1% of the population who are newcomers without work. */
 export const joblessFrom = (share: number) => (share * LOOKING) / WORKFORCE;

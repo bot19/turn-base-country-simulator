@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.19.0
+
+- Source: each group of newcomers now carries its age, schooling and experience of war. These change how soon they find work, what they earn and their effect on crime.
+- Refugees are now 3 years younger than other migrants, close to the real figure. Results for more or fewer refugees move slightly; with no policy change they stay the same.
+- Nothing changes the groups yet. Wars will, in the next version.
+- The sandbox's futures differ from 0.18.0 for the same seed, because new uncertain numbers use up dice rolls.
+
 ## 0.18.0
 
 - Pull: skilled migration is now places *offered*. How many are filled depends on jobs, income against other rich countries, and crime.

@@ -36,6 +36,10 @@ export const RANGES = {
   jobsPull: [0.1, 0.2, 0.36],
   incomePull: [0.76, 2, 3],
   safetyPull: [0, 0.3, 1],
+  schoolWork: [0, 0.03, 0.08],
+  schoolPay: [1, 4, 6],
+  warCrime: [0, 0.2, 0.35],
+  youthCrime: [0, 0.03, 0.05],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -62,5 +66,6 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   happiness: { incomeJoy: s.incomeJoy, lifeJoy: s.lifeJoy, joblessPain: s.joblessPain, slumpPain: s.slumpPain, crimePain: s.crimePain, strainPain: s.strainPain },
   newcomers: { jobScarcity: s.jobScarcity, supportBoost: s.supportBoost },
   pull: { jobsPull: s.jobsPull, incomePull: s.incomePull, safetyPull: s.safetyPull },
+  source: { schoolWork: s.schoolWork, schoolPay: s.schoolPay, warCrime: s.warCrime, youthCrime: s.youthCrime },
   crime: { joblessCrime: s.joblessCrime, refugeeCrime: s.refugeeCrime },
 });

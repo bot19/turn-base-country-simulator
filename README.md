@@ -125,14 +125,14 @@ after 50 years (`npm run policies`, seed 1), for one change in 2024, of 1% of GD
 | More building, borrowed | broke | - | - | - | - | - | - | 87 |
 | More building, paid by tax | 228 | 89.6 | 86.0 | $117,300 | 50.6 | 72.1 | 64.6 | 44 |
 | Cut building | 130 | 89.6 | 86.0 | $127,600 | 50.5 | 73.0 | 65.4 | 5 |
-| 50,000 more migrants a year, usual mix | 200 | 89.6 | 86.0 | $125,400 | 50.8 | 72.6 | 65.0 | 32 |
+| 50,000 more migrants a year, usual mix | 200 | 89.6 | 86.0 | $125,500 | 50.8 | 72.7 | 65.1 | 31 |
 | 50,000 fewer migrants a year, usual mix | broke | - | - | - | - | - | - | 65 |
 | Migration set to the need each year | broke | - | - | - | - | - | - | 77 |
 | 20,000 more skilled migrants a year | 215 | 89.6 | 86.0 | $121,300 | 50.6 | 72.5 | 64.9 | 39 |
 | 20,000 more family migrants a year | 223 | 89.6 | 86.0 | $114,600 | 50.6 | 72.2 | 64.6 | 42 |
-| 20,000 more refugees a year | 240 | 89.6 | 86.0 | $107,200 | 52.0 | 71.7 | 64.2 | 48 |
-| 20,000 more refugees a year, with help | 229 | 89.6 | 86.0 | $109,200 | 51.5 | 71.9 | 64.4 | 47 |
-| No refugees | 235 | 89.6 | 86.0 | $110,100 | 49.3 | 72.2 | 64.7 | 47 |
+| 20,000 more refugees a year | 238 | 89.6 | 86.0 | $107,400 | 52.0 | 71.7 | 64.2 | 48 |
+| 20,000 more refugees a year, with help | 228 | 89.6 | 86.0 | $109,400 | 51.5 | 71.9 | 64.4 | 47 |
+| No refugees | 237 | 89.6 | 86.0 | $108,300 | 49.3 | 72.0 | 64.5 | 48 |
 
 - **Doing nothing is no longer safe.** An older population costs more in pensions, health and aged care, and health care itself keeps getting dearer, so 47 of 100 versions go broke within 50 years.
   Raising tax by 1% of GDP cuts that to 4, and by 2% to none. "Broke" in the table means the middle version went broke.
@@ -148,6 +148,8 @@ after 50 years (`npm run policies`, seed 1), for one change in 2024, of 1% of GD
   crime by about 3% after 50 years. Helping refugees settle shrinks both effects.
 - **Offering places is not the same as filling them.** Skilled people choose where to go. Australia fills its places unless jobs are scarce, so its results barely move.
   The same offer from a country with India's income would fill about 6% of them.
+- **Where refugees come from matters.** Over 20 calm years, 20,000 more refugees a year raise crime by about 2%. If all refugees fled a long war (younger, little schooling) it is about 4%,
+  and about 1% if they fled a sudden one from a well-schooled country. Nothing in the sandbox changes the groups yet: wars, the next step, will.
 - **Skilled migration still looks better than it is.** Dearer housing and crowded services are not modelled yet. An AI should not control it until they are.
 - **What refugees gain is not counted,** so happy years favour taking none. That is a gap in the goal, not a finding.
 - Going broke (debt above 250% of GDP) counts as the worst income. The direction of each link is built in, so these runs show the size of
