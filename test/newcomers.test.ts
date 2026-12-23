@@ -37,7 +37,7 @@ test("the same number of extra people helps most if skilled, least if refugees",
 });
 test("doubling refugees raises crime a little, from the year after they arrive", () => {
   const usual = run(), more = run({ refugees: 10 }), rise = more.map((s, i) => s.crime / usual[i].crime - 1);
-  assert.ok(rise[0] < 0.0005 && rise[1] > rise[0], `${rise.slice(0, 2)}`);
+  assert.ok(rise[0] < 0.001 && rise[1] > rise[0], `${rise.slice(0, 2)}`);
   assert.ok(rise[19] > 0.005 && rise[19] < 0.04, `${rise[19]}`);
   assert.ok(more[19].happiness < usual[19].happiness);
 });

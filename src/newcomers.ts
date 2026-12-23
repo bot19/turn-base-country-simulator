@@ -29,11 +29,15 @@ export type NewcomerRules = {
   supportBoost: number;
 };
 export type CrimeRules = {
-  /** % more crime for each extra point of unemployment. */
+  /** % more crime for each extra point of unemployment, whatever it does to poverty. */
   joblessCrime: number;
   /** % more crime, a year later, for each 1% of the population who are refugees without work. */
   refugeeCrime: number;
+  /** % more crime when poverty is 1% higher (12.5% to 12.6%). Doubling poverty does less than twice as much. */
+  povertyCrime: number;
 };
+/** % more crime, a year later, when society has broken down completely. Assumed. */
+const LAWLESS = 50;
 
 /** How easy it is to find work: 1 in a usual year, less when jobs are scarce. */
 export const jobDemand = (unemployment: number, usual: number, rules: NewcomerRules) =>
@@ -68,11 +72,13 @@ export const payEffect = (extra: ByKind, coming: ByKind, pay: ByKind, population
 export const joblessFrom = (share: number) => (share * LOOKING) / WORKFORCE;
 export const budgetCostOf = (share: number) => share * BUDGET_COST;
 
-type CrimeCauses = { unemployment: number; refugeesWaiting: number };
+/** `damage` is from last year's breakdown score: 0 is none, 1 is collapse. */
+type CrimeCauses = { unemployment: number; refugeesWaiting: number; poverty: number; damage: number };
 /** Crime per person, where 1 is the starting level, moved by what changed since last year. */
 export const nextCrime = (crime: number, before: CrimeCauses, now: CrimeCauses, rules: CrimeRules) =>
   crime * Math.exp((rules.joblessCrime * (now.unemployment - before.unemployment)
-    + rules.refugeeCrime * (now.refugeesWaiting - before.refugeesWaiting)) / 100);
+    + rules.refugeeCrime * (now.refugeesWaiting - before.refugeesWaiting)
+    + rules.povertyCrime * Math.log(now.poverty / before.poverty) * 100 + LAWLESS * (now.damage - before.damage)) / 100);
 
 /** Crime out of 100: 50 is the level at the start, 100 is twice that. */
 export const crimeScore = (crime: number) => Math.min(crime * 50, 100);

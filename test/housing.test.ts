@@ -30,7 +30,7 @@ test("fewer migrants make it cheaper", () => assert.ok(dearer(run({ skilled: -50
 test("public homes make housing cheaper, slowly, and cost money", () => {
   const built = run({ homes: 0.5 });
   assert.ok(dearer(built, 1) > -1 && dearer(built, 10) < -2 && dearer(built, 10) > -10, `${dearer(built, 10)}`);
-  assert.ok(built[49].debt > usual[49].debt);
+  assert.ok(built[29].debt > usual[29].debt);
 });
 test("public homes replace some private ones", () => {
   const extra = run({ homes: 0.5 })[1].homes - usual[1].homes;

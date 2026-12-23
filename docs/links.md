@@ -18,7 +18,7 @@
 | Shock → extra deficit | Assumed | About 1 point of GDP per point of growth lost, 2.5 for oil. Rough average of seven country cases in 2015-2020 |
 | Debt → interest bill | Researched | See below |
 | Debt → growth | Assumed | See below. The studies disagree |
-| Debt above 250% of GDP → broke, game over | Assumed | A little above Japan, which peaked at 229% in our data |
+| Debt above 250% of GDP → broke, forced cuts | Assumed | See Poverty and breakdown. A little above Japan, which peaked at 229% in our data |
 | World event → growth | Assumed | See below |
 | Tax → growth | Researched | See below |
 | Tax → budget balance | Assumed | A rise of 1% of GDP adds 1% of GDP a year, less what slower growth costs. The extra is saved unless spending is raised too |
@@ -52,7 +52,7 @@
 | Migrant type → pay, budget cost, unemployment | Assumed | See Migrant types |
 | Scarce jobs → newcomers left without work | Assumed | See Migrant types |
 | Help for refugees → finding work sooner | Assumed | See Migrant types. One Finnish study |
-| Unemployment → crime | Researched | See Crime |
+| Unemployment → crime | Researched | See Crime. Now mostly through poverty |
 | Schooling before arrival → finding work, pay | Assumed | See Source. **An Australian study points the other way for work** |
 | War in childhood → crime | Assumed | See Source. Researched for violent crime only |
 | Younger refugees → crime | Assumed | See Source |
@@ -70,6 +70,16 @@
 | Angry bosses → campaigns → lower approval | Assumed | See Approval. **The 2010 mining tax shows less than the usual story** |
 | Company tax → less investment → income | Researched | See Approval. Treasury modelling, which critics dispute |
 | Strikes and protests → growth | Assumed | See Approval |
+| Jobs, incomes, housing → poverty | Assumed | See Poverty and breakdown |
+| Welfare → poverty | Assumed | See Poverty and breakdown. Direction and rough size from 2020 |
+| Unemployment → pay | Researched | See Poverty and breakdown. **May have weakened since 2008** |
+| Poverty → crime | Assumed | See Poverty and breakdown. Set to keep the total effect of unemployment the same |
+| Poverty → deaths, happiness | Assumed | See Poverty and breakdown |
+| Housing cost, company tax, pay → wealth gap | Assumed | See Poverty and breakdown. **Studies disagree on housing** |
+| Wealth gap → happiness, approval | Assumed | See Poverty and breakdown. Weak evidence, so small |
+| Several problems at once → breakdown | Assumed | See Poverty and breakdown. No study gives a threshold |
+| Breakdown → income, deaths, crime, skilled migrants | Assumed | See Poverty and breakdown |
+| Broke government → lost income, forced cuts | Assumed | See Poverty and breakdown. Loss checked against a study of defaults |
 
 ## Uncertain numbers are ranges
 
@@ -93,12 +103,12 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Extra income per extra year of schooling (%) | 5 | 9 | 13 |
 | Happiness (0-10) for income growing about 2.7 times | 0 | 0.33 | 0.6 |
 | Happiness for each extra year of life | 0.01 | 0.027 | 0.045 |
-| Happiness lost per point of unemployment | 0.005 | 0.04 | 0.054 |
+| Happiness lost per point of unemployment, beyond poverty | 0.004 | 0.035 | 0.05 |
 | Happiness lost per 1% fall in income per person, while it lasts | 0.01 | 0.024 | 0.03 |
 | Change in income per 1% that extra migration adds to the population (%) | -0.1 | 0 | 0.1 |
 | Work gets harder to find, per point of unemployment above usual (%) | 2 | 6 | 12 |
 | Refugees find work sooner, per 10% of GDP per person spent on each (%) | 0 | 10 | 30 |
-| More crime per point of unemployment (%) | 0 | 1.5 | 4 |
+| More crime per point of unemployment, beyond poverty (%) | 0 | 0.3 | 0.8 |
 | More crime per 1% of the population who are refugees without work (%) | 0 | 6 | 20 |
 | Happiness lost if crime grows about 2.7 times | 0.01 | 0.1 | 0.3 |
 | Happiness lost per 1% of the population who are newcomers without work | 0 | 0.02 | 0.06 |
@@ -123,6 +133,22 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Strength of reactions to how life changes, where 1 is our typical | 0.4 | 1 | 1.6 |
 | Approval points others lose per point of anger among bosses | 0 | 0.1 | 0.3 |
 | Growth lost if everyone who can strike or protest does (points) | 0 | 0.5 | 1.5 |
+| Poverty per point of unemployment (points) | 0.2 | 0.4 | 0.7 |
+| Poverty per 1% that incomes fall behind the cost of a decent life (points) | 0.2 | 0.35 | 0.5 |
+| Poverty per 1% that housing gets dearer (points) | 0.03 | 0.1 | 0.2 |
+| Poverty removed per 1% of GDP of welfare (points) | 1 | 2 | 3.5 |
+| Unemployment added per 1% of GDP of welfare (points) | 0 | 0.1 | 0.4 |
+| Pay lost when unemployment is 1% higher, such as 5% to 5.05% (%) | 0 | 0.05 | 0.1 |
+| Rise in the wealth gap if housing gets about 2.7 times dearer | -0.05 | 0.05 | 0.15 |
+| Rise in the wealth gap per 1% of GDP a year moved to owners | 0 | 0.008 | 0.02 |
+| More crime when poverty is 1% higher, such as 12.5% to 12.6% (%) | 0 | 0.3 | 0.75 |
+| Happiness lost per point of poverty | 0.003 | 0.01 | 0.03 |
+| Happiness lost when the wealth gap widens by 0.01 | 0 | 0.01 | 0.03 |
+| More deaths per point of poverty (%) | 0 | 0.3 | 0.8 |
+| How hard problems push the breakdown score, where 1 is our typical | 0.7 | 1 | 1.3 |
+| Share of the way down the breakdown score moves each year | 0.05 | 0.1 | 0.2 |
+| Income lost in a complete breakdown (%) | 10 | 20 | 35 |
+| Income lost when a government stops paying its debts (%) | 2 | 4 | 8 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -342,7 +368,7 @@ Crime per person, where 50 is the level at the start and 100 is twice that. It c
 miss most youth crime.
 
 - **Unemployment:** one more point raises property crime by [1.8% to 4%](https://jhr.uwpress.org/content/43/2/413) (US, 1974-2000; summary only). Violent
-  crime responds [less clearly](https://econpapers.repec.org/RePEc:ucp:jlawec:v:44:y:2001:i:1:p:259-83). So we use 1.5% for all crime. This applies to everyone.
+  crime responds [less clearly](https://econpapers.repec.org/RePEc:ucp:jlawec:v:44:y:2001:i:1:p:259-83). So we use about 1.5% for all crime. Most of it now goes through poverty, so welfare can soften it, and 0.3% stays direct. The split is assumed.
 - **Refugees, for a rise:**
   - [Germany](https://ftp.zew.de/pub/zew-docs/dp/dp23047.pdf): two more crimes a year later for every three refugees, mostly theft and violence. That works out at about 20% per 1% of the population,
     our high end. The authors see signs of over-reporting.
@@ -439,7 +465,26 @@ Only migration above or below the ordinary level counts. The ordinary budget is 
   So the campaign lines up with only about 3 points, and other causes were at work too. Ours costs about 4 points for a tax rise of 1% of GDP.
 - **Company tax and investment:** [Treasury's 2016 modelling](https://treasury.gov.au/sites/default/files/2019-03/160503_Economy-wide-modelling.pdf) has a cut from 30% to 25% lifting GDP by about 1.1% in the long run, and KPMG's 0.8% (read in a search summary, not the paper). Company tax raises roughly 5% of GDP, our estimate from ABS figures, so that cut is worth about 0.9% of GDP: about 1% of income for each 1% of GDP.
   [Critics](https://australiainstitute.org.au/post/cut-the-company-tax-rate-why-would-you) dispute it, so our low end is 0.2. It takes about 20 years. That is assumed.
-- **Left out:** the media as its own group, young people, farmers, regions, groups changing size as the country ages, skilled migrants leaving over politics, and poverty.
+- **Left out:** the media as its own group, young people, farmers, regions, groups changing size as the country ages, and skilled migrants leaving over politics.
+
+## Poverty and breakdown
+
+`jobs, pay, housing, welfare → poverty → crime, health, happiness`, and `several problems at once → breakdown` ([src/society.ts](../src/society.ts))
+
+- **Start:** [about one in eight people](https://www.unsw.edu.au/newsroom/news/2022/10/one-eight-people-australia-living-poverty-cost-living-pressures-increase), 12.5%. That is measured against half of the middle income. Ours then follows the cost of a decent life, so later numbers should not be compared with official ones.
+  In Greece, poverty rose much more [on a fixed line](https://ifs.org.uk/sites/default/files/2024-12/Fiscal%20Studies%20-%202024%20-%20Danchev%20-%20Equally%20poorer%20%20inequality%20and%20the%20Greek%20debt%20crisis.pdf) than on a moving one (search summary only).
+- **Welfare:** in 2020, boosted payments cut poverty [from 14.6% to 12%](https://www.unsw.edu.au/newsroom/news/2022/10/one-eight-people-australia-living-poverty-cost-living-pressures-increase) within a quarter. We did not find what that cost over a full year. Our 2 points per 1% of GDP assumes it was a little over 1% of GDP. Dutch research links welfare to [less crime for money](https://scholarlypublications.universiteitleiden.nl/access/item%3A3250492/view) (summary only).
+- **Pay:** doubling unemployment lowers pay [about 7%](https://storre.stir.ac.uk/bitstream/1893/10329/1/Blanchflower_1995_An_Introduction_to_the_Wage_Curve.pdf) in classic studies. That is our high end, because [newer US work](https://discovery.ucl.ac.uk/id/eprint/10169490/1/Bryson_Economica%20-%202024%20-%20Blanchflower%20-%20The%20wage%20curve%20after%20the%20Great%20Recession.pdf) finds it has faded. Total income stays the same: the money moves to owners.
+- **Wealth gap:** [0.61 in 2019-20](https://www.abs.gov.au/media-centre/media-releases/stable-household-income-and-wealth-inequality-leading-pandemic) (ABS). Dearer housing is disputed: Grattan says it [widened the gap](https://grattan.edu.au/news/housing-is-less-affordable-than-ever/), while a UNSW-linked report says it [narrowed the overall gap](https://www.unsw.edu.au/newsroom/news/2022/07/wealth-inequality-in-australia-and-the-rapid-rise-in-house-prices) but shut out the young and the poor (search summaries only). So the range includes both.
+- **Wealth gap to happiness:** a [review of 39 studies](https://eprints.whiterose.ac.uk/id/eprint/123755/), on income rather than wealth, calls the link weak and complex. So it is small.
+- **No threshold for collapse:** we looked for a study saying 10% to 20% unemployment makes collapse likely, and found none. More unemployment went with [more unrest in Europe outside former Communist countries](https://ojs.hse.ru/index.php/ecsoc/article/view/7674).
+  [Spain passed 27%](https://theworld.org/stories/2016/07/30/spains-unemployment-hits-record-27-percent-amid-double-dip-recession) without collapsing. So the score needs several problems at once. Every weight in `PRESSURES` is our judgement.
+- **Checked against Greece:** a slump that costs about 27% of income gives a score of 32, or 48 with welfare cut by 2% of GDP. Greece had mass protests but its state survived. Our unemployment reaches only 14%; theirs passed 27%.
+- **Going broke:** [a 2024 study](https://www.nber.org/system/files/working_papers/w32600/w32600.pdf) finds income per person 8.5% behind similar countries within three years of a default, and nearly 20% after ten (search summary only). In one typical future ours falls about 10% in three years, before counting the growth it missed.
+  The 8 years without lenders, the half of debt written off and the limit on cuts are assumed. A gap that cuts leave is printed, and each 1% of GDP printed pushes living costs 2% ahead of incomes. That size is assumed too.
+- **Two missing pieces, found by a check:** cutting tax by 6% of GDP for 50 years left the score near 45. People had got used to riots, and a broke government could still borrow. Now they do not and it cannot, and the score peaks near 87. It rarely reaches 100, because that also needs mass unemployment.
+- **Deaths in a breakdown:** Russians' life expectancy fell [from 70 to 65](https://pubmed.ncbi.nlm.nih.gov/9508159/) in the early 1990s, partly from alcohol. Ours adds 30% to death rates at 100. Assumed.
+- **Grades** are set by our judgement, from how much typical choices change happy years.
 
 ## Ageing
 
@@ -508,15 +553,15 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **A resource crash hits output too hard and income too softly.** See Industries and mining.
 - **Help for new industries may look too good.** It never fails yet: paid for by tax, it leaves nobody poorer after 50 years in any of 100 versions. Dice for this come with the disaster-protection step.
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
-- **Cutting health never lowers income** in any of the 100 versions, because it lowers debt. The cost is shorter lives. An AI told only to maximise income
-  would cut it. Happiness alone mostly misses it (lower in 31 of 100). Happy years catch it more often (lower in 54); many of the rest would go broke without the cut.
+- **Cutting health almost never lowers income** (1 of 100 versions), because it lowers debt. The cost is shorter lives. An AI told only to maximise income
+  would cut it. Happiness alone mostly misses it (lower in 26 of 100). Happy years catch it more often (lower in 61); many of the rest would go broke without the cut.
 - **Migration's costs are spread evenly.** Crowding and dearer housing are averages for the whole country, so big cities look better off than they would be.
 - **More building may now look too good.** It raises both income and happiness, and never fails or runs late yet.
 - **Happy years say to take no refugees.** They average over people living here, so they miss what refugees themselves gain: safety, and often their lives.
   Decide how to count this before an AI governs.
 - **Skilled and family migrants have the same ages,** pay gaps never close, and refugees' children are not followed. Australian youth crime figures suggest they matter.
 - **Policing, courts and youth sentencing are missing,** so crime can only be changed through jobs and migration.
-- **Happiness leaves out** friends and family, freedom, trust and inequality. The first three are strong in the World Happiness Report.
+- **Happiness leaves out** friends and family, freedom and trust. All are strong in the World Happiness Report.
 - **Debt looks too gloomy if nobody acts.** We reach about 117% of GDP by 2066 in a typical run. Treasury has 27%, but assumes tax rises, spending reforms and more births.
 - **People do not work longer** as they live longer, and the pension age never changes. Both would soften ageing.
 - **Schooling stays at 12.9 years if nothing changes.** Really it is still rising as better-schooled young people replace older workers.
@@ -526,11 +571,17 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Debt in 2011-2023 is too low** (33% in 2023, really 49%), because deficits and the leak were both bigger than before 2011.
 - **Nothing pushes back:** the government never changes course, so debt keeps climbing and feeds on its own interest. Tax and spending can now be changed, but nobody decides to.
 - **About half of versions go broke** within 50 years if nobody acts. A real government would react long before then.
-- **Lenders never panic:** interest rises smoothly with debt, then the game ends at 250%. Real lenders can lose confidence suddenly.
+- **Lenders never panic:** interest rises smoothly with debt, then they all refuse at 250%. Real lenders can lose confidence suddenly.
 - **Old loans reprice at once:** real governments keep their old, cheaper loans for years.
 - **Income tax and GST are one dial:** they hit groups differently, and we do not show who pays.
 - **Unpopular choices are only slower, not stopped.** Approval recovers within about 10 years whatever the choice, and nobody can lose an election yet.
 - **Company tax may look too good.** It cuts debt almost as well as tax on people, but profits may be moved overseas to avoid it. That is not modelled.
-- **Poverty and the gap between rich and poor are missing.** So poverty does not raise crime yet, except through unemployment.
+- **Unemployment is too tame in a crisis.** Even a Greek-size slump reaches only 14%, because Australia's jobs react mildly to growth. So joblessness rarely pushes the breakdown score hard.
+- **The wealth gap barely moves.** It stays near 0.61 in most versions, because its links are small and slow. We have not modelled shares, inheritance or taxes on wealth.
+- **Soaring prices only raise poverty.** They do not yet wipe out savings or slow the economy.
+- **Going broke early can look like a fresh start,** because half the debt disappears. The 20-year look ahead in the rating catches only part of this.
+- **Cutting welfare can look too good** for the same reason as cutting health: it saves the budget.
+- **Nobody leaves the country** in a breakdown. Fewer skilled people come, but nobody flees.
+- **Poverty is one number.** It does not follow children, retirees or regions.
 - **Tax money may last too well:** the IMF paper finds the extra revenue shrinks and is no longer clear after three years. Ours stays.
 - Only Australia can be played so far. Other countries need their own population data.

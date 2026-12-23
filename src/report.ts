@@ -1,0 +1,81 @@
+import { australiaIn, australiaRules } from "./australia.ts";
+import type { CountryState } from "./country.ts";
+import { happyYears } from "./happiness.ts";
+import { mean } from "./history.ts";
+import { DIALS, LIMITS, NO_CHANGE, type Dials } from "./policies.ts";
+import { playYear, type Turn } from "./sandbox.ts";
+import { COLLAPSE, PRESSURES, YEARS_REFUSED, pressuresOn, type Pressures } from "./society.ts";
+import { typical, type Settings } from "./versions.ts";
+import { VULNERABILITY } from "./world-events.ts";
+
+/** Years of calm after the report in which nobody changes anything. They show what a government leaves behind, so living well on borrowed money does not look good. */
+const LEGACY = 20;
+/** Lowest % more (or fewer) happy years than changing nothing that earns each grade. Assumed. */
+const GRADES = [["A", 2], ["B", 0.5], ["C", -0.5], ["D", -2]] as const;
+export const gradeOf = (gain: number) => GRADES.find(([, least]) => gain >= least)?.[0] ?? "E";
+
+export type Rating = {
+  grade: string;
+  /** % more happy years than a government that changed nothing, with the same luck. */
+  gain: number;
+  happyYears: number;
+  ifNothingChanged: number;
+};
+
+/** Average happy years so far and over the calm years that follow. */
+function lifeUnder(states: CountryState[], settings: Settings, start: CountryState) {
+  const rules = australiaRules(settings, start.year), after: CountryState[] = [];
+  for (let state = states.at(-1)!; after.length < LEGACY; after.push(state)) state = playYear(state, [], settings, rules, NO_CHANGE);
+  return mean([...states, ...after].map(happyYears));
+}
+
+/** Compares a government with one that changes nothing and meets the same world events. */
+export function rate(turns: Turn[], settings: Settings = typical, start = australiaIn(2023)): Rating {
+  const rules = australiaRules(settings, start.year), nothing: CountryState[] = [];
+  let state = start;
+  for (const { events } of turns) nothing.push(state = playYear(state, events, settings, rules, NO_CHANGE));
+  const happy = lifeUnder(turns.map((t) => t.state), settings, start), ifNothingChanged = lifeUnder(nothing, settings, start);
+  const gain = (happy / ifNothingChanged - 1) * 100;
+  return { grade: gradeOf(gain), gain, happyYears: happy, ifNothingChanged };
+}
+
+const WORRIES: Record<keyof Pressures, (s: CountryState) => string> = {
+  joblessness: (s) => `mass unemployment: ${s.unemployment.toFixed(0)}% out of work`,
+  poverty: (s) => `deep poverty: ${s.poverty.toFixed(0)}% cannot afford a decent life`,
+  crime: (s) => `crime ${((s.crime - 1) * 100).toFixed(0)}% above the start`,
+  distrust: (s) => `trust runs out: approval ${s.politics.approval.toFixed(0)}`,
+  broke: (s) => `lenders lose faith: debt ${s.debt.toFixed(0)}% of GDP`,
+  wealthGap: (s) => `wealth gap reaches ${s.wealthGap.toFixed(2)}`,
+};
+/** A pressure is worth reporting once it is this strong. */
+const STRONG = 0.4;
+/** World events at least this severe are worth reporting, if they hurt this country at all. */
+const SEVERE = 50;
+const pressures = (s: CountryState) => pressuresOn({ ...s, approval: s.politics.approval });
+
+/** What happened along the way, in order: big choices, world shocks, each problem as it turned serious, and going broke. */
+export function whatLedHere(turns: Turn[]): { year: number; what: string }[] {
+  const found: { year: number; what: string }[] = [], seen = new Set<string>();
+  const note = (key: string, year: number, what: string) => { if (!seen.has(key)) { seen.add(key); found.push({ year, what }); } };
+  for (const { state, events } of turns) {
+    const { year } = state;
+    for (const name of DIALS) if (Math.abs(state.dials[name]) >= LIMITS[name].perYear / 2 - 1e-9) note(name, year, describe(name, turns.at(-1)!.state.dials));
+    for (const e of events) if (e.started === year && VULNERABILITY.AUS.exposure[e.kind] > 0 && e.kind !== "resourceBoom" && e.severity >= SEVERE) note(`${e.kind}${year}`, year, `world event: ${e.kind.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`)}, severity ${e.severity}`);
+    if (state.lockedOut === YEARS_REFUSED) note(`default${year}`, year, "broke: lenders refuse, debts go unpaid, spending is cut by force");
+    for (const name of Object.keys(PRESSURES) as (keyof Pressures)[]) if (pressures(state)[name] >= STRONG) note(`worry ${name}`, year, WORRIES[name](state));
+  }
+  return found;
+}
+const describe = (name: keyof Dials, dials: Dials) =>
+  `government starts moving ${name}, now ${Math.abs(dials[name]).toFixed(1)}${LIMITS[name].unit} ${dials[name] < 0 ? "below" : "above"} the start`;
+
+/** The report card shown when society collapses, or when the game ends. */
+export function reportCard(turns: Turn[], settings: Settings = typical, start = australiaIn(2023)): string {
+  const { state } = turns.at(-1)!, { grade, gain } = rate(turns, settings, start), down = state.breakdown >= COLLAPSE;
+  return [
+    `${down ? "SOCIETY HAS COLLAPSED" : "HOW YOU GOVERNED"}: ${state.year}, year ${turns.length}`, "",
+    "What led here", ...whatLedHere(turns).map(({ year, what }) => `  ${year}  ${what}`), "",
+    `Your rating: ${grade}. People had ${Math.abs(gain).toFixed(1)}% ${gain < 0 ? "fewer" : "more"} happy years than if you had changed nothing,`,
+    `counting the ${LEGACY} years you leave behind.`,
+  ].join("\n");
+}

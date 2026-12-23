@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.25.0
+
+- Poverty and the wealth gap. Job losses, lower pay and dearer housing raise poverty, which raises crime and lowers health and happiness.
+- New choice: welfare, up or down by 3% of GDP.
+- Breakdown score from 0 to 100. Several problems at once can bring society down. At 100 the game pauses with a report card and a rating, then can go on.
+- The rating compares happy years with a government that changed nothing and had the same luck, including the 20 years left behind.
+- Going broke no longer ends the game. Lenders refuse for 8 years, half the debt goes unpaid and spending is cut by force and money is printed to fill the gap. Policy results no longer count it as zero.
+- Most of the effect of unemployment on crime now goes through poverty, so nothing is counted twice.
+- `npm run sandbox -- 7 health=1` aims for policies you name.
+- The 2011-2023 check is unchanged. Sandbox futures differ from 0.24.0 for the same seed, because new uncertain numbers use up dice rolls.
+
 ## 0.24.0
 
 - Approval: seven groups of people judge every choice and how life changes. Low approval shrinks how much a government can change each year, and so does the last year before an election.

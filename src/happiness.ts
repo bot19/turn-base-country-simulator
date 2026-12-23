@@ -1,4 +1,5 @@
 import { PUBLIC_WORKS } from "./crowding.ts";
+import { damageFrom } from "./society.ts";
 
 /** How strongly each part of life moves the average answer to "how good is your life, from 0 to 10?" */
 export type HappinessRules = {
@@ -18,7 +19,13 @@ export type HappinessRules = {
   housingPain: number;
   /** Points lost when roads, rail and public places are 1% more crowded. */
   crowdPain: number;
+  /** Points lost for each extra point of poverty, beyond the pain of losing a job. */
+  povertyPain: number;
+  /** Points lost when the wealth gap widens by 0.01. */
+  gapPain: number;
 };
+/** Points lost when society breaks down completely, from fear and lost freedom. Assumed. Lost income, jobs and health count separately. */
+const BREAKDOWN_PAIN = 1.5;
 
 export type LivingConditions = {
   wealth: number;
@@ -34,6 +41,12 @@ export type LivingConditions = {
   housingCost: number;
   /** Public works beyond what the starting budget would have built for the usual number of people, in % of GDP. */
   works: number;
+  /** % of people who cannot afford a decent life. */
+  poverty: number;
+  /** 0 is equal, 1 is one household owning everything. */
+  wealthGap: number;
+  /** 0 is calm, 100 is collapse. */
+  breakdown: number;
 };
 
 /** Happiness out of 10, moved by what changed since last year. */
@@ -45,7 +58,10 @@ export const nextHappiness = (happiness: number, before: LivingConditions, now: 
   - rules.crimePain * Math.log(now.crime / before.crime)
   - rules.strainPain * (now.strain - before.strain)
   - rules.housingPain * Math.log(now.housingCost / before.housingCost)
-  + rules.crowdPain * ((now.works - before.works) / PUBLIC_WORKS) * 100;
+  + rules.crowdPain * ((now.works - before.works) / PUBLIC_WORKS) * 100
+  - rules.povertyPain * (now.poverty - before.poverty)
+  - rules.gapPain * (now.wealthGap - before.wealthGap) * 100
+  - BREAKDOWN_PAIN * (damageFrom(now.breakdown) - damageFrom(before.breakdown));
 
 export const happinessScore = (happiness: number) => Math.min(Math.max(happiness * 10, 0), 100);
 

@@ -1,5 +1,6 @@
 import { USUAL_MIGRATION, australiaIn, australiaRules, ordinaryMigration } from "./australia.ts";
-import { stepCountry, type CountryState } from "./country.ts";
+import { stepCountry, type CountryRules, type CountryState } from "./country.ts";
+import { BROKE, COLLAPSE } from "./society.ts";
 import { DIALS, LIMITS, NO_CHANGE, type Choices } from "./policies.ts";
 import type { Settings } from "./versions.ts";
 import { warRefugees } from "./wars.ts";
@@ -10,10 +11,6 @@ export const ORDINARY = { netMigration: USUAL_MIGRATION, prices: 2.5 };
 
 /** GDP per person in a typical rich country: the United States, Canada, Britain, New Zealand and Germany in 2023, growing as they did from 2010. */
 export const rivalIncome = (year: number) => 59_900 * 1.012 ** (year - 2023);
-
-/** Debt (% of GDP) at which nobody will lend any more and the game ends. Assumed: a little above Japan, the most indebted rich country. */
-export const BROKE = 250;
-export const isBroke = (state: CountryState) => state.debt > BROKE;
 
 export type Turn = { state: CountryState; events: WorldEvent[] };
 
@@ -26,20 +23,43 @@ export const aimFor = (target: Choices): Governor => ({ dials }) => Object.fromE
   return [name, Math.abs(gap) < 1e-9 ? 0 : Math.min(Math.max(gap, -perYear), perYear)];
 }));
 
-/** Plays Australia forward from 2023, stopping early if it goes broke. `random` is for world events only, so every governor can face the same future. */
+/** Whether the country has ever run out of lenders. The game goes on: see `lend` in society.ts. */
+export const wentBroke = (state: CountryState) => state.defaults > 0 || state.debt > BROKE;
+
+/** After a collapse, the score must fall below this before another can count as a new one. */
+const RECOVERED = 50;
+/** The years in which society collapsed. */
+export const collapsesIn = (turns: Turn[]): number[] => {
+  let down = false;
+  return turns.flatMap(({ state: { breakdown, year } }) => {
+    if (down) { down = breakdown >= RECOVERED; return []; }
+    down = breakdown >= COLLAPSE;
+    return down ? [year] : [];
+  });
+};
+export const hasCollapsed = (turns: Turn[]) => collapsesIn(turns).length > 0;
+
+/** Plays one year with the world events given. */
+export function playYear(state: CountryState, events: WorldEvent[], settings: Settings, rules: CountryRules, choices: Choices): CountryState {
+  const year = state.year + 1, shock = shockOn(withMining(VULNERABILITY.AUS, state.mining), events, year, settings.shockStrength);
+  return stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year), wars: warRefugees(events, year, settings) }, rules, choices);
+}
+
+/** Whoever watches the game decides what happens when society collapses. */
+export type OnCollapse = (turns: Turn[]) => "continue" | "end";
+
+/** Plays Australia forward from 2023. `random` is for world events only, so every governor can face the same future. The game pauses for `onCollapse` when society collapses. */
 export function play(
-  years: number, settings: Settings, random: () => number, govern: Governor = doNothing, start = australiaIn(2023),
+  years: number, settings: Settings, random: () => number, govern: Governor = doNothing, start = australiaIn(2023), onCollapse: OnCollapse = () => "continue",
 ): Turn[] {
   const rules = australiaRules(settings, start.year);
   const turns: Turn[] = [];
   let state = start, events: WorldEvent[] = [];
   for (let i = 0; i < years; i++) {
-    const year = state.year + 1;
-    events = rollEvents(events, year, random);
-    const shock = shockOn(withMining(VULNERABILITY.AUS, state.mining), events, year, settings.shockStrength);
-    state = stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year), wars: warRefugees(events, year, settings) }, rules, govern(state));
+    events = rollEvents(events, state.year + 1, random);
+    state = playYear(state, events, settings, rules, govern(state));
     turns.push({ state, events });
-    if (isBroke(state)) break;
+    if (collapsesIn(turns).at(-1) === state.year && onCollapse(turns) === "end") break;
   }
   return turns;
 }

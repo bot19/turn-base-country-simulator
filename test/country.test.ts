@@ -7,7 +7,8 @@ import { RANGES, typical } from "../src/versions.ts";
 import { CALM, dice } from "../src/world-events.ts";
 import { KINDS, USUAL_DEBT, extraInterest, learnEconomyRule } from "../src/economy.ts";
 import { figure, hasBudgetData, loadEconomy } from "../src/economy-panel.ts";
-import { BROKE, play } from "../src/sandbox.ts";
+import { play } from "../src/sandbox.ts";
+import { BROKE, YEARS_REFUSED } from "../src/society.ts";
 import { averageLeak } from "../src/economy-score.ts";
 
 const rules = australiaRules();
@@ -37,10 +38,12 @@ test("rising debt lowers income but not jobs", () => {
   assert.ok(rising.wealth < steady.wealth);
   assert.equal(rising.unemployment, steady.unemployment);
 });
-test("a country that goes broke stops playing", () => {
+test("a country that goes broke stops paying, is forced to cut, and plays on", () => {
   const turns = play(50, typical, dice(7), undefined, { ...start, debt: 240, debtBefore: 235 });
-  assert.ok(turns.length < 50 && turns.at(-1)!.state.debt > BROKE);
-  assert.ok(turns.slice(0, -1).every((t) => t.state.debt <= BROKE));
+  const broke = turns.findIndex((t) => t.state.debt > BROKE), [last, next, later] = [0, 1, 2].map((n) => turns[broke + n].state);
+  assert.equal(turns.length, 50);
+  assert.ok(next.defaults === 1 && next.lockedOut === YEARS_REFUSED && next.debt < last.debt * 0.7);
+  assert.ok(next.forcedCuts > 0 && next.growth < 0 && later.poverty > last.poverty + 3 && later.care < last.care);
 });
 test("50 quiet years stay within believable limits", () => {
   let state = start;

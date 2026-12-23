@@ -4,7 +4,7 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import { workingAgePerOlder } from "../src/ageing.ts";
 import { range, total } from "../src/history.ts";
 import { ordinaryMigration } from "../src/australia.ts";
-import { aimFor, doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
+import { aimFor, doNothing, hasCollapsed, play, wentBroke, type Governor, type Turn } from "../src/sandbox.ts";
 import { educationScore } from "../src/education.ts";
 import { happinessScore, happyYears } from "../src/happiness.ts";
 import { MIX, byKind, crimeScore } from "../src/newcomers.ts";
@@ -32,6 +32,7 @@ const plans: Record<string, Governor> = {
   "education up, borrowed": aimFor({ education: 1 }), "education up, taxed": aimFor({ education: 1, tax: 1 }), "education cut": aimFor({ education: -1 }),
   "building up, borrowed": aimFor({ building: 1 }), "building up, taxed": aimFor({ building: 1, tax: 1 }), "building cut": aimFor({ building: -1 }),
   "homes up, borrowed": aimFor({ homes: 1 }), "homes up, taxed": aimFor({ homes: 1, tax: 1 }),
+  "welfare up, borrowed": aimFor({ welfare: 1 }), "welfare up, taxed": aimFor({ welfare: 1, tax: 1 }), "welfare cut": aimFor({ welfare: -1 }),
   "new industries, borrowed": aimFor({ industry: 1 }), "new industries, taxed": aimFor({ industry: 1, tax: 1 }), "industry help cut": aimFor({ industry: -0.5 }),
   "migration up 50,000": aimFor(everyone(50)), "migration cut 50,000": aimFor(everyone(-50)),
   "migration set to the need": followNeed,
@@ -39,10 +40,12 @@ const plans: Record<string, Governor> = {
   "refugees up 20,000, with help": aimFor({ refugees: 20, support: 20 }), "no refugees": aimFor({ refugees: -20 }),
 };
 
+const summary = (turns: Turn[]) => ({ end: turns.at(-1)!.state, collapsed: hasCollapsed(turns), worst: Math.max(...turns.map((t) => t.state.breakdown)) });
+type Summary = ReturnType<typeof summary>;
 const versions = (from: number, to: number) => range(from, to).map((i) => {
   const settings = drawSettings(dice(seed * 1000 + i));
-  // Only the last year is needed, which keeps the copy between threads small.
-  return Object.fromEntries(Object.entries(plans).map(([name, g]) => [name, play(YEARS, settings, dice(seed * 1000 + i + 500), g).slice(-1)]));
+  // Only a summary is needed, which keeps the copy between threads small.
+  return Object.fromEntries(Object.entries(plans).map(([name, g]) => [name, summary(play(YEARS, settings, dice(seed * 1000 + i + 500), g))]));
 });
 if (!isMainThread) {
   parentPort!.postMessage(versions(workerData.from, workerData.to));
@@ -59,8 +62,8 @@ console.table(Object.fromEntries(Object.entries(plans).slice(1).map(([name, g]) 
   const last = usual.at(-1)!.state, end = turns.at(-1)!.state;
   return [name, { ...Object.fromEntries([1, 2, 6, 10, 25, 50].map((n) => {
     const a = usual[n - 1]?.state, b = turns[n - 1]?.state;
-    return [`year ${n}`, a && b ? ((b.wealth / a.wealth - 1) * 100).toFixed(2) : "broke"];
-  })), "people alive at the end (000)": end.year === last.year ? ((total(end.population) - total(last.population)) / 1000).toFixed(0) : "broke" }];
+    return [`year ${n}`, a && b ? ((b.wealth / a.wealth - 1) * 100).toFixed(2) : ""];
+  })), "people alive at the end (000)": ((total(end.population) - total(last.population)) / 1000).toFixed(0) }];
 })));
 
 console.log("Approval among voters out of 100, compared with no change, in the same future");
@@ -72,17 +75,15 @@ console.table(Object.fromEntries(Object.entries(plans).slice(1).map(([name, g]) 
 
 const futures = (await Promise.all(parts)).flat();
 const middle = (values: number[]) => values.sort((a, b) => a - b)[49];
-const end = (t: Turn[]) => t.at(-1)!.state;
-// Going broke counts as the worst result for income and happiness.
-const unlessBroke = (pick: (s: Turn["state"]) => number) => (t: Turn[]) => (isBroke(end(t)) ? 0 : pick(end(t)));
-const income = unlessBroke((s) => s.wealth / 1000), happiness = unlessBroke((s) => happinessScore(s.happiness)), happy = unlessBroke(happyYears);
-const crime = (t: Turn[]) => crimeScore(end(t).crime);
-const lifeExpectancy = (t: Turn[]) => end(t).lifeExpectancy;
-const middleOf = (name: string, pick: (t: Turn[]) => number, digits: number) => middle(futures.map((f) => pick(f[name]))).toFixed(digits);
-const worse = (name: string, pick: (t: Turn[]) => number) => futures.filter((f) => pick(f[name]) < pick(f["no change"])).length;
+const end = (t: Summary) => t.end;
+const income = (t: Summary) => t.end.wealth / 1000, happiness = (t: Summary) => happinessScore(t.end.happiness), happy = (t: Summary) => happyYears(t.end);
+const crime = (t: Summary) => crimeScore(end(t).crime);
+const lifeExpectancy = (t: Summary) => end(t).lifeExpectancy;
+const middleOf = (name: string, pick: (t: Summary) => number, digits: number) => middle(futures.map((f) => pick(f[name]))).toFixed(digits);
+const worse = (name: string, pick: (t: Summary) => number) => futures.filter((f) => pick(f[name]) < pick(f["no change"])).length;
 const table = (row: (name: string) => object) => console.table(Object.fromEntries(Object.keys(plans).map((name) => [name, row(name)])));
 
-console.log(`Middle of 100 versions of the country after ${YEARS} years. 0 means it went broke.`);
+console.log(`Middle of 100 versions of the country after ${YEARS} years. A country that went broke lost half its debt, so look at the last table too.`);
 table((name) => ({
   "debt (% GDP)": middleOf(name, (t) => end(t).debt, 0),
   "life expectancy": middleOf(name, lifeExpectancy, 1),
@@ -91,6 +92,9 @@ table((name) => ({
   "GDP per person ($000)": middleOf(name, income, 1),
   "working-age people per person over 65": middleOf(name, (t) => workingAgePerOlder(end(t).population), 1),
   "crime /100": middleOf(name, crime, 1),
+  "poverty (%)": middleOf(name, (t) => end(t).poverty, 1),
+  "wealth gap": middleOf(name, (t) => end(t).wealthGap, 3),
+  "worst breakdown /100": middleOf(name, (t) => t.worst, 0),
   "housing cost (start is 100)": middleOf(name, (t) => end(t).housingCost * 100, 0),
   "happiness /100": middleOf(name, happiness, 2),
   "people (m)": middleOf(name, (t) => total(end(t).population) / 1e6, 1),
@@ -98,6 +102,7 @@ table((name) => ({
 }));
 console.log("How many of the 100 versions went broke, or ended worse than with no change");
 table((name) => ({
-  "went broke": futures.filter((f) => isBroke(end(f[name]))).length,
+  "went broke": futures.filter((f) => wentBroke(end(f[name]))).length, collapsed: futures.filter((f) => f[name].collapsed).length,
+  "more poverty (by over 0.1)": futures.filter((f) => end(f[name]).poverty > end(f["no change"]).poverty + 0.1).length,
   poorer: worse(name, income), "more crime (by over 0.1)": futures.filter((f) => crime(f[name]) > crime(f["no change"]) + 0.1).length, "dearer housing": futures.filter((f) => end(f[name]).housingCost > end(f["no change"]).housingCost + 0.001).length, "less happy": worse(name, happiness), "fewer happy years": worse(name, happy),
 }));

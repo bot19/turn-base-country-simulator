@@ -4,15 +4,16 @@ import { sum } from "./history.ts";
  * What a government can turn up or down. Tax is what people pay; company tax is on profits. Health is running hospitals, doctors and medicines; education is
  * running schools, training and universities; building is roads, rail and public buildings; homes is building public homes;
  * industry is helping new industries start, such as research, training and early customers.
+ * welfare is payments to working-age people with little income.
  * Family and refugees are how many of each arrive each year. Skilled is how many places are offered: fewer come if the country is poor, unsafe or short of jobs. Support is help for each refugee to settle and find work.
  */
-export const DIALS = ["tax", "companyTax", "health", "education", "building", "homes", "industry", "skilled", "family", "refugees", "support"] as const;
+export const DIALS = ["tax", "companyTax", "health", "education", "building", "homes", "industry", "skilled", "family", "refugees", "support", "welfare"] as const;
 export type Dials = Record<(typeof DIALS)[number], number>;
 
 /** This year's changes, in % of GDP unless `LIMITS` gives another unit. Each stays until changed again. Anything left out is unchanged. */
 export type Choices = Partial<Dials>;
 export const NO_CHANGE: Choices = {};
-export const UNTOUCHED: Dials = { tax: 0, companyTax: 0, health: 0, education: 0, building: 0, homes: 0, industry: 0, skilled: 0, family: 0, refugees: 0, support: 0 };
+export const UNTOUCHED: Dials = { tax: 0, companyTax: 0, health: 0, education: 0, building: 0, homes: 0, industry: 0, skilled: 0, family: 0, refugees: 0, support: 0, welfare: 0 };
 
 /** Assumed limits. The evidence comes from modest changes, and rich countries spend only about 3% of GDP on building.
  * Governments steer migration but cannot set it exactly. No kind can fall below zero arrivals.
@@ -23,6 +24,7 @@ export const LIMITS: Record<keyof Dials, { perYear: number; total: number; lowes
   homes: { perYear: 0.5, total: 1, lowest: 0, unit: "% of GDP" }, industry: { perYear: 0.5, total: 1, lowest: -0.5, unit: "% of GDP" },
   skilled: { perYear: 50, total: 150, unit: " thousand people" }, family: { perYear: 20, total: 50, unit: " thousand people" },
   refugees: { perYear: 10, total: 20, unit: " thousand people" }, support: { perYear: 10, total: 20, unit: "% of GDP per person" },
+  welfare: { perYear: 1, total: 3, unit: "% of GDP" },
 };
 
 /** Checks the choices and fills in the ones left out. */
@@ -44,11 +46,14 @@ export const applyChanges = (now: Dials, change: Dials): Dials =>
     tax: now.tax + change.tax, companyTax: now.companyTax + change.companyTax, health: now.health + change.health,
     education: now.education + change.education, building: now.building + change.building, homes: now.homes + change.homes, industry: now.industry + change.industry,
     skilled: now.skilled + change.skilled, family: now.family + change.family,
-    refugees: now.refugees + change.refugees, support: now.support + change.support,
+    refugees: now.refugees + change.refugees, support: now.support + change.support, welfare: now.welfare + change.welfare,
   });
 
+export const changesBetween = (before: Dials, now: Dials): Dials => DIALS.reduce((all, name) => ({ ...all, [name]: now[name] - before[name] }), UNTOUCHED);
+
 /** What the dials add to the budget balance, before any effect on growth. Newcomers are counted separately. */
-export const budgetEffect = ({ tax, companyTax, health, education, building, homes, industry }: Dials) => tax + companyTax - health - education - building - homes - industry;
+export const budgetEffect = ({ tax, companyTax, health, education, building, homes, industry, welfare }: Dials) =>
+  tax + companyTax - health - education - building - homes - industry - welfare;
 
 export type PolicyRules = {
   /** % of income lost in the end, as businesses invest less, for each 1% of GDP of extra company tax. */
@@ -87,7 +92,7 @@ export const pulse = (changes: number[], size: number, fades: number): number =>
 /** Points of growth from people and businesses having more or less to spend. This part moves jobs. */
 export const demandGrowth = (changes: Dials[], rules: PolicyRules) =>
   pulse(changes.map((c) => c.tax), -rules.taxDamage, rules.taxRecovery)
-  + pulse(changes.map((c) => c.health + c.education + c.building + c.homes + c.industry), rules.spendingBoost, 1);
+  + pulse(changes.map((c) => c.health + c.education + c.building + c.homes + c.industry + c.welfare), rules.spendingBoost, 1);
 
 /** Share of public buildings, roads and rail that wears out each year. */
 const WEAR = 0.045;
