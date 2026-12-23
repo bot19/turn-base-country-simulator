@@ -88,7 +88,8 @@
 | Weaker state → same problems do more harm, slower recovery | Assumed | See State strength. Direction from studies of collapse |
 | Favours for donors → approval | Assumed | See State strength |
 | Speaking up, state strength → chance favours come out → approval | Assumed | See Scandals and speaking up. Direction from audits in Brazil |
-| Scandals, speaking up, state strength → favours stop, leader forced out or jailed | Assumed | See Scandals and speaking up. Pattern from British ministers |
+| Scandals, speaking up, state strength → favours stop, minister or governor forced out or jailed | Assumed | See Scandals and speaking up. Pattern from British ministers |
+| Minister forced out → usually a worse replacement → less gets done, more failures | Assumed | See Scandals and speaking up. Direction from studies of reshuffles |
 | Speaking up → reward for a clean-up that works | Assumed | See Scandals and speaking up. Direction from audits in Brazil |
 | State strength → speaking up | Assumed | See Scandals and speaking up. Judged by eye from seven countries |
 
@@ -170,10 +171,13 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Chance that one step of favours comes out in a year, as a share of the usual chance formula | 0.05 | 0.2 | 0.5 |
 | Approval lost by a scandal, for each step of favours (points) | 2 | 6 | 12 |
 | Share of the gap closed each year as people get used to a more or less honest state | 0.01 | 0.03 | 0.06 |
-| Chance that a first scandal forces a leader out, as a share of the usual chance formula | 0.05 | 0.15 | 0.3 |
-| Chance that a leader forced out is jailed, in a state of full strength | 0.1 | 0.3 | 0.6 |
-| State strength won when a leader is jailed (points) | 0 | 1 | 2 |
+| Chance that a first scandal forces out whoever is blamed, as a share of the usual chance formula | 0.05 | 0.15 | 0.3 |
+| Chance that whoever is forced out is jailed, in a state of full strength | 0.1 | 0.3 | 0.6 |
+| State strength won when someone powerful is jailed (points) | 0 | 1 | 2 |
 | Approval won by a clean-up that works, for each step (points) | 0 | 0.5 | 1.5 |
+| Chance that a first scandal over one step of favours lands on the governor, not a minister | 0.1 | 0.25 | 0.5 |
+| Chance that a replacement minister is better (%) | 10 | 20 | 35 |
+| Most the team can lose to a worse replacement (points out of 100) | 10 | 25 | 40 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -544,11 +548,13 @@ Added after looking at countries that really collapsed. We read most of these so
 - **Chance:** the usual formula, `50 + speaking up/2 - corruption/2`, times 0.2 for each step of favours, because favours are meant to stay hidden. In Australia that is 15% a year. Workplace corruption is usually found within [one](https://assets.kpmg.com/content/dam/kpmg/nz/pdf/2023/11/fraud-week/deep-dive-occupational-fraud.pdf) to [two years](https://www.journalofaccountancy.com/issues/2003/apr/corruptioncausesandcures/), but only counting cases that were found, so ours is lower.
 - **Anger:** studies of scandals mostly find [a few points of the vote](https://ieb.ub.edu/wp-content/uploads/2018/04/2014-IEB-WorkingPaper-27.pdf) lost, some none. In Brazil, published audits hurt corrupt mayors, and [more so where there was local radio](https://www.international.ucla.edu/cisa/article/30551), so a scandal costs more where people speak up. We read these in search summaries.
 - **People used to corruption are not simply fine with it.** The Brazil study says voters disliked corruption but lacked information. So a quiet country is mostly one where less comes out.
-- **Forced out:** British ministers followed a ["two strikes and you're out"](https://blogs.lse.ac.uk/politicsandpolicy/liam-fox-resignation) pattern (search summary), so the chance grows with the square of recent scandals, which people forget by a fifth each year. Ministers are easier to replace than leaders, so our sizes are low. The chance also needs people who object and courts that work, through the same formula as other rolls.
+- **Forced out:** British ministers followed a ["two strikes and you're out"](https://blogs.lse.ac.uk/politicsandpolicy/liam-fox-resignation) pattern (search summary), so the chance grows with the square of recent scandals, which people forget by a fifth each year. The chance also needs people who object and courts that work, through the same formula as other rolls.
 - **Jail:** needs courts, so it is multiplied by state strength. Leaders really are jailed: one count finds [31 corruption convictions of heads of government in the 2010s](https://research.birmingham.ac.uk/files/221610078/DaRos_Gehrke_Convicting_Politicians_for_Corruption_Criminal_Accountability.pdf), up from 8 in the 1990s, some later overturned (search summary).
 - **Lasting effect:** audits in Brazil [cut later corruption](https://www.nber.org/papers/w22443), mostly by making officials fear costs beyond losing votes. That is why favours stop for a while and a jailing strengthens the state a little.
-- **What it adds up to:** with a government that always returns to one step of favours, a leader is forced out at least once in 50 years in 68 of 100 versions of Australia, and in 28 if it starts as corrupt as Haiti.
-- **Known problems:** the rating does not mark a government down for losing a leader. Charges are never false or political, though real ones can be. A leader is never forced out for anything but favours. In Australia whistleblowers often [get no remedy when punished](https://news.griffith.edu.au/2021/11/11/most-deserving-whistleblowers-get-no-protection-new-research-shows/), so 75 may be generous.
+- **Who is blamed:** the governor 1 time in 4 for a first scandal over one step, more with bigger favours and recent scandals. Assumed: ministers are often blamed first, but it cannot go on for ever. If the governor is forced out the game ends.
+- **Replacements:** a roll decides whether the new minister is better (1 in 5), and another how much. A better one adds at most half as much as a worse one costs, because the best people were usually picked first. The team moves 15% of the way back to normal each year, as people learn. A study of [131 cabinets in 11 countries](https://bura.brunel.ac.uk/bitstream/2438/30005/4/FullText.pdf) found that frequent reshuffles made governments perform worse (search summary). It gives the direction, not our sizes.
+- **What it adds up to:** with one step of favours for as long as possible, the governor is forced out within 50 years in 28 of 100 versions of Australia, and in 10 if it starts as corrupt as Haiti. With two steps it is 79 and 38.
+- **Known problems:** the rating only counts happy years, so a governor jailed after 5 years can still get a C. A minister who falls barely changes the results yet, because ministers matter only when changing policy or fighting corruption. Charges are never false or political, though real ones can be. Nobody is forced out for anything but favours. In Australia whistleblowers often [get no remedy when punished](https://news.griffith.edu.au/2021/11/11/most-deserving-whistleblowers-get-no-protection-new-research-shows/), so 75 may be generous.
 
 ## Ageing
 

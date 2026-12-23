@@ -121,11 +121,11 @@ export const newGovernment = (now: Results, term: number): Politics => {
 
 /** How much a set of changes asks for: 1 is one policy moved by its full yearly limit. */
 export const sizeOf = (changes: Dials) => sum(DIALS.map((name) => Math.abs(changes[name]) / LIMITS[name].perYear));
-/** How much can change in the coming year, in the same units. */
-export const roomFor = ({ approval, term, served }: Politics) => approval * STEPS_PER_POINT * (served === term - 1 ? ELECTION_NERVES : 1);
+/** How much can change in the coming year, in the same units. `grasp` is how good the ministers are, where 1 is usual. */
+export const roomFor = ({ approval, term, served }: Politics, grasp = 1) => grasp * approval * STEPS_PER_POINT * (served === term - 1 ? ELECTION_NERVES : 1);
 /** What gets through. Asking for too much shrinks every part of it equally. */
-export function getThrough(wanted: Dials, politics: Politics): Dials {
-  const size = sizeOf(wanted), room = roomFor(politics);
+export function getThrough(wanted: Dials, politics: Politics, grasp = 1): Dials {
+  const size = sizeOf(wanted), room = roomFor(politics, grasp);
   if (size <= room) return wanted;
   return DIALS.reduce((all, name) => ({ ...all, [name]: (wanted[name] * room) / size }), UNTOUCHED);
 }

@@ -5,7 +5,7 @@ import { dice } from "./world-events.ts";
 export const chanceOf = (experience: number, corruption: number) => 50 + experience / 2 - corruption / 2;
 
 /** One roll from 0 to 99 for each kind of attempt. */
-export type Rolls = { cleanUp: number; scandal: number; forcedOut: number; jailed: number };
+export type Rolls = { cleanUp: number; scandal: number; forcedOut: number; jailed: number; blamed: number; better: number; howMuch: number };
 /** 1 if it happened, 0 if not. Without a roll it gives average luck: a 60% chance is worth 0.6. */
 export const attempt = (chance: number, roll?: number) => (roll === undefined ? chance / 100 : Number(roll < Math.round(chance)));
 
@@ -13,5 +13,5 @@ export const attempt = (chance: number, roll?: number) => (roll === undefined ? 
  * every government with the same future gets the same luck, and new kinds of roll (added at the end) never change world events. */
 export function rollsAfter(last: number): Rolls {
   const random = dice(last * 2 ** 32), roll = () => Math.floor(random() * 100);
-  return { cleanUp: roll(), scandal: roll(), forcedOut: roll(), jailed: roll() };
+  return { cleanUp: roll(), scandal: roll(), forcedOut: roll(), jailed: roll(), blamed: roll(), better: roll(), howMuch: roll() };
 }

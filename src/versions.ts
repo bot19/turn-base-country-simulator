@@ -86,6 +86,9 @@ export const RANGES = {
   jail: [0.1, 0.3, 0.6],
   jailLesson: [0, 1, 2],
   cleanUpPride: [0, 0.5, 1.5],
+  blameTop: [0.1, 0.25, 0.5],
+  betterChance: [10, 20, 35],
+  worstPick: [10, 25, 40],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -123,5 +126,6 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
     breakdownForce: s.breakdownForce, healSpeed: s.healSpeed, breakdownCost: s.breakdownCost, defaultCost: s.defaultCost,
   },
   strength: { creep: s.creep, cleanUp: s.cleanUp, favourHarm: s.favourHarm, crisisWear: s.crisisWear, corruptionCost: s.corruptionCost, taxLeak: s.taxLeak, gangCrime: s.gangCrime },
-  scandal: { exposure: s.exposure, scandalCost: s.scandalCost, habit: s.habit, forceOut: s.forceOut, jail: s.jail, jailLesson: s.jailLesson, cleanUpPride: s.cleanUpPride },
+  scandal: { exposure: s.exposure, scandalCost: s.scandalCost, habit: s.habit, forceOut: s.forceOut, jail: s.jail, jailLesson: s.jailLesson, cleanUpPride: s.cleanUpPride, blameTop: s.blameTop },
+  ministers: { betterChance: s.betterChance, worstPick: s.worstPick },
 });

@@ -7,6 +7,7 @@ import { lessonsShared, nextCrowding, worksShared } from "./crowding.ts";
 import { extraInterest, nextDebt, type DebtCosts } from "./economy.ts";
 import { nextHappiness, type HappinessRules } from "./happiness.ts";
 import { miningShare, nextIndustries, type IndustryRules } from "./industry.ts";
+import { experienceWith, grasp, nextMinisters, type MinisterRules } from "./ministers.ts";
 import { nextHousing, type Housing, type HousingRules } from "./housing.ts";
 import { mean, sum, total, type BySex } from "./history.ts";
 import { EDUCATION_SPENDING, nextLessons, workersLessons, type Lessons } from "./education.ts";
@@ -92,9 +93,11 @@ export type CountryState = Housing & {
   speakingUp: number;
   /** What came of this year's favours for donors, if there were any. */
   scandal?: Scandal;
-  /** Scandals people still hold against the leader. They fade. */
+  /** How good the ministers are, out of 100. Poor ones get less done and fail more often. A replacement is usually worse, then learns. */
+  ministers: number;
+  /** Scandals people still hold against the government. They fade. */
   recentScandals: number;
-  /** Years left in which a new leader is watched too closely to do favours. Asking for them changes nothing. */
+  /** Years left in which the government is watched too closely to do favours, because someone fell. Asking for them changes nothing. */
   watched: number;
   /** Where it would be if only the usual slow creep of corruption had happened. */
   usualStrength: number;
@@ -199,6 +202,7 @@ export type CountryRules = {
   society: SocietyRules;
   strength: StrengthRules;
   scandal: ScandalRules;
+  ministers: MinisterRules;
 };
 
 /** Tested: learned from 1991-2010 in the learning countries. See docs/economy-test.md. */
@@ -213,7 +217,7 @@ const extraWaiting = (s: { population: BySex; waiting: ByKind; usualWaiting: ByK
 
 /** Moves the country forward one year. Pure: same inputs always give the same result. An unpopular government gets only part of `choices` through. */
 export function stepCountry(state: CountryState, outside: Outside, rules: CountryRules, choices: Choices = NO_CHANGE): CountryState {
-  const chosen = applyChanges(state.dials, getThrough(checkChoices(state.dials, choices), state.politics));
+  const chosen = applyChanges(state.dials, getThrough(checkChoices(state.dials, choices), state.politics, grasp(state.ministers)));
   // After a scandal some favours stop, whatever the government wants. It can start again later.
   chosen.integrity = Math.max(chosen.integrity, 0 - favoursLeft({ favours: Math.max(-state.dials.integrity, 0), stopped: state.scandal?.stopped ?? 0, watched: state.watched }));
   const { defaults, lockedOut, forcedCuts, debt } = lend(state);
@@ -222,7 +226,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const damage = damageFrom(state.breakdown), damageBefore = damageFrom(state.breakdownBefore);
   const year = state.year + 1;
 
-  const chance = chanceOf(state.cleanUpSkill, 100 - state.strength), worked = attempt(chance, outside.rolls?.cleanUp);
+  const chance = chanceOf(experienceWith(state.cleanUpSkill, state.ministers), 100 - state.strength), worked = attempt(chance, outside.rolls?.cleanUp);
   const favours = Math.max(-dials.integrity, 0), { recentScandals, watched, ...scandal } = scandalFrom(favours, state, rules.scandal, outside.rolls);
   const strength = nextStrength(Math.min(state.strength + rules.scandal.jailLesson * scandal.jailed, 100), { integrity: dials.integrity, worked, damage, forcedCuts, crime: state.crime }, rules.strength), usualStrength = nextUsualStrength(state.usualStrength, rules.strength);
 
@@ -333,7 +337,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     ...now, ...housing, politics, investment, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials: chosen, dialChanges, debtBefore: debt,
     pay, decentIncome, strength, cleanUpSkill: nextSkill(state.cleanUpSkill, dials.integrity), cleanUp: dials.integrity > 0 ? { chance, worked } : undefined,
-    speakingUp: nextSpeakingUp(state.speakingUp, strength, rules.scandal), scandal: favours > 0 ? scandal : undefined, recentScandals, watched: Math.max(watched, state.watched - 1, 0), usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
+    speakingUp: nextSpeakingUp(state.speakingUp, strength, rules.scandal), scandal: favours > 0 ? scandal : undefined, recentScandals, ministers: nextMinisters(state.ministers, scandal.forcedOut * (1 - scandal.governor), rules.ministers, outside.rolls), watched: Math.max(watched, state.watched - 1, 0), usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
     crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works,
     industries, usualMining: state.usualMining, mining: miningShare(state.usualMining, industries, rules.industry), resourceTax,
     ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),

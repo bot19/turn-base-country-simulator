@@ -4,6 +4,8 @@ import { happyYears } from "./happiness.ts";
 import { mean } from "./history.ts";
 import { DIALS, LIMITS, NO_CHANGE, type Dials } from "./policies.ts";
 import { playYear, type Turn } from "./sandbox.ts";
+import { nextMinisters } from "./ministers.ts";
+import { governorOut } from "./scandal.ts";
 import { COLLAPSE, PRESSURES, YEARS_REFUSED, pressuresOn, type Pressures } from "./society.ts";
 import { typical, type Settings } from "./versions.ts";
 import { VULNERABILITY } from "./world-events.ts";
@@ -60,13 +62,15 @@ export function whatLedHere(turns: Turn[], start = australiaIn(2023)): { year: n
   const found: { year: number; what: string }[] = [], seen = new Set<string>();
   const note = (key: string, year: number, what: string) => { if (!seen.has(key)) { seen.add(key); found.push({ year, what }); } };
   const scandals = turns.filter((t) => t.state.scandal?.exposed === 1).length;
+  let ministers = start.ministers;
   for (const { state, events } of turns) {
     const { year } = state;
     for (const name of DIALS) if (Math.abs(state.dials[name]) >= LIMITS[name].perYear / 2 - 1e-9) note(name, year, describe(name, turns.at(-1)!.state.dials) + (name === "integrity" ? cleanUpsIn(turns) : ""));
     for (const e of events) if (e.started === year && VULNERABILITY.AUS.exposure[e.kind] > 0 && e.kind !== "resourceBoom" && e.severity >= SEVERE) note(`${e.kind}${year}`, year, `world event: ${e.kind.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`)}, severity ${e.severity}`);
     if (state.lockedOut === YEARS_REFUSED) note(`default${year}`, year, "broke: lenders refuse, debts go unpaid, spending is cut by force");
     if (state.scandal?.exposed === 1) note("scandal", year, `scandal: favours for donors come out, ${scandals === 1 ? "the only time" : `the first of ${scandals} times`}`);
-    if (state.scandal?.forcedOut === 1) note(`out${year}`, year, `leader forced out over scandals${state.scandal.jailed === 1 ? " and jailed" : ""}; the next one takes over`);
+    if (state.scandal?.forcedOut === 1) note(`out${year}`, year, `${governorOut(state) ? "you are" : "a minister is"} forced out over the scandal${state.scandal.jailed === 1 ? " and jailed" : ""}${governorOut(state) ? "" : `; the replacement is ${state.ministers > nextMinisters(ministers, 0) ? "better" : "worse"}`}`);
+    ministers = state.ministers;
     if (state.strength < WEAK) note("weak", year, `the state loses its grip: strength ${state.strength.toFixed(0)}, down from ${start.strength.toFixed(0)}`);
     for (const name of Object.keys(PRESSURES) as (keyof Pressures)[]) if (pressures(state)[name] >= STRONG) note(`worry ${name}`, year, WORRIES[name](state));
   }
@@ -80,11 +84,11 @@ const describe = (name: keyof Dials, dials: Dials) => name === "integrity"
   ? `government starts ${dials.integrity < 0 ? "doing favours for donors" : "fighting corruption"}, now ${Math.abs(dials.integrity).toFixed(1)} of ${LIMITS.integrity.total} steps`
   : `government starts moving ${name}, now ${Math.abs(dials[name]).toFixed(1)}${LIMITS[name].unit} ${dials[name] < 0 ? "below" : "above"} the start`;
 
-/** The report card shown when society collapses, or when the game ends. */
+/** The report card shown when society collapses, the governor is forced out, or the game ends. */
 export function reportCard(turns: Turn[], settings: Settings = typical, start = australiaIn(2023)): string {
   const { state } = turns.at(-1)!, { grade, gain } = rate(turns, settings, start), down = state.breakdown >= COLLAPSE;
   return [
-    `${down ? "SOCIETY HAS COLLAPSED" : "HOW YOU GOVERNED"}: ${state.year}, year ${turns.length}`, "",
+    `${governorOut(state) ? "GAME OVER, YOU WERE FORCED OUT" : down ? "SOCIETY HAS COLLAPSED" : "HOW YOU GOVERNED"}: ${state.year}, year ${turns.length}`, "",
     "What led here", ...whatLedHere(turns, start).map(({ year, what }) => `  ${year}  ${what}`), "",
     `Your rating: ${grade}. People had ${Math.abs(gain).toFixed(1)}% ${gain < 0 ? "fewer" : "more"} happy years than if you had changed nothing,`,
     `counting the ${LEGACY} years you leave behind.`,

@@ -4,17 +4,19 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import { workingAgePerOlder } from "../src/ageing.ts";
 import { range, total } from "../src/history.ts";
 import { ordinaryMigration } from "../src/australia.ts";
-import { aimFor, doNothing, hasCollapsed, play, wentBroke, type Governor, type Turn } from "../src/sandbox.ts";
+import { aimFor, doNothing, hasCollapsed, play as playUntilOut, wasForcedOut, wentBroke, type Governor, type Turn } from "../src/sandbox.ts";
 import { educationScore } from "../src/education.ts";
 import { happinessScore, happyYears } from "../src/happiness.ts";
 import { MIX, byKind, crimeScore } from "../src/newcomers.ts";
 import { healthScore, type Choices } from "../src/policies.ts";
-import { drawSettings, typical } from "../src/versions.ts";
+import { drawSettings, typical, type Settings } from "../src/versions.ts";
 import { dice } from "../src/world-events.ts";
 
 const seed = Number(process.argv[2] ?? 1);
 if (!Number.isInteger(seed)) throw new Error("The seed must be a whole number");
 const YEARS = 50;
+/** If the governor is forced out, the country goes on under one who changes nothing, so every plan covers the same years. */
+const play = (years: number, settings: Settings, random: () => number, govern?: Governor) => playUntilOut(years, settings, random, govern, undefined, undefined, doNothing);
 /** In the usual mix of skilled, family and refugees. */
 const everyone = (thousands: number): Choices => byKind((kind) => thousands * MIX[kind]);
 /** Moves total migration towards the number that keeps the workforce steady, in the usual mix. */
@@ -41,7 +43,7 @@ const plans: Record<string, Governor> = {
   "refugees up 20,000, with help": aimFor({ refugees: 20, support: 20 }), "no refugees": aimFor({ refugees: -20 }),
 };
 
-const summary = (turns: Turn[]) => ({ end: turns.at(-1)!.state, collapsed: hasCollapsed(turns), worst: Math.max(...turns.map((t) => t.state.breakdown)) });
+const summary = (turns: Turn[]) => ({ end: turns.at(-1)!.state, collapsed: hasCollapsed(turns), out: wasForcedOut(turns), worst: Math.max(...turns.map((t) => t.state.breakdown)) });
 type Summary = ReturnType<typeof summary>;
 const versions = (from: number, to: number) => range(from, to).map((i) => {
   const settings = drawSettings(dice(seed * 1000 + i));
@@ -104,7 +106,7 @@ table((name) => ({
 }));
 console.log("How many of the 100 versions went broke, or ended worse than with no change");
 table((name) => ({
-  "went broke": futures.filter((f) => wentBroke(end(f[name]))).length, collapsed: futures.filter((f) => f[name].collapsed).length,
+  "went broke": futures.filter((f) => wentBroke(end(f[name]))).length, collapsed: futures.filter((f) => f[name].collapsed).length, "governor forced out": futures.filter((f) => f[name].out).length,
   "more poverty (by over 0.1)": futures.filter((f) => end(f[name]).poverty > end(f["no change"]).poverty + 0.1).length,
   poorer: worse(name, income), "more crime (by over 0.1)": futures.filter((f) => crime(f[name]) > crime(f["no change"]) + 0.1).length, "dearer housing": futures.filter((f) => end(f[name]).housingCost > end(f["no change"]).housingCost + 0.001).length, "less happy": worse(name, happiness), "fewer happy years": worse(name, happy),
 }));

@@ -1,6 +1,7 @@
 import { USUAL_MIGRATION, australiaIn, australiaRules, ordinaryMigration } from "./australia.ts";
 import { rollsAfter, type Rolls } from "./chance.ts";
 import { stepCountry, type CountryRules, type CountryState } from "./country.ts";
+import { governorOut } from "./scandal.ts";
 import { BROKE, COLLAPSE } from "./society.ts";
 import { DIALS, LIMITS, NO_CHANGE, type Choices } from "./policies.ts";
 import type { Settings } from "./versions.ts";
@@ -46,22 +47,30 @@ export function playYear(state: CountryState, events: WorldEvent[], settings: Se
   return stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year), wars: warRefugees(events, year, settings), rolls }, rules, choices);
 }
 
+/** Whether the governor was forced out over a scandal. */
+export const wasForcedOut = (turns: Turn[]) => turns.some((t) => governorOut(t.state));
+
 /** Whoever watches the game decides what happens when society collapses. */
 export type OnCollapse = (turns: Turn[]) => "continue" | "end";
 
-/** Plays Australia forward from 2023. `random` is for world events, which also settle each year's luck, so every governor can face the same future. The game pauses for `onCollapse` when society collapses. */
+/** Plays Australia forward from 2023. `random` is for world events, which also settle each year's luck, so every governor can face the same future. The game pauses for `onCollapse` when society collapses.
+ * It ends when a scandal forces the governor out, unless there is a `successor` to play on. */
 export function play(
-  years: number, settings: Settings, random: () => number, govern: Governor = doNothing, start = australiaIn(2023), onCollapse: OnCollapse = () => "continue",
+  years: number, settings: Settings, random: () => number, govern: Governor = doNothing, start = australiaIn(2023), onCollapse: OnCollapse = () => "continue", successor?: Governor,
 ): Turn[] {
   const rules = australiaRules(settings, start.year);
   const turns: Turn[] = [];
-  let state = start, events: WorldEvent[] = [], last = 0;
+  let state = start, governor = govern, events: WorldEvent[] = [], last = 0;
   const next = () => (last = random());
   for (let i = 0; i < years; i++) {
     events = rollEvents(events, state.year + 1, next);
-    state = playYear(state, events, settings, rules, govern(state), rollsAfter(last));
+    state = playYear(state, events, settings, rules, governor(state), rollsAfter(last));
     turns.push({ state, events });
     if (collapsesIn(turns).at(-1) === state.year && onCollapse(turns) === "end") break;
+    if (governorOut(state)) {
+      if (!successor) break;
+      governor = successor;
+    }
   }
   return turns;
 }

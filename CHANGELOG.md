@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.30.0
+
+- A scandal now lands on the governor or on a minister. Bigger favours and repeated scandals reach the governor more often.
+- If the governor is forced out, the game is over and the report card says so. `play` can be given a successor to carry on, which the 100-version comparisons use so that every plan covers the same years.
+- If a minister is forced out, the governor plays on with a replacement, picked by dice: worse 4 times in 5, by an amount that is also rolled. Poor ministers get less done and fail more often, then learn.
+- Scandals now follow the government after a minister falls, instead of being wiped clean.
+- `npm run policies` counts how often the governor was forced out.
+- The 2011-2023 check is unchanged. Sandbox futures differ from 0.29.0 for the same seed, because new uncertain numbers use up dice rolls.
+
 ## 0.29.0
 
 - Scandals now have consequences. Some favours stop, and the leader can be forced out or jailed. A second scandal soon after the first is far more dangerous than one alone.

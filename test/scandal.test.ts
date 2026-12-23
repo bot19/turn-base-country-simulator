@@ -4,9 +4,9 @@ import { australiaIn, australiaRules } from "../src/australia.ts";
 import type { Rolls } from "../src/chance.ts";
 import { stepCountry, type CountryState } from "../src/country.ts";
 import { mean } from "../src/history.ts";
-import { whatLedHere } from "../src/report.ts";
-import { ORDINARY, aimFor, play } from "../src/sandbox.ts";
-import { USUAL_SPEAKING_UP, exposureChance, nextSpeakingUp, scandalFrom, scandalSize, settledSpeakingUp } from "../src/scandal.ts";
+import { reportCard, whatLedHere } from "../src/report.ts";
+import { ORDINARY, aimFor, doNothing, play, wasForcedOut } from "../src/sandbox.ts";
+import { USUAL_SPEAKING_UP, exposureChance, governorOut, nextSpeakingUp, scandalFrom, scandalSize, settledSpeakingUp } from "../src/scandal.ts";
 import { USUAL_STRENGTH } from "../src/strength.ts";
 import { typical } from "../src/versions.ts";
 import { CALM, dice } from "../src/world-events.ts";
@@ -14,7 +14,7 @@ import { CALM, dice } from "../src/world-events.ts";
 const start = australiaIn(2023, { balance: -1, debt: 49, debtBefore: 50 }), rules = australiaRules(typical, 2023), { scandal } = rules;
 const corrupt: CountryState = { ...start, dials: { ...start.dials, integrity: -1 } };
 /** `roll` 0 always brings a scandal, 99 never does. */
-const step = (from: CountryState, roll?: number) => stepCountry(from, { ...ORDINARY, shock: CALM, rolls: roll === undefined ? undefined : { cleanUp: 50, scandal: roll, forcedOut: 99, jailed: 99 } }, rules);
+const step = (from: CountryState, roll?: number) => stepCountry(from, { ...ORDINARY, shock: CALM, rolls: roll === undefined ? undefined : { cleanUp: 50, scandal: roll, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50 } }, rules);
 
 test("favours are riskier where people speak up and watchdogs are honest", () => {
   const chance = (speakingUp: number, strength: number, favours = 1) => exposureChance(favours, { speakingUp, strength }, scandal);
@@ -50,7 +50,7 @@ test("favours still tempt a government in most years, and the report names the s
   assert.ok(favours.at(-1)!.state.speakingUp < usual.at(-1)!.state.speakingUp - 3);
 });
 
-const rolls = (change: Partial<Rolls>): Rolls => ({ cleanUp: 99, scandal: 0, forcedOut: 99, jailed: 99, ...change });
+const rolls = (change: Partial<Rolls>): Rolls => ({ cleanUp: 99, scandal: 0, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, ...change });
 const year = (from: CountryState, luck: Rolls, integrity = 0) => stepCountry(from, { ...ORDINARY, shock: CALM, rolls: luck }, rules, { integrity });
 /** Chance out of 100 that a scandal brings the leader down, found by trying every roll. */
 const outChance = (now: { speakingUp: number; strength: number; recentScandals: number }) =>
@@ -71,7 +71,7 @@ test("a scandal stops most favours in Australia and few in a country like Haiti,
   const weak = year({ ...corrupt, ...haiti }, rolls({}));
   assert.ok(year(weak, rolls({ scandal: 99 })).dials.integrity < -0.6);
 });
-test("a new leader cannot do favours while watched, for less time where the state is weak, and jailing the old one strengthens the state", () => {
+test("after a minister falls the government cannot do favours for a while, for less time where the state is weak, and a jailing strengthens the state", () => {
   const out = year(corrupt, rolls({ forcedOut: 0 })), jailed = year(corrupt, rolls({ forcedOut: 0, jailed: 0 }));
   assert.ok(jailed.strength > out.strength + 0.5 && jailed.scandal!.jailed === 1 && out.scandal!.jailed === 0);
   let s = out, blocked = 0;
@@ -87,4 +87,20 @@ test("voters reward a clean-up that works, more so where people speak up", () =>
   const fighter = { ...start, dials: { ...start.dials, integrity: 1 } };
   const reward = (speakingUp: number) => year({ ...fighter, speakingUp }, rolls({ cleanUp: 0 })).politics.approval - year({ ...fighter, speakingUp }, rolls({ cleanUp: 99 })).politics.approval;
   assert.ok(reward(75) > reward(40) && reward(40) > 0 && reward(75) < 3);
+});
+test("a first scandal usually lands on a minister; bigger favours and repeats reach the governor", () => {
+  const blamed = (favours: number, recentScandals: number) => Array.from({ length: 100 }, (_, i) => scandalFrom(favours, { ...australia, recentScandals }, scandal, rolls({ blamed: i })).governor).reduce((a, b) => a + b);
+  assert.ok(blamed(1, 0) === 25 && blamed(2, 0) > blamed(1, 0) && blamed(1, 1) > blamed(1, 0) && blamed(2, 5) === 100);
+  const minister = year(corrupt, rolls({ forcedOut: 0 })), governor = year(corrupt, rolls({ forcedOut: 0, blamed: 0 }));
+  assert.ok(!governorOut(minister) && governorOut(governor) && !governorOut(year(corrupt, rolls({ blamed: 0 }))), "blamed but not forced out plays on");
+  assert.ok(minister.politics.approval < year(corrupt, rolls({ scandal: 99 })).politics.approval - 4, "a minister's scandal still costs the governor approval");
+});
+test("the game ends when the governor is forced out, unless a successor plays on", () => {
+  const plan = aimFor({ integrity: -2 }), seed = Array.from({ length: 50 }, (_, i) => i + 1).find((i) => wasForcedOut(play(30, typical, dice(i), plan)))!;
+  const ended = play(30, typical, dice(seed), plan), wentOn = play(30, typical, dice(seed), plan, undefined, undefined, doNothing);
+  assert.ok(ended.length < 30 && governorOut(ended.at(-1)!.state) && wentOn.length === 30);
+  assert.deepEqual(wentOn.slice(0, ended.length), ended);
+  assert.ok(wentOn.slice(ended.length).every((t) => t.state.dials.integrity === 0), "the next governor starts clean");
+  assert.match(reportCard(ended), /^GAME OVER, YOU WERE FORCED OUT[^]*you are forced out over the scandal/);
+  assert.ok(play(30, typical, dice(seed)).length === 30);
 });
