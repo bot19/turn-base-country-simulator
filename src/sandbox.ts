@@ -1,4 +1,5 @@
 import { USUAL_MIGRATION, australiaIn, australiaRules, ordinaryMigration } from "./australia.ts";
+import { rollsAfter, type Rolls } from "./chance.ts";
 import { stepCountry, type CountryRules, type CountryState } from "./country.ts";
 import { BROKE, COLLAPSE } from "./society.ts";
 import { DIALS, LIMITS, NO_CHANGE, type Choices } from "./policies.ts";
@@ -39,25 +40,26 @@ export const collapsesIn = (turns: Turn[]): number[] => {
 };
 export const hasCollapsed = (turns: Turn[]) => collapsesIn(turns).length > 0;
 
-/** Plays one year with the world events given. */
-export function playYear(state: CountryState, events: WorldEvent[], settings: Settings, rules: CountryRules, choices: Choices): CountryState {
+/** Plays one year with the world events given, and average luck unless `rolls` are given too. */
+export function playYear(state: CountryState, events: WorldEvent[], settings: Settings, rules: CountryRules, choices: Choices, rolls?: Rolls): CountryState {
   const year = state.year + 1, shock = shockOn(withMining(VULNERABILITY.AUS, state.mining), events, year, settings.shockStrength);
-  return stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year), wars: warRefugees(events, year, settings) }, rules, choices);
+  return stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year), wars: warRefugees(events, year, settings), rolls }, rules, choices);
 }
 
 /** Whoever watches the game decides what happens when society collapses. */
 export type OnCollapse = (turns: Turn[]) => "continue" | "end";
 
-/** Plays Australia forward from 2023. `random` is for world events only, so every governor can face the same future. The game pauses for `onCollapse` when society collapses. */
+/** Plays Australia forward from 2023. `random` is for world events, which also settle each year's luck, so every governor can face the same future. The game pauses for `onCollapse` when society collapses. */
 export function play(
   years: number, settings: Settings, random: () => number, govern: Governor = doNothing, start = australiaIn(2023), onCollapse: OnCollapse = () => "continue",
 ): Turn[] {
   const rules = australiaRules(settings, start.year);
   const turns: Turn[] = [];
-  let state = start, events: WorldEvent[] = [];
+  let state = start, events: WorldEvent[] = [], last = 0;
+  const next = () => (last = random());
   for (let i = 0; i < years; i++) {
-    events = rollEvents(events, state.year + 1, random);
-    state = playYear(state, events, settings, rules, govern(state));
+    events = rollEvents(events, state.year + 1, next);
+    state = playYear(state, events, settings, rules, govern(state), rollsAfter(last));
     turns.push({ state, events });
     if (collapsesIn(turns).at(-1) === state.year && onCollapse(turns) === "end") break;
   }

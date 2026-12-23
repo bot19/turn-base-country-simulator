@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { australiaIn, australiaRules } from "../src/australia.ts";
+import { attempt, chanceOf, rollsAfter } from "../src/chance.ts";
 import { stepCountry, type CountryState } from "../src/country.ts";
 import { mean } from "../src/history.ts";
 import type { Choices } from "../src/policies.ts";
 import { whatLedHere } from "../src/report.ts";
-import { ORDINARY, aimFor, play } from "../src/sandbox.ts";
-import { USUAL_STRENGTH, brittleness, gangsFrom, nextStrength, taxLost } from "../src/strength.ts";
+import { ORDINARY, aimFor, doNothing, play } from "../src/sandbox.ts";
+import { USUAL_STRENGTH, brittleness, gangsFrom, nextSkill, nextStrength, startingSkill, taxLost } from "../src/strength.ts";
 import { typical } from "../src/versions.ts";
 import { CALM, dice } from "../src/world-events.ts";
 
@@ -16,9 +17,9 @@ const run = (target: Choices = {}, from: CountryState = start, years = 20, growt
   for (let i = 0; i < years; i++) states.push(stepCountry(states.at(-1)!, { ...ORDINARY, shock: { ...CALM, growth: growth(i) } }, rules, aimFor(target)(states.at(-1)!)));
   return states;
 };
-const withStrength = (points: number, change: Partial<CountryState> = {}): CountryState => ({ ...start, strength: points, usualStrength: points, ...change });
+const withStrength = (points: number, change: Partial<CountryState> = {}): CountryState => ({ ...start, strength: points, usualStrength: points, cleanUpSkill: startingSkill(points), ...change });
 const usual = run(), fought = run({ integrity: 1 }), favours = run({ integrity: -1 });
-const calm = { integrity: 0, damage: 0, forcedCuts: 0, crime: 1 };
+const calm = { integrity: 0, worked: 1, damage: 0, forcedCuts: 0, crime: 1 };
 
 test("corruption creeps in slowly by itself, and costs nothing beyond what past growth already includes", () => {
   assert.ok(usual[20].strength < USUAL_STRENGTH - 2 && usual[20].strength > USUAL_STRENGTH - 8, `${usual[20].strength}`);
@@ -39,7 +40,7 @@ test("favours for donors buy popularity now and weaken the state later", () => {
 test("crises wear the state down, and it does not heal by itself", () => {
   for (const worse of [{ damage: 0.5 }, { forcedCuts: 4 }, { crime: 2 }]) assert.ok(nextStrength(60, { ...calm, ...worse }, strength) < nextStrength(60, calm, strength) - 0.2);
   assert.ok(nextStrength(20, calm, strength) < 20 && nextStrength(20, { ...calm, integrity: 2 }, strength) > 20, "but hard work can turn it around, as in Georgia");
-  for (const extreme of [0, 1, 99.9, 100]) for (const integrity of [-2, 2]) { const s = nextStrength(extreme, { integrity, damage: 1, forcedCuts: 8, crime: 9 }, strength); assert.ok(s >= 0 && s <= 100); }
+  for (const extreme of [0, 1, 99.9, 100]) for (const integrity of [-2, 2]) { const s = nextStrength(extreme, { integrity, worked: 1, damage: 1, forcedCuts: 8, crime: 9 }, strength); assert.ok(s >= 0 && s <= 100); }
 });
 test("gangs need a weak state, and recruit the poor and jobless", () => {
   const gangs = (points: number, poverty = 12.5, unemployment = 4.5) => gangsFrom({ strength: points, poverty, unemployment }, strength);
@@ -63,4 +64,35 @@ test("a poor country with a weak state collapses without going broke, and stays 
 test("the report names favours and a failing state", () => {
   const found = whatLedHere(play(40, typical, dice(1), aimFor({ integrity: -2 }))).map((e) => e.what);
   assert.ok(found.some((w) => w.includes("favours for donors, now 2.0 of 2 steps")) && found.some((w) => w.startsWith("the state loses its grip")), found.join("\n"));
+});
+
+test("the chance of success weighs experience and corruption equally, and stays between 0 and 100", () => {
+  assert.deepEqual([chanceOf(100, 0), chanceOf(0, 100), chanceOf(90, 24), chanceOf(10, 24)], [100, 0, 83, 43]);
+  assert.deepEqual([attempt(43, 42), attempt(43, 43), attempt(0, 0), attempt(100, 99), attempt(43)], [1, 0, 0, 1, 0.43]);
+});
+test("rolls are repeatable, fair, and not tied to the world event they come from", () => {
+  assert.deepEqual(rollsAfter(0.123), rollsAfter(0.123));
+  const random = dice(3), pairs = Array.from({ length: 20_000 }, () => { const u = random(); return [u, rollsAfter(u).cleanUp]; }), rolls = pairs.map((p) => p[1]);
+  assert.ok(rolls.every((r) => Number.isInteger(r) && r >= 0 && r <= 99) && Math.abs(mean(rolls) - 49.5) < 1);
+  assert.ok(Math.abs(mean(pairs.map(([u, r]) => (u - 0.5) * (r - 49.5)))) < 0.3, "no link between the two");
+});
+test("fighting corruption can fail: the money is spent and nothing improves, but people learn", () => {
+  const from = { ...start, dials: { ...start.dials, integrity: 1 } };
+  const [won, lost] = [0, 99].map((cleanUp) => stepCountry(from, { ...ORDINARY, shock: CALM, rolls: { cleanUp } }, rules));
+  assert.ok(won.strength > lost.strength && lost.strength < start.strength && won.cleanUp!.worked === 1 && lost.cleanUp!.worked === 0);
+  assert.ok(lost.cleanUpSkill > start.cleanUpSkill && lost.cleanUpSkill === won.cleanUpSkill && Math.abs(lost.balance - won.balance) < 0.1);
+  assert.equal(stepCountry(start, { ...ORDINARY, shock: CALM, rolls: { cleanUp: 99 } }, rules).cleanUp, undefined);
+});
+test("corrupt states fail more often, persistence pays off, and favours lose the skill", () => {
+  const [australia, haiti] = [76, 16].map((points) => run({ integrity: 1 }, withStrength(points), 20).slice(1).map((s) => s.cleanUp!.chance));
+  assert.ok(australia[0] > 60 && australia[0] < 66 && haiti[0] < 20 && haiti[0] > 5 && haiti[19] > haiti[0] + 15 && australia[19] > australia[0] + 8, `${[australia[0], australia[19], haiti[0], haiti[19]]}`);
+  assert.ok(nextSkill(50, -1) < 50 && nextSkill(50, 0) === 50);
+  for (const skill of [0, 100]) for (const integrity of [-2, 2]) assert.ok(nextSkill(skill, integrity) >= 0 && nextSkill(skill, integrity) <= 100);
+});
+test("every government meets the same world events, whatever it tries, and the report counts what worked", () => {
+  const events = (target: Choices) => play(20, typical, dice(7), aimFor(target)).map((t) => t.events);
+  assert.deepEqual(events({ integrity: 1 }), events({}));
+  assert.deepEqual(events({}), play(20, typical, dice(7), doNothing).map((t) => t.events));
+  const turns = play(20, typical, dice(7), aimFor({ integrity: 1 })), worked = turns.filter((t) => t.state.cleanUp?.worked === 1).length;
+  assert.ok(worked > 0 && worked < 20 && whatLedHere(turns).some((e) => e.what.endsWith(`the fight worked in ${worked} of 20 years`)));
 });

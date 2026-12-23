@@ -15,7 +15,7 @@ import { shareOf, usualWaiting } from "./newcomers.ts";
 import { lifeExpectancy } from "./population.ts";
 import { UNTOUCHED } from "./policies.ts";
 import { USUAL_WEALTH_GAP, decentIncomeAt, payFrom, povertyFrom } from "./society.ts";
-import { USUAL_STRENGTH } from "./strength.ts";
+import { USUAL_STRENGTH, startingSkill } from "./strength.ts";
 import { USUAL_SOURCES } from "./source.ts";
 import { typical, withSettings, type Settings } from "./versions.ts";
 
@@ -93,7 +93,7 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   usualUnemployment: usualJobless(year), crisisCost: 0,
   dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0, crowding: 0, industries: 0, usualMining: MINING, mining: MINING, resourceTax: 0, investment: 0,
   politics: newGovernment({ unemployment: real("unemployment", year), incomeGrowth: pastOf(economy, "AUS", KINDS.growth, year)!.at(-1)!, care: 0, housingCost: 1, crime: 1, breakdown: 0, wealthGap: USUAL_WEALTH_GAP, strength: USUAL_STRENGTH, ...societyIn(year) }, term),
-  ...societyIn(year), wealthGap: USUAL_WEALTH_GAP, strength: USUAL_STRENGTH, usualStrength: USUAL_STRENGTH, strengthGapBefore: 0, decentIncome: decentIncomeAt(real("wealth", year)), breakdown: 0, breakdownBefore: 0, forcedCuts: 0, printed: 0, lockedOut: 0, defaults: 0,
+  ...societyIn(year), wealthGap: USUAL_WEALTH_GAP, strength: USUAL_STRENGTH, usualStrength: USUAL_STRENGTH, cleanUpSkill: startingSkill(USUAL_STRENGTH), strengthGapBefore: 0, decentIncome: decentIncomeAt(real("wealth", year)), breakdown: 0, breakdownBefore: 0, forcedCuts: 0, printed: 0, lockedOut: 0, defaults: 0,
   care: 0, extraYears: 0, lifeExpectancy: lifeExpectancy(yearOf(loadHistory("australia"), year).mortality),
   lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, happiness: HAPPINESS, incomeDrop: 0,
   usualAgeSpending: ageSpending(yearOf(loadHistory("australia"), year).population), ageingCost: 0, pension: 1, healthPrice: 1,

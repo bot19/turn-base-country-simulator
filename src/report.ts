@@ -61,7 +61,7 @@ export function whatLedHere(turns: Turn[], start = australiaIn(2023)): { year: n
   const note = (key: string, year: number, what: string) => { if (!seen.has(key)) { seen.add(key); found.push({ year, what }); } };
   for (const { state, events } of turns) {
     const { year } = state;
-    for (const name of DIALS) if (Math.abs(state.dials[name]) >= LIMITS[name].perYear / 2 - 1e-9) note(name, year, describe(name, turns.at(-1)!.state.dials));
+    for (const name of DIALS) if (Math.abs(state.dials[name]) >= LIMITS[name].perYear / 2 - 1e-9) note(name, year, describe(name, turns.at(-1)!.state.dials) + (name === "integrity" ? cleanUpsIn(turns) : ""));
     for (const e of events) if (e.started === year && VULNERABILITY.AUS.exposure[e.kind] > 0 && e.kind !== "resourceBoom" && e.severity >= SEVERE) note(`${e.kind}${year}`, year, `world event: ${e.kind.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`)}, severity ${e.severity}`);
     if (state.lockedOut === YEARS_REFUSED) note(`default${year}`, year, "broke: lenders refuse, debts go unpaid, spending is cut by force");
     if (state.strength < WEAK) note("weak", year, `the state loses its grip: strength ${state.strength.toFixed(0)}, down from ${start.strength.toFixed(0)}`);
@@ -69,6 +69,10 @@ export function whatLedHere(turns: Turn[], start = australiaIn(2023)): { year: n
   }
   return found;
 }
+const cleanUpsIn = (turns: Turn[]) => {
+  const tried = turns.flatMap(({ state }) => state.cleanUp ?? []);
+  return tried.length ? `; the fight worked in ${tried.filter((t) => t.worked === 1).length} of ${tried.length} years` : "";
+};
 const describe = (name: keyof Dials, dials: Dials) => name === "integrity"
   ? `government starts ${dials.integrity < 0 ? "doing favours for donors" : "fighting corruption"}, now ${Math.abs(dials.integrity).toFixed(1)} of ${LIMITS.integrity.total} steps`
   : `government starts moving ${name}, now ${Math.abs(dials[name]).toFixed(1)}${LIMITS[name].unit} ${dials[name] < 0 ? "below" : "above"} the start`;

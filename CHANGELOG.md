@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.27.0
+
+- Dice: fighting corruption can now fail. The chance is `50 + experience/2 - corruption/2`, where experience is in catching corruption and grows with every year of trying.
+- Australia starts with a 63% chance. A state like Haiti's starts at about 13%, so rebuilding one is much slower.
+- The report card counts how often the fight worked, and `npm run sandbox -- 7 integrity=1` shows the chance and result.
+- Every plan still faces the same world events, and now the same luck. Results for all other plans, and the 2011-2023 check, are unchanged.
+
 ## 0.26.0
 
 - State strength: how honest and capable courts, police and the public service are, from 0 to 100. Australia starts at 76. It creeps down slowly, and crises, forced cuts and crime wear it down faster.

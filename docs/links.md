@@ -81,6 +81,7 @@
 | Breakdown → income, deaths, crime, skilled migrants | Assumed | See Poverty and breakdown |
 | Broke government → lost income, forced cuts | Assumed | See Poverty and breakdown. Loss checked against a study of defaults |
 | Time, favours, crises, crime → weaker state | Assumed | See State strength. Checked against how real scores moved |
+| Experience, corruption → chance that a clean-up works | Assumed | See State strength. Direction from how few countries improve |
 | Weaker state → less income | Assumed | See State strength. **Studied, but we use about a quarter of the size** |
 | Weaker state → lost tax | Assumed | See State strength. Direction from Georgia and Lebanon |
 | Weaker state, poverty, joblessness → gangs → crime | Assumed | See State strength. Direction from Haiti and Ecuador |
@@ -156,7 +157,7 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Income lost in a complete breakdown (%) | 10 | 20 | 35 |
 | Income lost when a government stops paying its debts (%) | 2 | 4 | 8 |
 | State strength lost each year by itself (points) | 0 | 0.2 | 0.7 |
-| State strength won each year per step of fighting corruption (points) | 0.2 | 0.5 | 1.2 |
+| State strength won per step of fighting corruption, in a year when it works (points) | 0.2 | 0.5 | 1.2 |
 | State strength lost each year per step of favours for donors (points) | 0.3 | 0.8 | 1.5 |
 | How hard crises wear the state down, where 1 is our typical | 0.5 | 1 | 1.6 |
 | Income lost per 10 points of state strength, beyond the usual creep (%) | 0 | 2 | 8.5 |
@@ -516,7 +517,10 @@ Added after looking at countries that really collapsed. We read most of these so
 - **Tax:** Georgia's tax take rose from [about 14% of GDP](https://ieg.worldbankgroup.org/node/3723) after it cleaned up; how far differs between sources. Lebanon's fell [to 6.6%](https://www.worldbank.org/en/news/press-release/2022/01/24/lebanon-s-crisis-great-denial-in-the-deliberate-depression).
 - **Gangs:** killings in Ecuador went from 13.7 per 100,000 people in 2021 [to about 45 in 2023](https://www.hrw.org/world-report/2024/country-chapters/ecuador), with gangs running riot in prisons the state did not control. Ours can multiply crime by about 2.7 at typical strength, before poverty and breakdown add more. Our first attempt had no upper limit and reached 20 times.
 - **Slow recovery:** poor failing states wait [about 54 years](https://gsdrc.org/document-library/what-are-the-preconditions-for-turnarounds-in-failing-states/) for a turnaround, on average. Georgia shows it can be faster.
-- **Known problems:** fighting corruption never fails and has few enemies, so it looks too good. Favours are never exposed, because there are no scandals yet. Corruption lowers happiness only through income, crime and breakdown. The same steps weaken any state by the same amount, whatever its laws or press.
+- **Clean-ups can fail** ([src/chance.ts](../src/chance.ts)). Chance out of 100 is `50 + experience/2 - corruption/2`, against a roll from 0 to 99. Halving both keeps it between 0 and 100 and makes them count equally; that is a simple choice, not a finding. Only [31 countries clearly cut corruption since 2012](https://transparency.org/en/cpi/2025) (read in a search summary); the rest stalled or got worse.
+  Experience starts at 50 for Australia and less for a weaker state. Each step of effort teaches 5% of what is left to learn each year, even when it fails, and favours lose what was known. All assumed.
+- **Luck is shared:** each year's roll comes from that year's world events, scrambled, so every plan faces the same events and the same luck. Checks without world events use average luck: a 60% chance gives 60% of the gain.
+- **Known problems:** fighting corruption still has few enemies, so it may look too good in Australia. In weaker states it may be too slow: with average luck, a state at 36 trying as hard as it can gains about 4 points in 20 years, but Greece really gained 16 in 14. Favours are never exposed, because there are no scandals yet. Corruption lowers happiness only through income, crime and breakdown. The same steps weaken any state by the same amount, whatever its laws or press.
 
 ## Ageing
 

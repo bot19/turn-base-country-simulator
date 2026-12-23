@@ -1,5 +1,6 @@
 import { getThrough, nextInvestment, nextPolitics, type ApprovalRules, type Politics } from "./approval.ts";
 import { ageSpending, dearerHealth, migrationNeed } from "./ageing.ts";
+import { attempt, chanceOf, type Rolls } from "./chance.ts";
 import { nextBirthRate, type BirthRateRule } from "./birth-rate.ts";
 import type { PopulationRules } from "./calibrate.ts";
 import { lessonsShared, nextCrowding, worksShared } from "./crowding.ts";
@@ -21,7 +22,7 @@ import {
 import {
   USUAL_POVERTY, afterCuts, damageFrom, lend, nextBreakdown, nextDecentIncome, nextWealthGap, payFrom, povertyFrom, pressuresOn, type SocietyRules,
 } from "./society.ts";
-import { gangsFrom, nextStrength, nextUsualStrength, taxLost, type StrengthRules } from "./strength.ts";
+import { gangsFrom, nextSkill, nextStrength, nextUsualStrength, taxLost, type StrengthRules } from "./strength.ts";
 import { USUAL_SOURCES, blend, crimeRisk, easeOf, migrantsByAge, payOf, type SourceRules, type Sources } from "./source.ts";
 import { withWar, type WarRefugees } from "./wars.ts";
 import type { Shock } from "./world-events.ts";
@@ -82,6 +83,10 @@ export type CountryState = Housing & {
   wealthGap: number;
   /** How well courts, police and the public service work, and how honest they are, out of 100. */
   strength: number;
+  /** Experience in catching corruption, out of 100. It grows with every year of trying. */
+  cleanUpSkill: number;
+  /** This year's fight against corruption, if there was one: its chance out of 100, and 1 if it worked or 0 if it failed. */
+  cleanUp?: { chance: number; worked: number };
   /** Where it would be if only the usual slow creep of corruption had happened. */
   usualStrength: number;
   /** The difference between those two a year earlier. It takes a year to cost income. */
@@ -150,8 +155,9 @@ export type CountryState = Housing & {
 /**
  * What the world does to the country this year. `rivalIncome` is GDP per person in a typical rich country, which competes for skilled migrants.
  * Leave it out when replaying history: real migration already shows how many came. `sources` is who comes this year, if not the usual groups. `wars` is who comes because of wars.
+ * `rolls` decides whether hard things work. Leave it out for average luck.
  */
-export type Outside = { netMigration: number; prices: number; shock: Shock; rivalIncome?: number; sources?: Partial<Sources>; wars?: WarRefugees };
+export type Outside = { netMigration: number; prices: number; shock: Shock; rivalIncome?: number; sources?: Partial<Sources>; wars?: WarRefugees; rolls?: Rolls };
 
 export type CountryRules = {
   population: PopulationRules;
@@ -204,7 +210,8 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const damage = damageFrom(state.breakdown), damageBefore = damageFrom(state.breakdownBefore);
   const year = state.year + 1;
 
-  const strength = nextStrength(state.strength, { integrity: dials.integrity, damage, forcedCuts, crime: state.crime }, rules.strength), usualStrength = nextUsualStrength(state.usualStrength, rules.strength);
+  const chance = chanceOf(state.cleanUpSkill, 100 - state.strength), worked = attempt(chance, outside.rolls?.cleanUp);
+  const strength = nextStrength(state.strength, { integrity: dials.integrity, worked, damage, forcedCuts, crime: state.crime }, rules.strength), usualStrength = nextUsualStrength(state.usualStrength, rules.strength);
 
   const care = nextCare(state.care, dials.health);
   const usualMortality = rules.population.mortalityIn(year);
@@ -311,7 +318,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   return {
     ...now, ...housing, politics, investment, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials: chosen, dialChanges, debtBefore: debt,
-    pay, decentIncome, strength, usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
+    pay, decentIncome, strength, cleanUpSkill: nextSkill(state.cleanUpSkill, dials.integrity), cleanUp: dials.integrity > 0 ? { chance, worked } : undefined, usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
     crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works,
     industries, usualMining: state.usualMining, mining: miningShare(state.usualMining, industries, rules.industry), resourceTax,
     ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),

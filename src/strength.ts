@@ -5,7 +5,7 @@ export const USUAL_STRENGTH = 76;
 export type StrengthRules = {
   /** Points lost each year if nobody pays attention. */
   creep: number;
-  /** Points gained each year for each step of fighting corruption. */
+  /** Points gained for each step of fighting corruption, in a year when it works. */
   cleanUp: number;
   /** Points lost each year for each step of favours for donors. */
   favourHarm: number;
@@ -28,9 +28,15 @@ const ROT = 1;
 /** 0 while the state is in control, 1 when it has lost it completely. */
 export const gripLost = (strength: number) => Math.min(Math.max((LOSING_GRIP - strength) / LOSING_GRIP, 0), 1);
 
-/** `integrity` is the choice: above zero fights corruption, below zero is favours for donors. Nothing heals by itself. The last points are the hardest to win, and a state with little left has less to lose. */
-export function nextStrength(strength: number, now: { integrity: number; damage: number; forcedCuts: number; crime: number }, rules: StrengthRules): number {
-  const won = rules.cleanUp * Math.max(now.integrity, 0) * Math.min((100 - strength) / (100 - USUAL_STRENGTH), 1);
+/** Experience in catching corruption, out of 100: investigators, courts and watchdogs who know the job. A state like Australia's starts halfway, a weaker one with less. Assumed. */
+export const startingSkill = (strength: number) => Math.min((50 * strength) / USUAL_STRENGTH, 100);
+/** Share of what is left to learn that each step of effort teaches in a year, whether it works or not. Each step of favours loses the same share of what is known. Assumed. */
+const LEARNING = 0.05;
+export const nextSkill = (skill: number, integrity: number) => skill + LEARNING * (integrity > 0 ? integrity * (100 - skill) : integrity * skill);
+
+/** `integrity` is the choice: above zero fights corruption, below zero is favours for donors. `worked` is 1 if this year's fight worked and 0 if it failed. Nothing heals by itself. The last points are the hardest to win, and a state with little left has less to lose. */
+export function nextStrength(strength: number, now: { integrity: number; worked: number; damage: number; forcedCuts: number; crime: number }, rules: StrengthRules): number {
+  const won = rules.cleanUp * Math.max(now.integrity, 0) * now.worked * Math.min((100 - strength) / (100 - USUAL_STRENGTH), 1);
   const worn = WEAR.damage * now.damage + WEAR.forcedCuts * now.forcedCuts + WEAR.crime * Math.min(Math.max(now.crime - 1, 0), 2);
   const lost = rules.creep + rules.favourHarm * Math.max(-now.integrity, 0) + rules.crisisWear * worn + ROT * gripLost(strength);
   return Math.min(Math.max(strength + won - lost * Math.min(strength / USUAL_STRENGTH, 1), 0), 100);
