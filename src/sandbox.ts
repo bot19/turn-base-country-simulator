@@ -1,6 +1,6 @@
 import { USUAL_MIGRATION, australiaIn, australiaRules, ordinaryMigration } from "./australia.ts";
 import { stepCountry, type CountryState } from "./country.ts";
-import { NO_CHANGE, type Choices } from "./policies.ts";
+import { DIALS, LIMITS, NO_CHANGE, type Choices } from "./policies.ts";
 import type { Settings } from "./versions.ts";
 import { warRefugees } from "./wars.ts";
 import { VULNERABILITY, rollEvents, shockOn, withMining, type WorldEvent } from "./world-events.ts";
@@ -20,6 +20,11 @@ export type Turn = { state: CountryState; events: WorldEvent[] };
 /** Whoever runs the country: sees it as it stands, then chooses for the coming year. */
 export type Governor = (state: CountryState) => Choices;
 export const doNothing: Governor = () => NO_CHANGE;
+/** Keeps asking until every policy named is where it wants it, however long that takes. */
+export const aimFor = (target: Choices): Governor => ({ dials }) => Object.fromEntries(DIALS.filter((name) => name in target).map((name) => {
+  const gap = target[name]! - dials[name], { perYear } = LIMITS[name];
+  return [name, Math.abs(gap) < 1e-9 ? 0 : Math.min(Math.max(gap, -perYear), perYear)];
+}));
 
 /** Plays Australia forward from 2023, stopping early if it goes broke. `random` is for world events only, so every governor can face the same future. */
 export function play(

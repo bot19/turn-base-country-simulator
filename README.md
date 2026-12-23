@@ -4,7 +4,7 @@ A sandbox country, loosely following real-world rules, for an AI to govern one y
 Each system is tested alone against real history before it is linked to others.
 
 **Status:** Australia runs one year at a time with linked systems: population, birth rates, growth, jobs,
-budget, debt, health, education, ageing, housing, industries, crime and happiness. Random world events hit it. Tax, health, education, building, public homes, help for new industries and three types of migration can be changed.
+budget, debt, health, education, ageing, housing, industries, crime, happiness and approval. Random world events hit it. Tax, company tax, health, education, building, public homes, help for new industries and three types of migration can be changed.
 There is no AI governor yet.
 
 **Goal:** a believable country where choices have sensible consequences. It is not a forecast.
@@ -113,20 +113,38 @@ Every link is labelled tested, researched or assumed in [docs/links.md](docs/lin
 - **Range of industries** starts at 0 (today) and moves over decades. A wider range raises growth a little and makes mining matter less.
 - **Helping new industries is slow.** 1% of GDP a year, paid for by tax, lowers income for over 10 years and lifts it by about 1% after 25, in one typical future.
 
+## Approval: nobody governs in a vacuum
+
+`choice → what each group gains or loses → approval → how much can change next year`
+
+Seven groups judge the government: low-income households, private workers, government workers, retirees, small business owners, big business bosses and non-citizens, who cannot vote but can protest. Owners and renters within each group see housing differently.
+
+- **Approval starts at 50 out of 100.** At 50, two policies can move by their full yearly limit; at 25, only one. In the last year before an election, half as much gets through.
+- **Asking for too much shrinks every part of the plan.** A plan worth eight full yearly steps takes 6 years with elections every 3 years, 9 with one every year and 5 with one every 10.
+- **Raising company tax** by 1% of GDP: bosses fall to 9 and campaign, so approval drops about 5 points in the first year, then recovers over about 10. Businesses slowly invest less, which costs about 1% of income in the end, partly offset by lower debt. If the money goes to health, low-income households are happier with the government than before within 5 years.
+- **One big step costs more than several small ones,** and losing something hurts more than gaining it pleases.
+- **The popular choice can be the wrong one.** More health spending on borrowed money is the best-liked choice we test, and 89 of 100 versions go broke.
+- **Approval only slows a government.** Nobody can vote it out until elections are added.
+
+The term is a starting setting: `australiaIn(2023, undefined, 4)` gives four years between elections. Group tastes are assumed. See [docs/links.md](docs/links.md).
+
 ## Policies: tax, health, education, building, homes, industries and migration
 
-A government can change tax, health, education, building (roads, rail, public buildings), public homes, help for new industries, skilled, family and refugee migration, and help for refugees. Every choice
+A government can change tax, company tax, health, education, building (roads, rail, public buildings), public homes, help for new industries, skilled, family and refugee migration, and help for refugees. Every choice
 can be replayed against the same world events, so the difference comes from the choice and not from luck. Middle of 100 versions
-after 50 years (`npm run policies`, seed 1), for one change in 2024, of 1% of GDP unless noted. The migrant types, public homes and new industries change over two years:
+after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP unless noted. The government keeps asking until all of it gets through, usually in one or two years:
 
 | Choice | Debt (% of GDP) | Life expectancy | Education /100 | GDP per person | Crime /100 | Housing cost (start is 100) | Happiness /100 | Happy years | Went broke |
 |---|---|---|---|---|---|---|---|---|---|
 | No change | 239 | 89.6 | 86.0 | $109,700 | 50.9 | 88 | 71.5 | 64.0 | 46 of 100 |
 | Cut tax | broke | - | - | - | - | 88 | - | - | 89 |
 | Raise tax | 127 | 89.6 | 86.0 | $128,200 | 51.0 | 89 | 73.3 | 65.7 | 7 |
+| Cut company tax | broke | - | - | - | - | 88 | - | - | 89 |
+| Raise company tax | 128 | 89.6 | 86.0 | $127,400 | 51.0 | 89 | 73.3 | 65.7 | 8 |
+| More health, paid by company tax | broke | - | - | - | - | 88 | - | - | 51 |
 | More health, borrowed | broke | - | - | - | - | 88 | - | - | 89 |
 | More health, paid by tax | broke | - | - | - | - | 88 | - | - | 50 |
-| Cut health | 120 | 89.2 | 86.0 | $129,300 | 51.0 | 89 | 73.3 | 65.5 | 4 |
+| Cut health | 120 | 89.2 | 86.0 | $129,200 | 51.0 | 89 | 73.3 | 65.5 | 4 |
 | More education, borrowed | broke | - | - | - | - | 88 | - | - | 87 |
 | More education, paid by tax | 234 | 89.6 | 88.1 | $118,000 | 50.9 | 88 | 71.8 | 64.3 | 44 |
 | Cut education | 130 | 89.6 | 83.4 | $123,600 | 51.0 | 89 | 73.2 | 65.6 | 10 |
@@ -134,24 +152,24 @@ after 50 years (`npm run policies`, seed 1), for one change in 2024, of 1% of GD
 | More building, paid by tax | 233 | 89.6 | 86.0 | $113,100 | 51.0 | 88 | 72.9 | 65.3 | 44 |
 | Cut building | 129 | 89.6 | 86.0 | $125,400 | 51.0 | 89 | 71.9 | 64.4 | 8 |
 | More public homes, borrowed | broke | - | - | - | - | 83 | - | - | 89 |
-| More public homes, paid by tax | 240 | 89.5 | 86.0 | $108,400 | 51.0 | 83 | 71.3 | 63.9 | 47 |
+| More public homes, paid by tax | 238 | 89.6 | 86.0 | $108,800 | 50.9 | 83 | 71.5 | 64.0 | 46 |
 | Help new industries, borrowed | broke | - | - | - | - | 88 | - | - | 85 |
-| Help new industries, paid by tax | 221 | 89.6 | 86.0 | $123,200 | 51.0 | 89 | 72.4 | 64.9 | 41 |
+| Help new industries, paid by tax | 219 | 89.6 | 86.0 | $123,300 | 51.0 | 89 | 72.4 | 64.9 | 41 |
 | Cut help for industries by 0.5% | 180 | 89.6 | 86.0 | $120,200 | 51.0 | 89 | 72.8 | 65.2 | 26 |
 | 50,000 more migrants a year, usual mix | 198 | 89.5 | 85.9 | $121,200 | 51.3 | 89 | 72.4 | 64.8 | 37 |
 | 50,000 fewer migrants a year, usual mix | broke | - | - | - | - | 88 | - | - | 61 |
 | Migration set to the need each year | broke | - | - | - | - | 90 | - | - | 79 |
 | 20,000 more skilled migrants a year | 219 | 89.5 | 86.0 | $119,700 | 50.9 | 89 | 72.3 | 64.7 | 40 |
 | 100,000 more skilled migrants a year | 158 | 89.5 | 85.9 | $131,100 | 50.8 | 90 | 73.0 | 65.4 | 17 |
-| 100,000 more skilled, with public homes paid by tax | 160 | 89.5 | 85.9 | $130,100 | 50.8 | 84 | 73.1 | 65.4 | 17 |
+| 100,000 more skilled, with public homes paid by tax | 159 | 89.5 | 85.9 | $130,200 | 50.8 | 84 | 73.1 | 65.4 | 17 |
 | 100,000 more skilled, with building paid by tax | 155 | 89.5 | 85.9 | $133,200 | 50.8 | 90 | 74.4 | 66.6 | 16 |
-| 20,000 more family migrants a year | 228 | 89.5 | 86.0 | $110,400 | 51.0 | 89 | 71.9 | 64.4 | 43 |
+| 20,000 more family migrants a year | 227 | 89.5 | 86.0 | $110,400 | 51.0 | 89 | 71.9 | 64.4 | 43 |
 | 20,000 more refugees a year | 242 | 89.5 | 86.0 | $109,100 | 52.4 | 89 | 71.2 | 63.8 | 46 |
 | 20,000 more refugees a year, with help | 235 | 89.5 | 86.0 | $109,700 | 51.6 | 89 | 71.7 | 64.2 | 44 |
 | No refugees | 239 | 89.6 | 86.0 | $109,300 | 49.6 | 88 | 71.5 | 64.1 | 47 |
 
 - **Doing nothing is no longer safe.** An older population costs more in pensions, health and aged care, and health care itself keeps getting dearer, so 46 of 100 versions go broke within 50 years.
-  Raising tax by 1% of GDP cuts that to 7, and by 2% to none. "Broke" in the table means the middle version went broke.
+  Raising tax by 1% of GDP cuts that to 7, and by 2% to none. Raising company tax by 1% cuts it to 8. "Broke" in the table means the middle version went broke.
 - **The migration need is a minimum, not a target.** It is the number that keeps the number of people aged 15 to 64 from shrinking: about zero today, 140,000 a year by 2043 and 252,000 by 2063.
   Following it exactly means cutting migration now and raising it too late, and 79 of 100 versions go broke.
 - Borrowing helps at first and hurts later. Building pays off if it is paid for.

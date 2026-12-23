@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.24.0
+
+- Approval: seven groups of people judge every choice and how life changes. Low approval shrinks how much a government can change each year, and so does the last year before an election.
+- Years between elections is a starting setting. Nobody can be voted out yet.
+- New choice: company tax, up or down by 3% of GDP. Angry bosses campaign against a rise, and businesses slowly invest less.
+- Very unpopular governments face strikes and protests, which cost growth and jobs.
+- `npm run policies` now keeps asking for each choice until it gets through, and shows approval. Rows that used to change over two years move slightly.
+- The 2011-2023 check is unchanged. Sandbox futures differ from 0.23.0 for the same seed, because new uncertain numbers use up dice rolls.
+
 ## 0.23.0
 
 - Country character, part one: Australia now has a reliance on mining and a range of industries. Both move slowly.

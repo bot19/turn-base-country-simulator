@@ -1,24 +1,24 @@
 import { sum } from "./history.ts";
 
 /**
- * What a government can turn up or down. Health is running hospitals, doctors and medicines; education is
+ * What a government can turn up or down. Tax is what people pay; company tax is on profits. Health is running hospitals, doctors and medicines; education is
  * running schools, training and universities; building is roads, rail and public buildings; homes is building public homes;
  * industry is helping new industries start, such as research, training and early customers.
  * Family and refugees are how many of each arrive each year. Skilled is how many places are offered: fewer come if the country is poor, unsafe or short of jobs. Support is help for each refugee to settle and find work.
  */
-export const DIALS = ["tax", "health", "education", "building", "homes", "industry", "skilled", "family", "refugees", "support"] as const;
+export const DIALS = ["tax", "companyTax", "health", "education", "building", "homes", "industry", "skilled", "family", "refugees", "support"] as const;
 export type Dials = Record<(typeof DIALS)[number], number>;
 
 /** This year's changes, in % of GDP unless `LIMITS` gives another unit. Each stays until changed again. Anything left out is unchanged. */
 export type Choices = Partial<Dials>;
 export const NO_CHANGE: Choices = {};
-export const UNTOUCHED: Dials = { tax: 0, health: 0, education: 0, building: 0, homes: 0, industry: 0, skilled: 0, family: 0, refugees: 0, support: 0 };
+export const UNTOUCHED: Dials = { tax: 0, companyTax: 0, health: 0, education: 0, building: 0, homes: 0, industry: 0, skilled: 0, family: 0, refugees: 0, support: 0 };
 
 /** Assumed limits. The evidence comes from modest changes, and rich countries spend only about 3% of GDP on building.
  * Governments steer migration but cannot set it exactly. No kind can fall below zero arrivals.
  * Australia builds few public homes, so there is nothing to cut: `lowest` is 0. It has a little industry support to cut. */
 export const LIMITS: Record<keyof Dials, { perYear: number; total: number; lowest?: number; unit: string }> = {
-  tax: { perYear: 2, total: 10, unit: "% of GDP" }, health: { perYear: 1, total: 3, unit: "% of GDP" },
+  tax: { perYear: 2, total: 10, unit: "% of GDP" }, companyTax: { perYear: 1, total: 3, unit: "% of GDP" }, health: { perYear: 1, total: 3, unit: "% of GDP" },
   education: { perYear: 1, total: 2, unit: "% of GDP" }, building: { perYear: 1, total: 2, unit: "% of GDP" },
   homes: { perYear: 0.5, total: 1, lowest: 0, unit: "% of GDP" }, industry: { perYear: 0.5, total: 1, lowest: -0.5, unit: "% of GDP" },
   skilled: { perYear: 50, total: 150, unit: " thousand people" }, family: { perYear: 20, total: 50, unit: " thousand people" },
@@ -41,17 +41,19 @@ export function checkChoices(now: Dials, choices: Choices): Dials {
 }
 export const applyChanges = (now: Dials, change: Dials): Dials =>
   ({
-    tax: now.tax + change.tax, health: now.health + change.health,
+    tax: now.tax + change.tax, companyTax: now.companyTax + change.companyTax, health: now.health + change.health,
     education: now.education + change.education, building: now.building + change.building, homes: now.homes + change.homes, industry: now.industry + change.industry,
     skilled: now.skilled + change.skilled, family: now.family + change.family,
     refugees: now.refugees + change.refugees, support: now.support + change.support,
   });
 
 /** What the dials add to the budget balance, before any effect on growth. Newcomers are counted separately. */
-export const budgetEffect = ({ tax, health, education, building, homes, industry }: Dials) => tax - health - education - building - homes - industry;
+export const budgetEffect = ({ tax, companyTax, health, education, building, homes, industry }: Dials) => tax + companyTax - health - education - building - homes - industry;
 
 export type PolicyRules = {
-  /** % of GDP lost by the second year, for each 1% of GDP of extra tax. */
+  /** % of income lost in the end, as businesses invest less, for each 1% of GDP of extra company tax. */
+  companyTaxDamage: number;
+  /** % of GDP lost by the second year, for each 1% of GDP of extra tax on people. */
   taxDamage: number;
   /** Share of that loss won back over the following four years. */
   taxRecovery: number;

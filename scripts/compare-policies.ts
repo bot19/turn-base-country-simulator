@@ -1,10 +1,10 @@
-// Compares choices, each made in the first year or two and 1% of GDP unless noted, in the same futures, across 100 versions of the country.
+// Compares choices, each asked for until it gets through and 1% of GDP unless noted, in the same futures, across 100 versions of the country.
 // Usage: npm run policies -- 7   (any whole number picks different futures)
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { workingAgePerOlder } from "../src/ageing.ts";
 import { range, total } from "../src/history.ts";
 import { ordinaryMigration } from "../src/australia.ts";
-import { doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
+import { aimFor, doNothing, isBroke, play, type Governor, type Turn } from "../src/sandbox.ts";
 import { educationScore } from "../src/education.ts";
 import { happinessScore, happyYears } from "../src/happiness.ts";
 import { MIX, byKind, crimeScore } from "../src/newcomers.ts";
@@ -14,9 +14,7 @@ import { dice } from "../src/world-events.ts";
 
 const seed = Number(process.argv[2] ?? 1);
 if (!Number.isInteger(seed)) throw new Error("The seed must be a whole number");
-const YEARS = 50, FIRST = 2023;
-const once = (choices: Choices): Governor => (s) => (s.year === FIRST ? choices : {});
-const twice = (choices: Choices): Governor => (s) => (s.year < FIRST + 2 ? choices : {});
+const YEARS = 50;
 /** In the usual mix of skilled, family and refugees. */
 const everyone = (thousands: number): Choices => byKind((kind) => thousands * MIX[kind]);
 /** Moves total migration towards the number that keeps the workforce steady, in the usual mix. */
@@ -27,16 +25,18 @@ const followNeed: Governor = (s) => {
 };
 const plans: Record<string, Governor> = {
   "no change": doNothing,
-  "tax down 1%": once({ tax: -1 }), "tax up 1%": once({ tax: 1 }), "tax up 2%": once({ tax: 2 }),
-  "health up, borrowed": once({ health: 1 }), "health up, taxed": once({ health: 1, tax: 1 }), "health cut": once({ health: -1 }),
-  "education up, borrowed": once({ education: 1 }), "education up, taxed": once({ education: 1, tax: 1 }), "education cut": once({ education: -1 }),
-  "building up, borrowed": once({ building: 1 }), "building up, taxed": once({ building: 1, tax: 1 }), "building cut": once({ building: -1 }),
-  "homes up, borrowed": twice({ homes: 0.5 }), "homes up, taxed": twice({ homes: 0.5, tax: 0.5 }),
-  "new industries, borrowed": twice({ industry: 0.5 }), "new industries, taxed": twice({ industry: 0.5, tax: 0.5 }), "industry help cut": once({ industry: -0.5 }),
-  "migration up 50,000": once(everyone(50)), "migration cut 50,000": once(everyone(-50)),
+  "tax down 1%": aimFor({ tax: -1 }), "tax up 1%": aimFor({ tax: 1 }), "tax up 2%": aimFor({ tax: 2 }),
+  "company tax up 1%": aimFor({ companyTax: 1 }), "company tax up 1%, for health": aimFor({ companyTax: 1, health: 1 }), "company tax down 1%": aimFor({ companyTax: -1 }),
+  "everything at once": aimFor({ tax: 2, companyTax: 2, health: 1, education: 1, building: 1, homes: 1 }),
+  "health up, borrowed": aimFor({ health: 1 }), "health up, taxed": aimFor({ health: 1, tax: 1 }), "health cut": aimFor({ health: -1 }),
+  "education up, borrowed": aimFor({ education: 1 }), "education up, taxed": aimFor({ education: 1, tax: 1 }), "education cut": aimFor({ education: -1 }),
+  "building up, borrowed": aimFor({ building: 1 }), "building up, taxed": aimFor({ building: 1, tax: 1 }), "building cut": aimFor({ building: -1 }),
+  "homes up, borrowed": aimFor({ homes: 1 }), "homes up, taxed": aimFor({ homes: 1, tax: 1 }),
+  "new industries, borrowed": aimFor({ industry: 1 }), "new industries, taxed": aimFor({ industry: 1, tax: 1 }), "industry help cut": aimFor({ industry: -0.5 }),
+  "migration up 50,000": aimFor(everyone(50)), "migration cut 50,000": aimFor(everyone(-50)),
   "migration set to the need": followNeed,
-  "skilled up 20,000": twice({ skilled: 10 }), "skilled up 100,000": twice({ skilled: 50 }), "skilled up 100,000, with taxed homes": twice({ skilled: 50, homes: 0.5, tax: 0.5 }), "skilled up 100,000, with taxed building": twice({ skilled: 50, building: 0.5, tax: 0.5 }), "family up 20,000": twice({ family: 10 }), "refugees up 20,000": twice({ refugees: 10 }),
-  "refugees up 20,000, with help": twice({ refugees: 10, support: 10 }), "no refugees": twice({ refugees: -10 }),
+  "skilled up 20,000": aimFor({ skilled: 20 }), "skilled up 100,000": aimFor({ skilled: 100 }), "skilled up 100,000, with taxed homes": aimFor({ skilled: 100, homes: 1, tax: 1 }), "skilled up 100,000, with taxed building": aimFor({ skilled: 100, building: 1, tax: 1 }), "family up 20,000": aimFor({ family: 20 }), "refugees up 20,000": aimFor({ refugees: 20 }),
+  "refugees up 20,000, with help": aimFor({ refugees: 20, support: 20 }), "no refugees": aimFor({ refugees: -20 }),
 };
 
 const versions = (from: number, to: number) => range(from, to).map((i) => {
@@ -61,6 +61,13 @@ console.table(Object.fromEntries(Object.entries(plans).slice(1).map(([name, g]) 
     const a = usual[n - 1]?.state, b = turns[n - 1]?.state;
     return [`year ${n}`, a && b ? ((b.wealth / a.wealth - 1) * 100).toFixed(2) : "broke"];
   })), "people alive at the end (000)": end.year === last.year ? ((total(end.population) - total(last.population)) / 1000).toFixed(0) : "broke" }];
+})));
+
+console.log("Approval among voters out of 100, compared with no change, in the same future");
+console.table(Object.fromEntries(Object.entries(plans).slice(1).map(([name, g]) => {
+  const turns = play(12, typical, dice(seed), g);
+  return [name, { ...Object.fromEntries([1, 2, 3, 5, 10].map((n) => [`year ${n}`, (turns[n - 1].state.politics.approval - usual[n - 1].state.politics.approval).toFixed(1)])),
+    "lowest group in year 1": Object.entries(turns[0].state.politics.groups).sort((a, b) => a[1] - b[1]).slice(0, 1).map(([group, value]) => `${group} ${value.toFixed(0)}`)[0] }];
 })));
 
 const futures = (await Promise.all(parts)).flat();

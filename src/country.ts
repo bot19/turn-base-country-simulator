@@ -1,3 +1,4 @@
+import { getThrough, nextInvestment, nextPolitics, type ApprovalRules, type Politics } from "./approval.ts";
 import { ageSpending, dearerHealth, migrationNeed } from "./ageing.ts";
 import { nextBirthRate, type BirthRateRule } from "./birth-rate.ts";
 import type { PopulationRules } from "./calibrate.ts";
@@ -61,6 +62,9 @@ export type CountryState = Housing & {
   mining: number;
   /** What high (+) or low (-) resource prices do to the budget this year. % of GDP. */
   resourceTax: number;
+  /** % of income gained or lost because businesses invest more or less than at the start. */
+  investment: number;
+  politics: Politics;
   /** Years a newborn can expect to live. */
   lifeExpectancy: number;
   /** The part of that which comes from health spending choices. */
@@ -143,6 +147,7 @@ export type CountryRules = {
   crime: CrimeRules;
   housing: HousingRules;
   industry: IndustryRules;
+  approval: ApprovalRules;
 };
 
 /** Tested: learned from 1991-2010 in the learning countries. See docs/economy-test.md. */
@@ -155,9 +160,9 @@ export const workingAge = (p: BySex) => ((sum(p.female.slice(15, 65)) + sum(p.ma
 const extraWaiting = (s: { population: BySex; waiting: ByKind; usualWaiting: ByKind }) =>
   shareOf(byKind((kind) => s.waiting[kind] - s.usualWaiting[kind]), total(s.population));
 
-/** Moves the country forward one year. Pure: same inputs always give the same result. */
+/** Moves the country forward one year. Pure: same inputs always give the same result. An unpopular government gets only part of `choices` through. */
 export function stepCountry(state: CountryState, outside: Outside, rules: CountryRules, choices: Choices = NO_CHANGE): CountryState {
-  const changes = checkChoices(state.dials, choices);
+  const changes = getThrough(checkChoices(state.dials, choices), state.politics);
   const dials = applyChanges(state.dials, changes);
   const year = state.year + 1;
 
@@ -213,7 +218,10 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     + payEffect(extra, coming, payOf(from, rules.source), total(state.population)) - (waitingNow - waitingBefore);
   const usualGrowth = ((1 + usualPersonGrowth / 100) * (total(population) / total(state.population)) - 1) * 100 - crowdedOut + paidOff;
   const dialChanges = [...state.dialChanges, changes].slice(-POLICY_MEMORY);
-  const growth = usualGrowth + outside.shock.growth + demandGrowth(dialChanges, rules.policies);
+  // Less investment and strikes cost jobs as well as income.
+  const investment = nextInvestment(state.investment, dials.companyTax, rules.policies.companyTaxDamage);
+  const growth = usualGrowth + outside.shock.growth + demandGrowth(dialChanges, rules.policies)
+    + investment - state.investment - rules.approval.strikeCost * state.politics.unrest;
   const personGrowth = ((1 + growth / 100) / (total(population) / total(state.population)) - 1) * 100;
 
   // Growth below the country's own usual pace costs jobs; otherwise unemployment drifts back to normal.
@@ -246,8 +254,10 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     crime, strain: shareOf(waiting, total(population)), housingCost: housing.housingCost,
     works: nextWorks(state.works, dials.building, growth) - worksShared(extraPeople),
   };
+  const politics = nextPolitics(state.politics, changes,
+    { unemployment, incomeGrowth: personGrowth, care: care - state.crowding / 100, housingCost: housing.housingCost, crime }, rules.approval);
   return {
-    ...now, ...housing, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
+    ...now, ...housing, politics, investment, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
     crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works,
     industries, usualMining: state.usualMining, mining: miningShare(state.usualMining, industries, rules.industry), resourceTax,

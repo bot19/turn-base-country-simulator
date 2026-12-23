@@ -51,6 +51,11 @@ export const RANGES = {
   industryGrowth: [0, 0.4, 1.4],
   miningShrink: [0, 0.3, 0.6],
   resourceTaxShare: [0.1, 0.2, 0.35],
+  companyTaxDamage: [0.2, 1, 1.5],
+  reactionSize: [0.5, 1, 1.8],
+  resultSize: [0.4, 1, 1.6],
+  campaignPower: [0, 0.1, 0.3],
+  strikeCost: [0, 0.5, 1.5],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -70,7 +75,7 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   jobs: { perPointOfGrowth: s.joblessPerPoint, recovery: s.jobsRecovery },
   ageCost: s.ageCost, pensionFade: s.pensionFade, healthPriceRise: s.healthPriceRise, debtLeak: s.debtLeak, crisisSpending: s.crisisSpending,
   policies: {
-    taxDamage: s.taxDamage, taxRecovery: s.taxRecovery, spendingBoost: s.spendingBoost, buildingReturn: s.buildingReturn,
+    companyTaxDamage: s.companyTaxDamage, taxDamage: s.taxDamage, taxRecovery: s.taxRecovery, spendingBoost: s.spendingBoost, buildingReturn: s.buildingReturn,
     livesSaved: s.livesSaved, healthReturn: s.healthReturn, schoolYears: s.schoolYears, schoolReturn: s.schoolReturn, newcomerReturn: s.newcomerReturn,
   },
   debtCosts: { interestRate: s.interestRate, riskPremium: s.riskPremium, crowding: s.crowding },
@@ -80,5 +85,6 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   source: { schoolWork: s.schoolWork, schoolPay: s.schoolPay, warCrime: s.warCrime, youthCrime: s.youthCrime },
   housing: { scarcityPrice: s.scarcityPrice, builderSpeed: s.builderSpeed, publicKept: s.publicKept },
   industry: { newIndustries: s.newIndustries, industryGrowth: s.industryGrowth, miningShrink: s.miningShrink, resourceTaxShare: s.resourceTaxShare },
+  approval: { reactionSize: s.reactionSize, resultSize: s.resultSize, campaignPower: s.campaignPower, strikeCost: s.strikeCost },
   crime: { joblessCrime: s.joblessCrime, refugeeCrime: s.refugeeCrime },
 });

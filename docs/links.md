@@ -63,6 +63,14 @@
 | Crime, newcomers yet to settle → happiness | Assumed | See Crime |
 | Income, length of life, jobs, falling income → happiness | Researched | See below. **Real Australian happiness went the other way** |
 
+| Choices → how each group feels | Assumed | See Approval. Size loosely checked against a study of votes |
+| Group sizes | Assumed | See Approval. Partly from official counts |
+| Jobs, income, housing, health care, crime → approval | Assumed | See Approval |
+| Low approval, elections → less can change | Assumed | See Approval |
+| Angry bosses → campaigns → lower approval | Assumed | See Approval. **The 2010 mining tax shows less than the usual story** |
+| Company tax → less investment → income | Researched | See Approval. Treasury modelling, which critics dispute |
+| Strikes and protests → growth | Assumed | See Approval |
+
 ## Uncertain numbers are ranges
 
 Each version of the country draws its own values ([src/versions.ts](../src/versions.ts)). A lesson is worth trusting if it holds in most versions.
@@ -110,6 +118,11 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Yearly growth from a range one standard deviation wider (points) | 0 | 0.4 | 1.4 |
 | Shrinking of mining's share when the range is that much wider (%) | 0 | 26 | 45 |
 | Budget gain or loss for each 1% that resource prices add to or take from the economy (% of GDP) | 0.1 | 0.2 | 0.35 |
+| Income lost in the end per 1% of GDP of extra company tax (%) | 0.2 | 1 | 1.5 |
+| Strength of reactions to choices, where 1 is our typical | 0.5 | 1 | 1.8 |
+| Strength of reactions to how life changes, where 1 is our typical | 0.4 | 1 | 1.6 |
+| Approval points others lose per point of anger among bosses | 0 | 0.1 | 0.3 |
+| Growth lost if everyone who can strike or protest does (points) | 0 | 0.5 | 1.5 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -404,6 +417,30 @@ Only migration above or below the ordinary level counts. The ordinary budget is 
   Really, mines kept producing more as prices fell, so output held up while incomes and tax did not. We do not separate output from income. The published check leaves the crash out.
 - **Left out:** the exchange rate, and factories squeezed during a boom.
 
+## Approval
+
+`choice → each group's gain or loss → approval → how much can change next year` ([src/approval.ts](../src/approval.ts))
+
+| Group | % of adults | Own their home | Can disrupt | Size comes from |
+|---|---|---|---|---|
+| Low-income households, working age | 14 | 40% | yes | Assumed |
+| Private workers | 38.5 | 72% | yes | Everyone left over |
+| Government workers | 11 | 72% | yes | [2.6 million jobs](https://www.abs.gov.au/media-centre/media-releases/public-sector-employment-and-earnings-rise-2024-25), June 2025 (ABS) |
+| Retirees | 19 | 84% | a little | Our estimate, a little under the share of adults over 65 |
+| Small business owners | 6 | 75% | a little | Assumed. There are [1.1 million independent contractors](https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/working-arrangements/aug-2025) (ABS) |
+| Big business bosses | 0.5 | 95% | no, but can campaign and invest less | Assumed |
+| Non-citizens (no vote) | 11 | 30% | yes | [11% in the 2021 census](https://www.menziesrc.org/latest-research/the-primacy-of-citizenship), quoted by a think tank. We did not find the ABS table |
+
+- **Home owners:** retirees from [14% of older households renting](https://www.aihw.gov.au/reports/australias-welfare/home-ownership-and-housing-tenure) (2017-18). The rest are assumed, set so the total matches the [2021 census](https://abs.gov.au/census/find-census-data/quickstats/2021/AUS): 66% of homes owned or being paid off.
+- **Tastes are our judgement:** each group's points for each policy are in `PEOPLE`. Good news counts half as much as bad.
+- **Size check:** a tax rise worth 1% of GDP cuts the leader's party's vote by [about 7%, or 2.6 points](https://www.imf.org/-/media/files/publications/wp/2021/english/wpiea2021121-print-pdf.pdf.md) (IMF working paper; that the 2.6 is per 1% of GDP is our reading of its table). Ours cuts approval by about 7 points, then most of it fades. We assume approval swings more than votes.
+- **Elections:** [the IMF found](https://www.imf.org/en/blogs/articles/2019/10/18/reform-doesnt-have-to-cost-votes/index.md) a major reform just before an election costs about 3 points of the vote, and early ones little. But for tax rises, the paper above found the first year hurts more. We halve what can change in the last year. The size is assumed.
+- **Big business campaigns:** in 2010 mining companies spent [$22 million in six weeks](https://en.wikipedia.org/wiki/2010_Australian_Labor_Party_leadership_spill) against a new mining tax, and the Prime Minister was replaced. But satisfaction with them had [already dropped from 50% to 39%](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2010_Australian_federal_election) in the poll of 30 April to 2 May, before the campaign began in May. It was 36% by the end of May.
+  So the campaign lines up with only about 3 points, and other causes were at work too. Ours costs about 4 points for a tax rise of 1% of GDP.
+- **Company tax and investment:** [Treasury's 2016 modelling](https://treasury.gov.au/sites/default/files/2019-03/160503_Economy-wide-modelling.pdf) has a cut from 30% to 25% lifting GDP by about 1.1% in the long run, and KPMG's 0.8% (read in a search summary, not the paper). Company tax raises roughly 5% of GDP, our estimate from ABS figures, so that cut is worth about 0.9% of GDP: about 1% of income for each 1% of GDP.
+  [Critics](https://australiainstitute.org.au/post/cut-the-company-tax-rate-why-would-you) dispute it, so our low end is 0.2. It takes about 20 years. That is assumed.
+- **Left out:** the media as its own group, young people, farmers, regions, groups changing size as the country ages, skilled migrants leaving over politics, and poverty.
+
 ## Ageing
 
 `fewer births, longer lives → more older people → more pensions, health and aged care → bigger deficit`. Lower income from fewer workers was already modelled.
@@ -491,6 +528,9 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **About half of versions go broke** within 50 years if nobody acts. A real government would react long before then.
 - **Lenders never panic:** interest rises smoothly with debt, then the game ends at 250%. Real lenders can lose confidence suddenly.
 - **Old loans reprice at once:** real governments keep their old, cheaper loans for years.
-- **Tax is one dial:** it does not separate income tax, GST or company tax, or show who pays.
+- **Income tax and GST are one dial:** they hit groups differently, and we do not show who pays.
+- **Unpopular choices are only slower, not stopped.** Approval recovers within about 10 years whatever the choice, and nobody can lose an election yet.
+- **Company tax may look too good.** It cuts debt almost as well as tax on people, but profits may be moved overseas to avoid it. That is not modelled.
+- **Poverty and the gap between rich and poor are missing.** So poverty does not raise crime yet, except through unemployment.
 - **Tax money may last too well:** the IMF paper finds the extra revenue shrinks and is no longer clear after three years. Ours stays.
 - Only Australia can be played so far. Other countries need their own population data.

@@ -1,3 +1,4 @@
+import { newGovernment } from "./approval.ts";
 import { ageSpending, migrationNeed } from "./ageing.ts";
 import { groupOf, loadPanel } from "./birth-rate-panel.ts";
 import { learnRule, recentRates } from "./birth-rate.ts";
@@ -36,11 +37,12 @@ export function australiaRules(settings: Settings = typical, knownTo = 2010): Co
     birthRate: learnRule(births, usable(births, learning, ["wealth"], 1991, 2010), 1991, 2010, { causes: ["wealth"], momentum: true }),
     growth: learnEconomyRule(economy, learning, 1991, 2010, KINDS.growth, ["recent", "workers"]),
     budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, ageCost: 0, pensionFade: 0, healthPriceRise: 0, crisisSpending: 0, 
-    policies: { taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0, schoolYears: 0, schoolReturn: 0, newcomerReturn: 0 },
+    policies: { companyTaxDamage: 0, taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0, schoolYears: 0, schoolReturn: 0, newcomerReturn: 0 },
     debtCosts: { interestRate: 0, riskPremium: 0, crowding: 0 },
     happiness: { incomeJoy: 0, lifeJoy: 0, joblessPain: 0, slumpPain: 0, crimePain: 0, strainPain: 0, housingPain: 0, crowdPain: 0 },
     newcomers: { jobScarcity: 0, supportBoost: 0 }, pull: { jobsPull: 0, incomePull: 0, safetyPull: 0 }, source: { schoolWork: 0, schoolPay: 0, warCrime: 0, youthCrime: 0 }, crime: { joblessCrime: 0, refugeeCrime: 0 }, housing: { scarcityPrice: 0, builderSpeed: 0, publicKept: 0 },
     industry: { newIndustries: 0, industryGrowth: 0, miningShrink: 0, resourceTaxShare: 0 },
+    approval: { reactionSize: 0, resultSize: 0, campaignPower: 0, strikeCost: 0 },
   };
   const population = populationRules.get(knownTo) ?? calibrate(loadHistory("australia"), 1990, knownTo);
   populationRules.set(knownTo, population);
@@ -68,13 +70,17 @@ const RECENT_MIGRATION: Record<number, number> = { 2024: 429_160, 2025: 301_480,
 /** Migration in `year` if nothing unusual happens and no policy changes. */
 export const ordinaryMigration = (year: number) => RECENT_MIGRATION[year] ?? USUAL_MIGRATION;
 
-/** Australia as it really was in `year`. The budget figures need the IMF download. */
-export const australiaIn = (year: number, budget = { balance: real("balance", year), debt: real("debt", year), debtBefore: real("debt", year - 1) }): CountryState => ({
+/** Years between federal elections. */
+const TERM = 3;
+
+/** Australia as it really was in `year`, with a new government. The budget figures need the IMF download. `term` is the years between elections. */
+export const australiaIn = (year: number, budget = { balance: real("balance", year), debt: real("debt", year), debtBefore: real("debt", year - 1) }, term = TERM): CountryState => ({
   year, population: yearOf(loadHistory("australia"), year).population,
   birthRates: recentRates(births, "AUS", year), personGrowth: pastOf(economy, "AUS", KINDS.growth, year)!,
   growth: real("growth", year), wealth: real("wealth", year), unemployment: real("unemployment", year),
   usualUnemployment: mean(range(year - 4, year).map((y) => real("unemployment", y))), crisisCost: 0,
-  dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0, crowding: 0, industries: 0, usualMining: MINING, mining: MINING, resourceTax: 0,
+  dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0, crowding: 0, industries: 0, usualMining: MINING, mining: MINING, resourceTax: 0, investment: 0,
+  politics: newGovernment({ unemployment: real("unemployment", year), incomeGrowth: pastOf(economy, "AUS", KINDS.growth, year)!.at(-1)!, care: 0, housingCost: 1, crime: 1 }, term),
   care: 0, extraYears: 0, lifeExpectancy: lifeExpectancy(yearOf(loadHistory("australia"), year).mortality),
   lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, happiness: HAPPINESS, incomeDrop: 0,
   usualAgeSpending: ageSpending(yearOf(loadHistory("australia"), year).population), ageingCost: 0, pension: 1, healthPrice: 1,
