@@ -4,7 +4,7 @@ A sandbox country, loosely following real-world rules, for an AI to govern one y
 Each system is tested alone against real history before it is linked to others.
 
 **Status:** Australia runs one year at a time with linked systems: population, birth rates, growth, jobs,
-budget, debt, health, education, ageing, housing, industries, crime, happiness, approval, poverty, the wealth gap and state strength. If enough goes wrong at once, society breaks down, and a corrupt state breaks far sooner. Random world events hit it. Tax, company tax, health, education, building, public homes, welfare, help for new industries, corruption and three types of migration can be changed.
+budget, debt, health, education, ageing, housing, industries, crime, happiness, approval, poverty, the wealth gap, state strength and scandals. If enough goes wrong at once, society breaks down, and a corrupt state breaks far sooner. Random world events hit it. Tax, company tax, health, education, building, public homes, welfare, help for new industries, corruption and three types of migration can be changed.
 There is no AI governor yet.
 
 **Goal:** a believable country where choices have sensible consequences. It is not a forecast.
@@ -151,13 +151,15 @@ Sizes are mostly assumed. See [docs/links.md](docs/links.md).
 State strength runs from 0 to 100: honest courts, police and public service that do their job. It starts at 76, Australia's score in the 2025 Corruption Perceptions Index. Corruption is the rest.
 
 - **It creeps down slowly by itself,** by about 10 points in 50 years. Crises, forced cuts and crime wear it down faster. It never heals by itself.
-- **The government chooses** to fight corruption, or to do favours for donors, up to 2 steps either way. Favours make a government a little more popular for as long as they last, and cost it about 8 points of strength in 10 years.
+- **The government chooses** to fight corruption, or to do favours for donors, up to 2 steps either way. Favours make a government a little more popular while they stay hidden, and cost it about 8 points of strength in 10 years.
 - **Fighting corruption can fail.** Each year rolls a number from 0 to 99, and the fight works if it is below `50 + experience/2 - corruption/2`. Experience means experience in catching corruption, and it grows with every year of trying. Australia starts with a 63% chance and reaches about 80% after 20 years. A state like Haiti's starts at about 13%. A failed year costs the same money.
+- **Favours can come out.** One step has about a 15% chance each year in Australia, so a scandal within 5 years is slightly more likely than not. Two steps double the chance and the anger. A scandal costs about 6 points of approval for each step and fades over a few years.
+- **Culture decides how risky that is.** "Speaking up", from 0 to 100, is how much people object to corruption and dare to say so. Australia starts at 75. It follows state strength, but over decades: people get used to corruption, go quiet, and make it safer still.
 - **Below 60 the state starts to lose its grip.** Gangs recruit the poor and jobless, and the same problems do more harm.
 - **The same slump, three countries.** A slump the size of Greece's takes breakdown to 25 in a state as strong as Australia's, 77 in one as weak as Greece's was (36), and 100 in one like Haiti's (16).
 - **Unemployment matters less directly than before.** It does most of its harm by feeding poverty, crime and gangs.
 - **A weak state barely recovers.** Rebuilding takes decades of effort: from 15, fighting corruption as hard as possible reaches about 30 after 50 years with average luck.
-- **In Australia, collapse takes rot first.** Doing nothing never collapses in 100 versions, and reckless borrowing does in 2. With favours for donors, 63 to 91 do.
+- **In Australia, collapse takes rot first.** Doing nothing never collapses in 100 versions, and reckless borrowing does in 2. With favours for donors, 63 to 93 do.
 
 The direction comes from real collapses. Most sizes are assumed. See [docs/links.md](docs/links.md).
 
@@ -190,8 +192,8 @@ after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP
 | More welfare, paid by tax | 89.6 | 86.0 | $118,600 | 11.0% | 50.2 | 62 | 11 | 88 | 72.1 | 64.4 | 49 | 0 |
 | Cut welfare | 89.5 | 86.0 | $127,800 | 13.4% | 52.5 | 63 | 0 | 89 | 73.2 | 65.6 | 8 | 0 |
 | Fight corruption (1 step) | 89.6 | 86.0 | $133,600 | 11.9% | 50.2 | 81 | 4 | 88 | 73.2 | 65.6 | 37 | 0 |
-| Favours for donors (1 step) | 86.4 | 85.8 | $75,200 | 38.1% | 100.0 | 21 | 100 | 84 | 49.2 | 42.3 | 91 | 63 |
-| Favours for donors (2 steps) | 86.5 | 85.5 | $67,200 | 33.2% | 100.0 | 8 | 100 | 82 | 49.9 | 43.0 | 96 | 91 |
+| Favours for donors (1 step) | 86.4 | 85.8 | $75,200 | 38.2% | 100.0 | 21 | 100 | 84 | 49.2 | 42.3 | 91 | 63 |
+| Favours for donors (2 steps) | 86.5 | 85.4 | $67,100 | 35.1% | 100.0 | 8 | 100 | 82 | 49.6 | 42.9 | 96 | 93 |
 | Help new industries, borrowed | 88.1 | 85.9 | $108,600 | 25.6% | 76.1 | 55 | 57 | 86 | 64.0 | 56.3 | 85 | 2 |
 | Help new industries, paid by tax | 89.6 | 86.0 | $129,100 | 12.0% | 51.5 | 62 | 6 | 88 | 72.8 | 65.3 | 41 | 0 |
 | Cut help for industries by 0.5% | 89.6 | 86.0 | $121,600 | 12.0% | 50.5 | 63 | 1 | 88 | 73.2 | 65.6 | 26 | 0 |
@@ -210,7 +212,7 @@ after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP
 - **Doing nothing is no longer safe.** An older population costs more in pensions, health and aged care, and health care itself keeps getting dearer, so 47 of 100 versions go broke within 50 years.
   Raising tax by 1% of GDP cuts that to 8, and by 2% to none. Raising company tax by 1% cuts it to 8.
 - **Going broke is a disaster people live through.** The table shows the middle version after 50 years. When most versions go broke, poverty rises to about 21% to 27% and people lose about 6 to 10 happy years. Even then society rarely collapses completely while the state is honest: in at most 2 of 100 versions here, and 5 with seed 7.
-- **Favours for donors are the worst choice we test,** and they look harmless for decades. Approval is higher, while strength drains away. Fighting corruption still costs little over 50 years, which is probably too kind: nobody fights back except big business.
+- **Favours for donors are the worst choice we test,** and the damage takes decades to show. Scandals make them a gamble for the government, but do not save the country if it keeps going: about as many versions still collapse. Fighting corruption still costs little over 50 years, which is probably too kind: nobody fights back except big business.
 - **Welfare is worth it only if it is paid for.** Paid for by tax, it cuts poverty and crime but leaves happy years about level. Borrowed, it ends with *more* poverty in 49 of 100 versions, because the country goes broke. Cutting it saves the budget, but leaves fewer happy years in 54.
 - **The migration need is a minimum, not a target.** It is the number that keeps the number of people aged 15 to 64 from shrinking: about zero today, 140,000 a year by 2043 and 252,000 by 2063.
   Following it exactly means cutting migration now and raising it too late, and 79 of 100 versions go broke.

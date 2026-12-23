@@ -23,6 +23,7 @@ import {
   USUAL_POVERTY, afterCuts, damageFrom, lend, nextBreakdown, nextDecentIncome, nextWealthGap, payFrom, povertyFrom, pressuresOn, type SocietyRules,
 } from "./society.ts";
 import { gangsFrom, nextSkill, nextStrength, nextUsualStrength, taxLost, type StrengthRules } from "./strength.ts";
+import { exposureChance, nextSpeakingUp, scandalSize, type ScandalRules } from "./scandal.ts";
 import { USUAL_SOURCES, blend, crimeRisk, easeOf, migrantsByAge, payOf, type SourceRules, type Sources } from "./source.ts";
 import { withWar, type WarRefugees } from "./wars.ts";
 import type { Shock } from "./world-events.ts";
@@ -87,6 +88,10 @@ export type CountryState = Housing & {
   cleanUpSkill: number;
   /** This year's fight against corruption, if there was one: its chance out of 100, and 1 if it worked or 0 if it failed. */
   cleanUp?: { chance: number; worked: number };
+  /** How much people object to corruption and dare to say so, out of 100. It follows state strength, over decades. */
+  speakingUp: number;
+  /** This year's favours for donors, if there were any: the chance out of 100 that they came out, and 1 if they did or 0 if not. */
+  scandal?: { chance: number; exposed: number };
   /** Where it would be if only the usual slow creep of corruption had happened. */
   usualStrength: number;
   /** The difference between those two a year earlier. It takes a year to cost income. */
@@ -189,6 +194,7 @@ export type CountryRules = {
   approval: ApprovalRules;
   society: SocietyRules;
   strength: StrengthRules;
+  scandal: ScandalRules;
 };
 
 /** Tested: learned from 1991-2010 in the learning countries. See docs/economy-test.md. */
@@ -212,6 +218,8 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
 
   const chance = chanceOf(state.cleanUpSkill, 100 - state.strength), worked = attempt(chance, outside.rolls?.cleanUp);
   const strength = nextStrength(state.strength, { integrity: dials.integrity, worked, damage, forcedCuts, crime: state.crime }, rules.strength), usualStrength = nextUsualStrength(state.usualStrength, rules.strength);
+
+  const favours = Math.max(-dials.integrity, 0), risk = exposureChance(favours, state, rules.scandal), exposed = attempt(risk, outside.rolls?.scandal);
 
   const care = nextCare(state.care, dials.health);
   const usualMortality = rules.population.mortalityIn(year);
@@ -314,11 +322,12 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     works: nextWorks(state.works, dials.building, growth) - worksShared(extraPeople),
   };
   const politics = nextPolitics(state.politics, changes,
-    { unemployment, incomeGrowth: personGrowth, care: care - state.crowding / 100, housingCost: housing.housingCost, crime, poverty, pay, wealthGap, breakdown, strength }, rules.approval, Math.max(-dials.integrity, 0));
+    { unemployment, incomeGrowth: personGrowth, care: care - state.crowding / 100, housingCost: housing.housingCost, crime, poverty, pay, wealthGap, breakdown, strength }, rules.approval, favours, exposed * scandalSize(favours, state.speakingUp, rules.scandal));
   return {
     ...now, ...housing, politics, investment, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials: chosen, dialChanges, debtBefore: debt,
-    pay, decentIncome, strength, cleanUpSkill: nextSkill(state.cleanUpSkill, dials.integrity), cleanUp: dials.integrity > 0 ? { chance, worked } : undefined, usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
+    pay, decentIncome, strength, cleanUpSkill: nextSkill(state.cleanUpSkill, dials.integrity), cleanUp: dials.integrity > 0 ? { chance, worked } : undefined,
+    speakingUp: nextSpeakingUp(state.speakingUp, strength, rules.scandal), scandal: favours > 0 ? { chance: risk, exposed } : undefined, usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
     crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works,
     industries, usualMining: state.usualMining, mining: miningShare(state.usualMining, industries, rules.industry), resourceTax,
     ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),

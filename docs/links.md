@@ -87,6 +87,8 @@
 | Weaker state, poverty, joblessness → gangs → crime | Assumed | See State strength. Direction from Haiti and Ecuador |
 | Weaker state → same problems do more harm, slower recovery | Assumed | See State strength. Direction from studies of collapse |
 | Favours for donors → approval | Assumed | See State strength |
+| Speaking up, state strength → chance favours come out → approval | Assumed | See Scandals and speaking up. Direction from audits in Brazil |
+| State strength → speaking up | Assumed | See Scandals and speaking up. Judged by eye from seven countries |
 
 ## Uncertain numbers are ranges
 
@@ -163,6 +165,9 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Income lost per 10 points of state strength, beyond the usual creep (%) | 0 | 2 | 8.5 |
 | Tax lost per 10 points of state strength, beyond the usual creep (% of GDP) | 0 | 0.3 | 1 |
 | More crime from gangs with no state control and the usual number of recruits (%, compounding) | 20 | 50 | 100 |
+| Chance that one step of favours comes out in a year, as a share of the usual chance formula | 0.05 | 0.2 | 0.5 |
+| Approval lost by a scandal, for each step of favours (points) | 2 | 6 | 12 |
+| Share of the gap closed each year as people get used to a more or less honest state | 0.01 | 0.03 | 0.06 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -520,7 +525,20 @@ Added after looking at countries that really collapsed. We read most of these so
 - **Clean-ups can fail** ([src/chance.ts](../src/chance.ts)). Chance out of 100 is `50 + experience/2 - corruption/2`, against a roll from 0 to 99. Halving both keeps it between 0 and 100 and makes them count equally; that is a simple choice, not a finding. Only [31 countries clearly cut corruption since 2012](https://transparency.org/en/cpi/2025) (read in a search summary); the rest stalled or got worse.
   Experience starts at 50 for Australia and less for a weaker state. Each step of effort teaches 5% of what is left to learn each year, even when it fails, and favours lose what was known. All assumed.
 - **Luck is shared:** each year's roll comes from that year's world events, scrambled, so every plan faces the same events and the same luck. Checks without world events use average luck: a 60% chance gives 60% of the gain.
-- **Known problems:** fighting corruption still has few enemies, so it may look too good in Australia. In weaker states it may be too slow: with average luck, a state at 36 trying as hard as it can gains about 4 points in 20 years, but Greece really gained 16 in 14. Favours are never exposed, because there are no scandals yet. Corruption lowers happiness only through income, crime and breakdown. The same steps weaken any state by the same amount, whatever its laws or press.
+- **Known problems:** fighting corruption still has few enemies, so it may look too good in Australia. In weaker states it may be too slow: with average luck, a state at 36 trying as hard as it can gains about 4 points in 20 years, but Greece really gained 16 in 14. Corruption lowers happiness only through income, crime and breakdown. The same steps weaken any state by the same amount, whatever its laws or press.
+
+## Scandals and speaking up
+
+`favours × speaking up × honest watchdogs → chance of a scandal → approval` and `state strength → speaking up, over decades` ([src/scandal.ts](../src/scandal.ts))
+
+- **Why a separate number:** state strength is whether watchdogs work; speaking up is whether people object and dare to say so. It is one part of culture. Others can be added when something needs them.
+- **Start:** 75, from Australia's [74.58 in the 2026 World Press Freedom Index](https://rsf.org/en/country/australia). That measures the press, not everyone, so it only stands in for the idea.
+- **Link to state strength:** corruption scores for 2025 (read in a search summary) beside press freedom scores for 2026: [Denmark](https://rsf.org/en/country/denmark) 89 and 88, Australia 76 and 75, [Greece](https://rsf.org/en/country/greece) 50 and 55, [Georgia](https://rsf.org/en/country/georgia) 50 and 41, [Lebanon](https://rsf.org/en/country/lebanon) 23 and 46, [Haiti](https://rsf.org/en/country/haiti) 16 and 50, [Venezuela](https://rsf.org/en/country/venezuela) 10 and 30.
+  We judged by eye that each point of state strength goes with 0.55 of speaking up. [Singapore](https://rsf.org/en/country/singapore) does not fit: 84 and 45. Seven chosen countries are not a proper test, and which causes which is not known.
+- **Chance:** the usual formula, `50 + speaking up/2 - corruption/2`, times 0.2 for each step of favours, because favours are meant to stay hidden. In Australia that is 15% a year. Workplace corruption is usually found within [one](https://assets.kpmg.com/content/dam/kpmg/nz/pdf/2023/11/fraud-week/deep-dive-occupational-fraud.pdf) to [two years](https://www.journalofaccountancy.com/issues/2003/apr/corruptioncausesandcures/), but only counting cases that were found, so ours is lower.
+- **Anger:** studies of scandals mostly find [a few points of the vote](https://ieb.ub.edu/wp-content/uploads/2018/04/2014-IEB-WorkingPaper-27.pdf) lost, some none. In Brazil, published audits hurt corrupt mayors, and [more so where there was local radio](https://www.international.ucla.edu/cisa/article/30551), so a scandal costs more where people speak up. We read these in search summaries.
+- **People used to corruption are not simply fine with it.** The Brazil study says voters disliked corruption but lacked information. So a quiet country is mostly one where less comes out.
+- **Known problems:** a scandal never forces favours to stop, sends anyone to jail or prompts reform. Speaking up does not yet change how much voters reward a clean-up. In Australia whistleblowers often [get no remedy when punished](https://news.griffith.edu.au/2021/11/11/most-deserving-whistleblowers-get-no-protection-new-research-shows/), so 75 may be generous.
 
 ## Ageing
 

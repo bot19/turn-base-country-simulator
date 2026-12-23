@@ -59,11 +59,13 @@ const pressures = (s: CountryState) => pressuresOn({ ...s, approval: s.politics.
 export function whatLedHere(turns: Turn[], start = australiaIn(2023)): { year: number; what: string }[] {
   const found: { year: number; what: string }[] = [], seen = new Set<string>();
   const note = (key: string, year: number, what: string) => { if (!seen.has(key)) { seen.add(key); found.push({ year, what }); } };
+  const scandals = turns.filter((t) => t.state.scandal?.exposed === 1).length;
   for (const { state, events } of turns) {
     const { year } = state;
     for (const name of DIALS) if (Math.abs(state.dials[name]) >= LIMITS[name].perYear / 2 - 1e-9) note(name, year, describe(name, turns.at(-1)!.state.dials) + (name === "integrity" ? cleanUpsIn(turns) : ""));
     for (const e of events) if (e.started === year && VULNERABILITY.AUS.exposure[e.kind] > 0 && e.kind !== "resourceBoom" && e.severity >= SEVERE) note(`${e.kind}${year}`, year, `world event: ${e.kind.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`)}, severity ${e.severity}`);
     if (state.lockedOut === YEARS_REFUSED) note(`default${year}`, year, "broke: lenders refuse, debts go unpaid, spending is cut by force");
+    if (state.scandal?.exposed === 1) note("scandal", year, `scandal: favours for donors come out, ${scandals === 1 ? "the only time" : `the first of ${scandals} times`}`);
     if (state.strength < WEAK) note("weak", year, `the state loses its grip: strength ${state.strength.toFixed(0)}, down from ${start.strength.toFixed(0)}`);
     for (const name of Object.keys(PRESSURES) as (keyof Pressures)[]) if (pressures(state)[name] >= STRONG) note(`worry ${name}`, year, WORRIES[name](state));
   }

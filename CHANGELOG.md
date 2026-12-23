@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.28.0
+
+- Scandals: favours for donors can come out, about 15% a year for one step in Australia. That costs approval, which fades back over a few years.
+- Speaking up: a new trait of the country, from 0 to 100. It is how much people object to corruption and dare to say so. Australia starts at 75. It follows state strength over decades, so corruption slowly makes itself safer.
+- Favours are now a gamble rather than easy popularity. They still ruin the country if a government keeps going.
+- The report card names the first scandal and how many there were. `npm run sandbox -- 7 integrity=-1` shows the chance each year.
+- The 2011-2023 check is unchanged. Sandbox futures differ from 0.27.0 for the same seed, because new uncertain numbers use up dice rolls.
+
 ## 0.27.0
 
 - Dice: fighting corruption can now fail. The chance is `50 + experience/2 - corruption/2`, where experience is in catching corruption and grows with every year of trying.

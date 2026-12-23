@@ -144,9 +144,9 @@ const judge = ({ feels, owners }: Group, now: Results, usedTo: Results) =>
   + GAP_ANGER * (now.wealthGap - usedTo.wealthGap) * 100 + TRUST_IN_STATE * (now.strength - usedTo.strength) + BREAKDOWN_FEAR * (now.breakdown - usedTo.breakdown)
   + (dearerHousing(owners) * Math.log(now.housingCost / usedTo.housingCost) + CRIME_FEAR * Math.log(now.crime / usedTo.crime)) * 100;
 
-/** One year of politics: people react to the changes, bosses campaign if they are angry, and everyone judges the results. `favours` is steps of favours for donors. */
-export function nextPolitics(before: Politics, changes: Dials, now: Results, rules: ApprovalRules, favours = 0): Politics {
-  const reactions = byGroup((g) => before.reactions[g] * (1 - FORGIVING) + rules.reactionSize * reactionTo(PEOPLE[g], changes));
+/** One year of politics: people react to the changes, bosses campaign if they are angry, and everyone judges the results. `favours` is steps of favours for donors, and `scandal` is points lost because they came out. Bosses are not shocked: they were in on it. */
+export function nextPolitics(before: Politics, changes: Dials, now: Results, rules: ApprovalRules, favours = 0, scandal = 0): Politics {
+  const reactions = byGroup((g) => before.reactions[g] * (1 - FORGIVING) + rules.reactionSize * reactionTo(PEOPLE[g], changes) - (g === "bosses" ? 0 : scandal));
   const campaign = rules.campaignPower * Math.max(-reactions.bosses, 0);
   const groups = byGroup((g) => Math.min(Math.max(
     NEUTRAL + reactions[g] + rules.resultSize * judge(PEOPLE[g], now, before.usedTo) - (g === "bosses" ? 0 : campaign) + DONORS_HELP * favours, 0), 100));
