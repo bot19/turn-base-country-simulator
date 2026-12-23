@@ -4,6 +4,7 @@ import type { PopulationRules } from "./calibrate.ts";
 import { lessonsShared, nextCrowding, worksShared } from "./crowding.ts";
 import { extraInterest, nextDebt, type DebtCosts } from "./economy.ts";
 import { nextHappiness, type HappinessRules } from "./happiness.ts";
+import { miningShare, nextIndustries, type IndustryRules } from "./industry.ts";
 import { nextHousing, type Housing, type HousingRules } from "./housing.ts";
 import { mean, sum, total, type BySex } from "./history.ts";
 import { EDUCATION_SPENDING, nextLessons, workersLessons, type Lessons } from "./education.ts";
@@ -52,6 +53,14 @@ export type CountryState = Housing & {
   crowding: number;
   /** Quality of health care, once staff have caught up, compared with the start. See `nextCare`. */
   care: number;
+  /** Range of industries compared with the start. 0 is the same, 1 is one standard deviation between countries wider. */
+  industries: number;
+  /** Mining as a % of the economy at the start. */
+  usualMining: number;
+  /** The same now. The bigger it is, the more resource prices matter. */
+  mining: number;
+  /** What high (+) or low (-) resource prices do to the budget this year. % of GDP. */
+  resourceTax: number;
   /** Years a newborn can expect to live. */
   lifeExpectancy: number;
   /** The part of that which comes from health spending choices. */
@@ -133,6 +142,7 @@ export type CountryRules = {
   source: SourceRules;
   crime: CrimeRules;
   housing: HousingRules;
+  industry: IndustryRules;
 };
 
 /** Tested: learned from 1991-2010 in the learning countries. See docs/economy-test.md. */
@@ -189,6 +199,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const usualWaiting = nextWaiting(state.usualWaiting, usualArrivals, demand);
   const waitingBefore = extraWaiting(state), waitingNow = extraWaiting({ population, waiting, usualWaiting });
 
+  const industries = nextIndustries(state.industries, dials.industry, rules.industry);
   const workers = workingAge(population) - workingAge(state.population);
   const usualPersonGrowth = applyRule(rules.growth, { recent: mean(state.personGrowth), workers });
   // Government borrowing uses up savings that would have built businesses. It is slow, so it costs income but not jobs.
@@ -198,6 +209,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     + rules.policies.healthReturn * (extraYears - state.extraYears)
     + rules.policies.schoolReturn * (schooling - state.schooling)
     + rules.policies.newcomerReturn * extraPeople
+    + rules.industry.industryGrowth * state.industries
     + payEffect(extra, coming, payOf(from, rules.source), total(state.population)) - (waitingNow - waitingBefore);
   const usualGrowth = ((1 + usualPersonGrowth / 100) * (total(population) / total(state.population)) - 1) * 100 - crowdedOut + paidOff;
   const dialChanges = [...state.dialChanges, changes].slice(-POLICY_MEMORY);
@@ -209,16 +221,17 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const jobless = othersJobless + rules.jobs.perPointOfGrowth * (growth - usualGrowth)
     + rules.jobs.recovery * (state.usualUnemployment - othersJobless) + newcomerJobless;
 
-  // Policies, ageing, dearer health care and interest are kept apart, or the budget rule would treat them as passing blips and undo them.
-  const underlying = state.balance + state.crisisCost - budgetEffect(state.dials) + state.newcomerCost + state.ageingCost
+  // Policies, ageing, dearer health care, resource prices and interest are kept apart, or the budget rule would treat them as passing blips and undo them.
+  const underlying = state.balance + state.crisisCost - budgetEffect(state.dials) + state.newcomerCost + state.ageingCost - state.resourceTax
     + dearerHealth(state.healthPrice) + extraInterest(state.debtBefore, rules.debtCosts);
   const crisisCost = Math.max(-outside.shock.budget * rules.crisisSpending, state.crisisCost / 2);
   const newcomerCost = budgetCostOf(waitingNow) + (arrivals.refugees / total(population)) * dials.support;
+  const resourceTax = rules.industry.resourceTaxShare * outside.shock.resources;
   const pension = state.pension * (1 - rules.pensionFade);
   const ageingCost = rules.ageCost * (ageSpending(population, pension) - state.usualAgeSpending);
   const healthPrice = state.healthPrice * (1 + rules.healthPriceRise);
   const balance = underlying + applyRule(rules.budget, { level: underlying, growth, growthBefore: state.growth }) - crisisCost
-    + budgetEffect(dials) - newcomerCost - ageingCost - dearerHealth(healthPrice) - extraInterest(state.debt, rules.debtCosts);
+    + budgetEffect(dials) + resourceTax - newcomerCost - ageingCost - dearerHealth(healthPrice) - extraInterest(state.debt, rules.debtCosts);
 
   const unemployment = Math.min(Math.max(jobless, 0), 100);
   // Crime follows this year's jobs, but refugees who were already here last year.
@@ -237,6 +250,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     ...now, ...housing, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials, dialChanges, debtBefore: state.debt,
     crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works,
+    industries, usualMining: state.usualMining, mining: miningShare(state.usualMining, industries, rules.industry), resourceTax,
     ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),
     unplanned, placesFilled: places > 0 ? skilled / places : 1, waiting, sources, usualWaiting, newcomerJobless, newcomerCost, refugeesBefore: refugeeShare(state),
     care, extraYears, lessons, schooling, usualSchooling: state.usualSchooling,

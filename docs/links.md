@@ -34,6 +34,11 @@
 | Shortage → more building | Assumed | Set to fit one event. See Housing |
 | Public homes → more homes | Researched | See Housing. Half replace private homes |
 | Housing cost → happiness | Assumed | See Housing. Weak evidence |
+| Resource prices → income and jobs | Researched | See Industries and mining. Size checked against the Reserve Bank's study of the mining boom |
+| Resource prices → tax → budget | Researched | See Industries and mining. Scaled up from Treasury's iron ore figures |
+| Range of industries → growth | Assumed | See Industries and mining. **Studied, but across mostly poorer countries, so we use far less** |
+| Help for new industries → wider range | Assumed | See Industries and mining. No study behind the size |
+| Wider range → mining matters less | Assumed | See Industries and mining |
 | Migration → ages → income | Researched | See below. Costs are missing |
 | Migration → income, beyond ages | Assumed | See below. Typical is no effect |
 | Longer lives → income | Assumed | See below. The studies disagree |
@@ -101,6 +106,10 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Refugees add more to crime, for each year younger (%) | 0 | 3 | 5 |
 | Share of people fleeing a faraway war who arrive unplanned (%) | 0 | 0.3 | 0.8 |
 | The same for a war in our region (%) | 0.2 | 1 | 4 |
+| Widening of the range of industries from 1% of GDP a year of help (standard deviations between countries) | 0 | 0.3 | 0.8 |
+| Yearly growth from a range one standard deviation wider (points) | 0 | 0.4 | 1.4 |
+| Shrinking of mining's share when the range is that much wider (%) | 0 | 26 | 45 |
+| Budget gain or loss for each 1% that resource prices add to or take from the economy (% of GDP) | 0.1 | 0.2 | 0.35 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -376,6 +385,25 @@ Only migration above or below the ordinary level counts. The ordinary budget is 
   annoyance than that. Studies of commuting and happiness disagree. It works both ways: more building than needed makes people happier.
 - **Left out:** where people settle. Really most go to a few big cities, so crowding there is worse than the average.
 
+## Industries and mining
+
+`resource prices x mining's share → income, jobs and tax` and `help for new industries → wider range → growth, and less reliance on mining`
+
+- **Reliance on mining:** 9.2% of output, and resources are 59.9% of exports ([Reserve Bank snapshot](https://www.rba.gov.au/education/resources/snapshots/economy-composition-snapshot/), December 2026). A country at 40% is fully exposed. That is assumed.
+- **Length of a swing:** booms last 38 months on average and slumps 52 ([World Bank, April 2025](https://thedocs.worldbank.org/en/doc/1b388949805c9a0ae3736bdacb32ea94-0050012025/related/CMO-April-2025-Special-Focus.pdf), 27 commodities since 1970).
+  Ours run three years up and four down, or the reverse, and end where they began. One starts about every 9 or 10 years; most are small. How often is assumed.
+- **Size:** the Reserve Bank's model has the [last mining boom](https://www.rba.gov.au/publications/rdp/2014/2014-08/agg-res.html) lifting GDP by 6% and cutting unemployment by 1.25 points by 2013. Our boom at severity 200 gives 4% to 8% and 0.8 to 2 points.
+  Theirs built up over about ten years, ours over three.
+- **Tax:** Treasury has a US$10 fall in iron ore costing [$9.8 billion of GDP and $1.8 billion of tax](https://archive.budget.gov.au/2024-25/myefo/download/05_Part_5_WEB.pdf) in the fourth year, about 0.18 for each 1. We assume other resources behave the same.
+- **Range of industries:** Harvard's [Atlas of Economic Complexity](https://growthlab.hks.harvard.edu/files/growthlab/files/atlas_2013_part1.pdf) (box 3.1) links one standard deviation more complexity to 1.4 to 1.9 points more growth a year.
+  That is a pattern across over 100 countries, not proof of cause, and rich Australia grew well with low complexity. So 1.4 is our high end, 0.4 is typical and zero is possible. All are our judgement.
+- **No double counting:** only changes from today's range count, because today's growth already reflects today's industries.
+- **Alongside a world slump:** a resource crash is twice as likely, assumed. Australia's exposure to a financial crisis was set from 2009, which already included a short price fall, so the two together may be a little too harsh
+  (growth 2.2 points lower in the first year, against 1.9 for the crisis alone).
+- **Alarm, not fixed:** adding a crash from 2012 to the 2011-2023 check brings unemployment, budget and debt closer to what happened, but makes the average miss for GDP per person worse ($530 to $870).
+  Really, mines kept producing more as prices fell, so output held up while incomes and tax did not. We do not separate output from income. The published check leaves the crash out.
+- **Left out:** the exchange rate, and factories squeezed during a boom.
+
 ## Ageing
 
 `fewer births, longer lives → more older people → more pensions, health and aged care → bigger deficit`. Lower income from fewer workers was already modelled.
@@ -430,6 +458,8 @@ Points of growth lost or gained, against each country's own earlier average (Wor
 | Pandemic, 2021 | 1.4 / -0.5 | **3.9 / -1.3** | 2.1 / 4.0 |
 | Oil crash, 2016 | 0.0 / 0.0 | -0.6 / -0.8 | -4.3 / -4.2 |
 
+Resource price booms and crashes are in Industries and mining, above.
+
 Exposure and resilience were set by looking at these same events, so a match here shows the numbers are reasonable. It does not test them.
 
 ## Known problems
@@ -438,9 +468,11 @@ Exposure and resilience were set by looking at these same events, so a match her
   There are no home-grown shocks yet, such as a housing crash.
 - **Saudi Arabia in 2009 is too mild** because an oil crash hit at the same time. The dice can combine them; the table does not.
 - **Indonesia recovers from a pandemic too fast.**
+- **A resource crash hits output too hard and income too softly.** See Industries and mining.
+- **Help for new industries may look too good.** It never fails yet: paid for by tax, it leaves nobody poorer after 50 years in any of 100 versions. Dice for this come with the disaster-protection step.
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
 - **Cutting health never lowers income** in any of the 100 versions, because it lowers debt. The cost is shorter lives. An AI told only to maximise income
-  would cut it. Happiness alone mostly misses it (lower in 32 of 100). Happy years catch it more often (lower in 50); many of the rest would go broke without the cut.
+  would cut it. Happiness alone mostly misses it (lower in 31 of 100). Happy years catch it more often (lower in 54); many of the rest would go broke without the cut.
 - **Migration's costs are spread evenly.** Crowding and dearer housing are averages for the whole country, so big cities look better off than they would be.
 - **More building may now look too good.** It raises both income and happiness, and never fails or runs late yet.
 - **Happy years say to take no refugees.** They average over people living here, so they miss what refugees themselves gain: safety, and often their lives.

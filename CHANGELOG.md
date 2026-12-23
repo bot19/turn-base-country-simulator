@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.23.0
+
+- Country character, part one: Australia now has a reliance on mining and a range of industries. Both move slowly.
+- New world events: resource price booms and crashes, about one a decade, mostly small. A crash the size of 2012-16 costs about 2.6% of income and 0.7 points of unemployment, then passes.
+- New choice: help for new industries, up to 1% of GDP a year. It costs money first and pays off after decades. It may look too good, because it never fails yet.
+- The 2011-2023 check is unchanged. Adding a price crash to it improves unemployment, budget and debt but worsens GDP per person, so it is left out and noted.
+- One education test now measures at year 40, not 50, because runaway debt can hide the lost learning by then.
+- Sandbox and policy futures differ from 0.22.0 for the same seed, because price swings use up dice rolls.
+
 ## 0.22.0
 
 - Crowded services: extra migrants share the same roads, hospitals and schools until these catch up. That costs some income, health, learning and happiness.

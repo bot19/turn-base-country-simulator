@@ -21,7 +21,7 @@ test("a turn repeats exactly and leaves the old state alone", () => {
 });
 
 test("weaker growth means more unemployment, a bigger deficit and more debt", () => {
-  const slump = { ...outside, shock: { growth: -5, budget: -5, migration: 1 } };
+  const slump = { ...outside, shock: { growth: -5, budget: -5, migration: 1, resources: 0 } };
   const usual = stepCountry(start, outside, rules), bad = stepCountry(start, slump, rules);
   assert.ok(bad.unemployment > usual.unemployment && bad.balance < usual.balance && bad.debt > usual.debt);
 });

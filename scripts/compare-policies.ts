@@ -32,6 +32,7 @@ const plans: Record<string, Governor> = {
   "education up, borrowed": once({ education: 1 }), "education up, taxed": once({ education: 1, tax: 1 }), "education cut": once({ education: -1 }),
   "building up, borrowed": once({ building: 1 }), "building up, taxed": once({ building: 1, tax: 1 }), "building cut": once({ building: -1 }),
   "homes up, borrowed": twice({ homes: 0.5 }), "homes up, taxed": twice({ homes: 0.5, tax: 0.5 }),
+  "new industries, borrowed": twice({ industry: 0.5 }), "new industries, taxed": twice({ industry: 0.5, tax: 0.5 }), "industry help cut": once({ industry: -0.5 }),
   "migration up 50,000": once(everyone(50)), "migration cut 50,000": once(everyone(-50)),
   "migration set to the need": followNeed,
   "skilled up 20,000": twice({ skilled: 10 }), "skilled up 100,000": twice({ skilled: 50 }), "skilled up 100,000, with taxed homes": twice({ skilled: 50, homes: 0.5, tax: 0.5 }), "skilled up 100,000, with taxed building": twice({ skilled: 50, building: 0.5, tax: 0.5 }), "family up 20,000": twice({ family: 10 }), "refugees up 20,000": twice({ refugees: 10 }),
