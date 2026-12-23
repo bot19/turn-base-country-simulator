@@ -72,6 +72,13 @@ export const RANGES = {
   healSpeed: [0.05, 0.1, 0.2],
   breakdownCost: [10, 20, 35],
   defaultCost: [2, 4, 8],
+  creep: [0, 0.2, 0.7],
+  cleanUp: [0.2, 0.5, 1.2],
+  favourHarm: [0.3, 0.8, 1.5],
+  crisisWear: [0.5, 1, 1.6],
+  corruptionCost: [0, 2, 8.5],
+  taxLeak: [0, 0.3, 1],
+  gangCrime: [20, 50, 100],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -108,4 +115,5 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
     payCurve: s.payCurve, houseGap: s.houseGap, ownerGap: s.ownerGap, povertyDeaths: s.povertyDeaths,
     breakdownForce: s.breakdownForce, healSpeed: s.healSpeed, breakdownCost: s.breakdownCost, defaultCost: s.defaultCost,
   },
+  strength: { creep: s.creep, cleanUp: s.cleanUp, favourHarm: s.favourHarm, crisisWear: s.crisisWear, corruptionCost: s.corruptionCost, taxLeak: s.taxLeak, gangCrime: s.gangCrime },
 });

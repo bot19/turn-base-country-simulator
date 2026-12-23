@@ -72,13 +72,13 @@ export const payEffect = (extra: ByKind, coming: ByKind, pay: ByKind, population
 export const joblessFrom = (share: number) => (share * LOOKING) / WORKFORCE;
 export const budgetCostOf = (share: number) => share * BUDGET_COST;
 
-/** `damage` is from last year's breakdown score: 0 is none, 1 is collapse. */
-type CrimeCauses = { unemployment: number; refugeesWaiting: number; poverty: number; damage: number };
+/** `damage` is from last year's breakdown score: 0 is none, 1 is collapse. `gangs` is the % more crime they add. */
+type CrimeCauses = { unemployment: number; refugeesWaiting: number; poverty: number; damage: number; gangs: number };
 /** Crime per person, where 1 is the starting level, moved by what changed since last year. */
 export const nextCrime = (crime: number, before: CrimeCauses, now: CrimeCauses, rules: CrimeRules) =>
   crime * Math.exp((rules.joblessCrime * (now.unemployment - before.unemployment)
     + rules.refugeeCrime * (now.refugeesWaiting - before.refugeesWaiting)
-    + rules.povertyCrime * Math.log(now.poverty / before.poverty) * 100 + LAWLESS * (now.damage - before.damage)) / 100);
+    + rules.povertyCrime * Math.log(now.poverty / before.poverty) * 100 + LAWLESS * (now.damage - before.damage) + now.gangs - before.gangs) / 100);
 
 /** Crime out of 100: 50 is the level at the start, 100 is twice that. */
 export const crimeScore = (crime: number) => Math.min(crime * 50, 100);

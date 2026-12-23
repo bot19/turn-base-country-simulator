@@ -15,6 +15,7 @@ import { shareOf, usualWaiting } from "./newcomers.ts";
 import { lifeExpectancy } from "./population.ts";
 import { UNTOUCHED } from "./policies.ts";
 import { USUAL_WEALTH_GAP, decentIncomeAt, payFrom, povertyFrom } from "./society.ts";
+import { USUAL_STRENGTH } from "./strength.ts";
 import { USUAL_SOURCES } from "./source.ts";
 import { typical, withSettings, type Settings } from "./versions.ts";
 
@@ -45,6 +46,7 @@ export function australiaRules(settings: Settings = typical, knownTo = 2010): Co
     industry: { newIndustries: 0, industryGrowth: 0, miningShrink: 0, resourceTaxShare: 0 },
     approval: { reactionSize: 0, resultSize: 0, campaignPower: 0, strikeCost: 0 },
     society: { joblessPoverty: 0, incomePoverty: 0, housingPoverty: 0, welfareHelp: 0, welfareIdle: 0, payCurve: 0, houseGap: 0, ownerGap: 0, povertyDeaths: 0, breakdownForce: 0, healSpeed: 0, breakdownCost: 0, defaultCost: 0 },
+    strength: { creep: 0, cleanUp: 0, favourHarm: 0, crisisWear: 0, corruptionCost: 0, taxLeak: 0, gangCrime: 0 },
   };
   const population = populationRules.get(knownTo) ?? calibrate(loadHistory("australia"), 1990, knownTo);
   populationRules.set(knownTo, population);
@@ -90,8 +92,8 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   growth: real("growth", year), wealth: real("wealth", year), unemployment: real("unemployment", year),
   usualUnemployment: usualJobless(year), crisisCost: 0,
   dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0, crowding: 0, industries: 0, usualMining: MINING, mining: MINING, resourceTax: 0, investment: 0,
-  politics: newGovernment({ unemployment: real("unemployment", year), incomeGrowth: pastOf(economy, "AUS", KINDS.growth, year)!.at(-1)!, care: 0, housingCost: 1, crime: 1, breakdown: 0, wealthGap: USUAL_WEALTH_GAP, ...societyIn(year) }, term),
-  ...societyIn(year), wealthGap: USUAL_WEALTH_GAP, decentIncome: decentIncomeAt(real("wealth", year)), breakdown: 0, breakdownBefore: 0, forcedCuts: 0, printed: 0, lockedOut: 0, defaults: 0,
+  politics: newGovernment({ unemployment: real("unemployment", year), incomeGrowth: pastOf(economy, "AUS", KINDS.growth, year)!.at(-1)!, care: 0, housingCost: 1, crime: 1, breakdown: 0, wealthGap: USUAL_WEALTH_GAP, strength: USUAL_STRENGTH, ...societyIn(year) }, term),
+  ...societyIn(year), wealthGap: USUAL_WEALTH_GAP, strength: USUAL_STRENGTH, usualStrength: USUAL_STRENGTH, strengthGapBefore: 0, decentIncome: decentIncomeAt(real("wealth", year)), breakdown: 0, breakdownBefore: 0, forcedCuts: 0, printed: 0, lockedOut: 0, defaults: 0,
   care: 0, extraYears: 0, lifeExpectancy: lifeExpectancy(yearOf(loadHistory("australia"), year).mortality),
   lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, happiness: HAPPINESS, incomeDrop: 0,
   usualAgeSpending: ageSpending(yearOf(loadHistory("australia"), year).population), ageingCost: 0, pension: 1, healthPrice: 1,

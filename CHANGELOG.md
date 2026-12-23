@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.26.0
+
+- State strength: how honest and capable courts, police and the public service are, from 0 to 100. Australia starts at 76. It creeps down slowly, and crises, forced cuts and crime wear it down faster.
+- New choice: fight corruption, or do favours for donors in return for a little popularity.
+- Breakdown now depends on it. The same problems strain a strong state and break a weak one, and a weak one barely recovers. Below 60, gangs recruit the poor and jobless.
+- Unemployment pushes breakdown less directly. It mostly works through poverty, crime and gangs.
+- Collapse in Australia now needs a weakened state: none of 100 versions if nobody acts (was 2), but 63 with favours for donors.
+- The 2011-2023 check is unchanged. Sandbox futures differ from 0.25.0 for the same seed, because new uncertain numbers use up dice rolls.
+
 ## 0.25.0
 
 - Poverty and the wealth gap. Job losses, lower pay and dearer housing raise poverty, which raises crime and lowers health and happiness.

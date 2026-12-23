@@ -4,7 +4,7 @@ A sandbox country, loosely following real-world rules, for an AI to govern one y
 Each system is tested alone against real history before it is linked to others.
 
 **Status:** Australia runs one year at a time with linked systems: population, birth rates, growth, jobs,
-budget, debt, health, education, ageing, housing, industries, crime, happiness, approval, poverty and the wealth gap. If enough goes wrong at once, society breaks down. Random world events hit it. Tax, company tax, health, education, building, public homes, welfare, help for new industries and three types of migration can be changed.
+budget, debt, health, education, ageing, housing, industries, crime, happiness, approval, poverty, the wealth gap and state strength. If enough goes wrong at once, society breaks down, and a corrupt state breaks far sooner. Random world events hit it. Tax, company tax, health, education, building, public homes, welfare, help for new industries, corruption and three types of migration can be changed.
 There is no AI governor yet.
 
 **Goal:** a believable country where choices have sensible consequences. It is not a forecast.
@@ -124,7 +124,7 @@ Seven groups judge the government: low-income households, private workers, gover
 - **Asking for too much shrinks every part of the plan.** A plan worth eight full yearly steps takes 6 years with elections every 3 years, 9 with one every year and 5 with one every 10.
 - **Raising company tax** by 1% of GDP: bosses fall to 10 and campaign, so approval drops about 6 points in the first year, then recovers over about 10. Businesses slowly invest less, which costs about 1% of income in the end, partly offset by lower debt. If the money goes to health, low-income households are happier with the government than before within 5 years.
 - **One big step costs more than several small ones,** and losing something hurts more than gaining it pleases.
-- **The popular choice can be the wrong one.** More health spending on borrowed money is the best-liked choice we test, and 89 of 100 versions go broke.
+- **The popular choice can be the wrong one.** More health spending on borrowed money is the best-liked choice in its first year, and 89 of 100 versions go broke.
 - **Approval mostly just slows a government.** Nobody can vote it out until elections are added, but very low approval helps push society towards breakdown.
 
 The term is a starting setting: `australiaIn(2023, undefined, 4)` gives four years between elections. Group tastes are assumed. See [docs/links.md](docs/links.md).
@@ -137,70 +137,90 @@ The term is a starting setting: `australiaIn(2023, undefined, 4)` gives four yea
 - **Welfare** is a choice, up or down by 3% of GDP. In calm years, 1% of GDP cuts poverty by about 2 points and crime by about 5%. It costs money every year.
 - **The wealth gap** starts at 0.61, where 0 is equal and 1 is one household owning everything. It moves over decades and does a little harm. Few choices shift it much.
 - **Breakdown** runs from 0 (calm) to 100 (collapse). Joblessness, poverty, crime, lost trust and a broke government push it up, and several together push much harder. It rises fast and heals slowly. Above 30 it costs income, lives and safety, and keeps skilled migrants away.
-- **No single problem reaches 100,** but one can set off the others. In a slump the size of Greece's, about a quarter of income, the score peaks at 32. It is 17 with 2% of GDP more welfare and 48 with 2% less.
+- **No single problem reaches 100,** but one can set off the others. In a slump the size of Greece's, about a quarter of income, the score peaks at 25. It is 13 with 2% of GDP more welfare and 32 with 2% less. That is with a state as strong as Australia's: see below.
 - **Going broke no longer ends the game.** Past 250% of GDP, lenders refuse for 8 years, half the debt goes unpaid and up to 8% of GDP of spending is cut by force. Any gap left is filled by printing money, so prices soar and poverty rises.
 - **At 100 the game pauses with a report card,** then can go on. `npm run sandbox` asks in a terminal, and carries on by itself otherwise.
 - **The rating** compares happy years with a government that changed nothing and had the same luck. It counts the 20 years left behind, so living well on borrowed money does not score well. A is 2% better or more, C is about the same, E is over 2% worse.
 
 Sizes are mostly assumed. See [docs/links.md](docs/links.md).
 
-## Policies: tax, health, education, building, homes, welfare, industries and migration
+## State strength: why some countries collapse and others bend
 
-A government can change tax, company tax, health, education, building (roads, rail, public buildings), public homes, welfare, help for new industries, skilled, family and refugee migration, and help for refugees. Every choice
+`favours, long crises, crime → weaker courts and police → gangs, lost tax, less investment → the same problems do far more harm`
+
+State strength runs from 0 to 100: honest courts, police and public service that do their job. It starts at 76, Australia's score in the 2025 Corruption Perceptions Index. Corruption is the rest.
+
+- **It creeps down slowly by itself,** by about 10 points in 50 years. Crises, forced cuts and crime wear it down faster. It never heals by itself.
+- **The government chooses** to fight corruption, or to do favours for donors, up to 2 steps either way. Favours make a government a little more popular for as long as they last, and cost it about 8 points of strength in 10 years.
+- **Below 60 the state starts to lose its grip.** Gangs recruit the poor and jobless, and the same problems do more harm.
+- **The same slump, three countries.** A slump the size of Greece's takes breakdown to 25 in a state as strong as Australia's, 77 in one as weak as Greece's was (36), and 100 in one like Haiti's (16).
+- **Unemployment matters less directly than before.** It does most of its harm by feeding poverty, crime and gangs.
+- **A weak state barely recovers.** Rebuilding takes decades of effort: from 15, fighting corruption as hard as possible reaches about 50 after 50 years.
+- **In Australia, collapse takes rot first.** Doing nothing never collapses in 100 versions, and reckless borrowing does in 2. With favours for donors, 63 to 91 do.
+
+The direction comes from real collapses. Most sizes are assumed. See [docs/links.md](docs/links.md).
+
+## Policies: tax, health, education, building, homes, welfare, corruption, industries and migration
+
+A government can change tax, company tax, health, education, building (roads, rail, public buildings), public homes, welfare, corruption, help for new industries, skilled, family and refugee migration, and help for refugees. Every choice
 can be replayed against the same world events, so the difference comes from the choice and not from luck. Middle of 100 versions
 after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP unless noted. The government keeps asking until all of it gets through, usually in one or two years:
 
-| Choice | Life expectancy | Education /100 | GDP per person | Poverty | Crime /100 | Worst breakdown /100 | Housing cost (start is 100) | Happiness /100 | Happy years | Went broke | Collapsed |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| No change | 89.6 | 86.0 | $120,400 | 12.5% | 51.6 | 11 | 88 | 72.4 | 64.7 | 46 of 100 | 2 |
-| Cut tax | 87.8 | 85.8 | $101,300 | 25.7% | 79.6 | 76 | 86 | 61.0 | 53.3 | 89 | 6 |
-| Raise tax | 89.6 | 86.0 | $128,100 | 11.4% | 49.6 | 0 | 89 | 73.5 | 65.9 | 7 | 0 |
-| Cut company tax | 87.8 | 85.8 | $102,100 | 26.0% | 81.5 | 76 | 86 | 60.6 | 52.9 | 89 | 5 |
-| Raise company tax | 89.6 | 86.0 | $127,400 | 11.4% | 49.6 | 0 | 89 | 73.7 | 66.0 | 8 | 0 |
-| More health, paid by company tax | 89.8 | 86.0 | $117,700 | 13.0% | 52.5 | 14 | 88 | 72.0 | 64.8 | 51 | 2 |
-| More health, borrowed | 88.1 | 85.8 | $99,500 | 24.9% | 80.5 | 76 | 85 | 61.4 | 54.1 | 89 | 8 |
-| More health, paid by tax | 89.8 | 86.0 | $118,900 | 13.0% | 52.5 | 13 | 88 | 71.8 | 64.6 | 51 | 2 |
-| Cut health | 89.2 | 86.0 | $129,100 | 11.4% | 49.6 | 0 | 89 | 73.4 | 65.5 | 4 | 0 |
-| More education, borrowed | 87.9 | 88.0 | $105,200 | 25.0% | 80.5 | 76 | 86 | 61.3 | 53.6 | 88 | 5 |
-| More education, paid by tax | 89.6 | 88.1 | $125,100 | 12.4% | 51.4 | 10 | 88 | 72.4 | 64.9 | 44 | 1 |
-| Cut education | 89.6 | 83.4 | $123,600 | 11.6% | 49.8 | 0 | 88 | 73.4 | 65.8 | 11 | 0 |
-| More building, borrowed | 87.8 | 85.9 | $103,800 | 25.4% | 78.8 | 76 | 86 | 62.8 | 55.0 | 88 | 5 |
-| More building, paid by tax | 89.6 | 86.0 | $124,500 | 12.4% | 51.0 | 10 | 88 | 74.0 | 66.2 | 44 | 1 |
-| Cut building | 89.6 | 86.0 | $125,300 | 11.5% | 49.7 | 0 | 89 | 72.2 | 64.7 | 8 | 0 |
-| More public homes, borrowed | 87.9 | 85.8 | $101,000 | 24.1% | 77.3 | 73 | 81 | 62.0 | 54.3 | 89 | 5 |
-| More public homes, paid by tax | 89.6 | 86.0 | $119,000 | 12.1% | 50.8 | 11 | 83 | 72.2 | 64.6 | 46 | 2 |
-| More welfare, borrowed | 88.2 | 85.8 | $102,500 | 20.1% | 69.6 | 67 | 86 | 65.2 | 57.4 | 89 | 5 |
-| More welfare, paid by tax | 89.6 | 86.0 | $118,600 | 11.0% | 49.3 | 12 | 88 | 72.0 | 64.4 | 49 | 1 |
-| Cut welfare | 89.5 | 86.0 | $128,800 | 13.4% | 52.1 | 0 | 89 | 73.3 | 65.6 | 5 | 0 |
-| Help new industries, borrowed | 88.0 | 85.9 | $107,000 | 24.1% | 74.3 | 71 | 86 | 62.9 | 55.2 | 85 | 5 |
-| Help new industries, paid by tax | 89.6 | 86.0 | $129,200 | 12.0% | 50.2 | 7 | 88 | 72.9 | 65.3 | 41 | 1 |
-| Cut help for industries by 0.5% | 89.6 | 86.0 | $121,700 | 12.0% | 50.2 | 2 | 88 | 73.2 | 65.6 | 26 | 1 |
-| 50,000 more migrants a year, usual mix | 89.5 | 85.9 | $125,200 | 12.2% | 50.8 | 4 | 89 | 72.8 | 65.2 | 37 | 1 |
-| 50,000 fewer migrants a year, usual mix | 89.2 | 86.0 | $114,000 | 16.0% | 59.6 | 34 | 87 | 69.4 | 61.9 | 61 | 2 |
-| Migration set to the need each year | 88.5 | 86.1 | $102,800 | 23.6% | 70.3 | 56 | 88 | 66.6 | 59.1 | 79 | 4 |
-| 20,000 more skilled migrants a year | 89.5 | 86.0 | $123,700 | 12.4% | 50.7 | 7 | 88 | 72.6 | 65.1 | 40 | 1 |
-| 100,000 more skilled migrants a year | 89.5 | 85.8 | $131,100 | 11.8% | 49.9 | 0 | 89 | 73.3 | 65.6 | 17 | 0 |
-| 100,000 more skilled, with public homes paid by tax | 89.5 | 85.8 | $130,500 | 11.2% | 49.1 | 1 | 83 | 73.6 | 65.8 | 17 | 1 |
-| 100,000 more skilled, with building paid by tax | 89.5 | 85.8 | $133,700 | 11.8% | 49.9 | 1 | 89 | 74.7 | 66.9 | 16 | 0 |
-| 20,000 more family migrants a year | 89.5 | 85.9 | $122,400 | 12.6% | 51.4 | 8 | 88 | 72.3 | 64.8 | 43 | 1 |
-| 20,000 more refugees a year | 89.5 | 85.9 | $118,900 | 12.9% | 53.2 | 12 | 88 | 71.8 | 64.1 | 47 | 2 |
-| 20,000 more refugees a year, with help | 89.5 | 85.9 | $121,400 | 12.6% | 52.8 | 10 | 88 | 72.0 | 64.3 | 45 | 2 |
-| No refugees | 89.6 | 86.0 | $122,500 | 12.3% | 50.1 | 11 | 88 | 72.7 | 65.1 | 47 | 1 |
+| Choice | Life expectancy | Education /100 | GDP per person | Poverty | Crime /100 | State strength /100 | Worst breakdown /100 | Housing cost (start is 100) | Happiness /100 | Happy years | Went broke | Collapsed |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| No change | 89.6 | 86.0 | $119,300 | 12.7% | 52.8 | 62 | 10 | 88 | 72.0 | 64.5 | 47 of 100 | 0 |
+| Cut tax | 88.1 | 85.8 | $99,200 | 26.9% | 81.7 | 53 | 63 | 86 | 62.6 | 54.7 | 89 | 2 |
+| Raise tax | 89.6 | 86.0 | $127,800 | 11.4% | 49.8 | 63 | 0 | 89 | 73.5 | 65.8 | 8 | 0 |
+| Cut company tax | 87.9 | 85.8 | $100,000 | 26.9% | 82.7 | 54 | 64 | 86 | 62.2 | 54.6 | 89 | 2 |
+| Raise company tax | 89.6 | 86.0 | $127,200 | 11.4% | 49.8 | 63 | 0 | 89 | 73.6 | 65.9 | 8 | 0 |
+| More health, paid by company tax | 89.8 | 86.0 | $117,600 | 13.1% | 53.1 | 62 | 12 | 88 | 72.0 | 64.7 | 51 | 0 |
+| More health, borrowed | 88.3 | 85.8 | $97,500 | 26.5% | 86.9 | 53 | 64 | 86 | 62.2 | 54.9 | 89 | 2 |
+| More health, paid by tax | 89.8 | 86.0 | $118,100 | 13.0% | 53.1 | 62 | 12 | 88 | 71.8 | 64.6 | 51 | 0 |
+| Cut health | 89.2 | 86.0 | $128,900 | 11.4% | 49.7 | 63 | 0 | 89 | 73.4 | 65.5 | 4 | 0 |
+| More education, borrowed | 87.9 | 88.0 | $102,600 | 25.0% | 80.6 | 54 | 62 | 86 | 62.4 | 54.8 | 88 | 2 |
+| More education, paid by tax | 89.6 | 88.1 | $124,900 | 12.6% | 52.6 | 62 | 9 | 88 | 72.3 | 64.8 | 45 | 0 |
+| Cut education | 89.6 | 83.4 | $123,500 | 11.6% | 49.9 | 63 | 0 | 89 | 73.3 | 65.7 | 11 | 0 |
+| More building, borrowed | 87.9 | 85.8 | $101,500 | 25.6% | 80.3 | 54 | 62 | 86 | 64.3 | 56.4 | 88 | 2 |
+| More building, paid by tax | 89.6 | 86.0 | $123,900 | 12.4% | 52.8 | 62 | 9 | 88 | 73.8 | 65.8 | 45 | 0 |
+| Cut building | 89.6 | 86.0 | $125,300 | 11.5% | 49.8 | 63 | 0 | 89 | 72.2 | 64.7 | 8 | 0 |
+| More public homes, borrowed | 88.2 | 85.8 | $99,900 | 24.6% | 76.9 | 54 | 58 | 81 | 63.7 | 56.2 | 89 | 2 |
+| More public homes, paid by tax | 89.6 | 86.0 | $119,000 | 12.1% | 51.8 | 62 | 10 | 83 | 72.1 | 64.6 | 47 | 0 |
+| More welfare, borrowed | 88.4 | 85.8 | $100,600 | 20.9% | 71.8 | 55 | 52 | 86 | 65.9 | 58.2 | 89 | 2 |
+| More welfare, paid by tax | 89.6 | 86.0 | $118,600 | 11.0% | 50.2 | 62 | 11 | 88 | 72.1 | 64.4 | 49 | 0 |
+| Cut welfare | 89.5 | 86.0 | $127,800 | 13.4% | 52.5 | 63 | 0 | 89 | 73.2 | 65.6 | 8 | 0 |
+| Fight corruption (1 step) | 89.6 | 86.0 | $134,900 | 12.0% | 50.2 | 84 | 3 | 88 | 73.2 | 65.6 | 36 | 0 |
+| Favours for donors (1 step) | 86.4 | 85.8 | $75,200 | 38.1% | 100.0 | 21 | 100 | 84 | 49.2 | 42.3 | 91 | 63 |
+| Favours for donors (2 steps) | 86.5 | 85.5 | $67,200 | 33.2% | 100.0 | 8 | 100 | 82 | 49.9 | 43.0 | 96 | 91 |
+| Help new industries, borrowed | 88.1 | 85.9 | $108,600 | 25.6% | 76.1 | 55 | 57 | 86 | 64.0 | 56.3 | 85 | 2 |
+| Help new industries, paid by tax | 89.6 | 86.0 | $129,100 | 12.0% | 51.5 | 62 | 6 | 88 | 72.8 | 65.3 | 41 | 0 |
+| Cut help for industries by 0.5% | 89.6 | 86.0 | $121,600 | 12.0% | 50.5 | 63 | 1 | 88 | 73.2 | 65.6 | 26 | 0 |
+| 50,000 more migrants a year, usual mix | 89.5 | 85.9 | $124,200 | 12.2% | 51.5 | 62 | 3 | 89 | 72.7 | 65.1 | 37 | 0 |
+| 50,000 fewer migrants a year, usual mix | 89.1 | 86.0 | $113,200 | 20.1% | 62.4 | 60 | 30 | 87 | 69.7 | 62.4 | 61 | 0 |
+| Migration set to the need each year | 88.5 | 86.1 | $103,200 | 24.0% | 70.6 | 57 | 47 | 88 | 66.3 | 58.6 | 79 | 1 |
+| 20,000 more skilled migrants a year | 89.5 | 86.0 | $123,200 | 12.4% | 52.0 | 62 | 6 | 88 | 72.5 | 65.0 | 41 | 0 |
+| 100,000 more skilled migrants a year | 89.5 | 85.8 | $131,100 | 11.9% | 50.1 | 63 | 0 | 89 | 73.2 | 65.6 | 17 | 0 |
+| 100,000 more skilled, with public homes paid by tax | 89.5 | 85.8 | $130,400 | 11.2% | 49.2 | 63 | 1 | 84 | 73.5 | 65.8 | 17 | 0 |
+| 100,000 more skilled, with building paid by tax | 89.5 | 85.8 | $133,500 | 11.8% | 50.1 | 63 | 1 | 89 | 74.6 | 66.8 | 16 | 0 |
+| 20,000 more family migrants a year | 89.5 | 85.9 | $122,300 | 12.6% | 52.4 | 62 | 8 | 88 | 72.3 | 64.8 | 43 | 0 |
+| 20,000 more refugees a year | 89.5 | 85.9 | $118,100 | 13.2% | 55.1 | 61 | 10 | 88 | 71.6 | 64.1 | 47 | 0 |
+| 20,000 more refugees a year, with help | 89.5 | 85.9 | $120,700 | 12.7% | 53.7 | 62 | 9 | 88 | 72.2 | 64.4 | 45 | 0 |
+| No refugees | 89.6 | 86.0 | $121,200 | 12.5% | 50.9 | 62 | 10 | 88 | 72.5 | 64.8 | 47 | 0 |
 
-- **Doing nothing is no longer safe.** An older population costs more in pensions, health and aged care, and health care itself keeps getting dearer, so 46 of 100 versions go broke within 50 years.
-  Raising tax by 1% of GDP cuts that to 7, and by 2% to none. Raising company tax by 1% cuts it to 8.
-- **Going broke is a disaster people live through.** The table shows the middle version after 50 years. When most versions go broke, poverty rises to about 20% to 26% and people lose about 7 to 12 happy years. Even then society rarely collapses completely: in at most 8 of 100 versions here, and 18 with seed 7.
-- **Welfare is worth it only if it is paid for.** Paid for by tax, it cuts poverty and crime but leaves happy years about level. Borrowed, it ends with *more* poverty in 49 of 100 versions, because the country goes broke. Cutting it saves the budget, but leaves fewer happy years in 56.
+- **Doing nothing is no longer safe.** An older population costs more in pensions, health and aged care, and health care itself keeps getting dearer, so 47 of 100 versions go broke within 50 years.
+  Raising tax by 1% of GDP cuts that to 8, and by 2% to none. Raising company tax by 1% cuts it to 8.
+- **Going broke is a disaster people live through.** The table shows the middle version after 50 years. When most versions go broke, poverty rises to about 21% to 27% and people lose about 6 to 10 happy years. Even then society rarely collapses completely while the state is honest: in at most 2 of 100 versions here, and 5 with seed 7.
+- **Favours for donors are the worst choice we test,** and they look harmless for decades. Approval is higher, while strength drains away. Fighting corruption looks almost free, which is probably too kind: nobody fights back except big business.
+- **Welfare is worth it only if it is paid for.** Paid for by tax, it cuts poverty and crime but leaves happy years about level. Borrowed, it ends with *more* poverty in 49 of 100 versions, because the country goes broke. Cutting it saves the budget, but leaves fewer happy years in 54.
 - **The migration need is a minimum, not a target.** It is the number that keeps the number of people aged 15 to 64 from shrinking: about zero today, 140,000 a year by 2043 and 252,000 by 2063.
   Following it exactly means cutting migration now and raising it too late, and 79 of 100 versions go broke.
 - Borrowing helps at first and hurts later. Building pays off if it is paid for.
 - **Cutting health makes the country richer but costs lives.** Cutting 1% takes about five months off the average life.
 - **Happy years** are length x quality of life: 80 years at 70 out of 100 is 56 happy years. They catch what income and happiness alone miss.
-  Cutting health leaves people poorer in only 1 of the 100 versions, but with fewer happy years in 61. Most of the rest are versions that would otherwise go broke.
+  Cutting health leaves people poorer in only 1 of the 100 versions, but with fewer happy years in 58. Most of the rest are versions that would otherwise go broke.
 - **Education is slow.** In one typical future, more education paid for by tax lowers income for over 10 years, then lifts it by about 0.7% after 25, once
   the children taught have become workers. Cutting it looks nearly free for 10 years.
-- **Who migrates matters.** 20,000 more skilled migrants a year lower income in 5 of the 100 versions. The same number of refugees lowers it in 96 of 100 (by about 1%), and raises
-  crime by about 3% after 50 years. Helping refugees settle shrinks both effects.
+- **Who migrates matters.** 20,000 more skilled migrants a year lower income in 5 of the 100 versions. The same number of refugees lowers it in 98 of 100 (by about 1%), and raises
+  crime by about 4% after 50 years. Helping refugees settle shrinks both effects.
 - **Offering places is not the same as filling them.** Skilled people choose where to go. Australia fills its places unless jobs are scarce, so its results barely move.
   The same offer from a country with India's income would fill about 6% of them.
 - **Where refugees come from matters.** Over 20 calm years, 20,000 more refugees a year raise crime by about 2%. If all refugees fled a long war (younger, little schooling) it is about 4%,
@@ -210,7 +230,7 @@ after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP
   Spending 1% of GDP a year on public homes makes it 4% to 5% cheaper, enough to cancel that.
 - **Housing gets cheaper on its own later** (about 11% by 2073 in the middle version), because ageing slows the growth in adults. This is a result of our assumptions, not a forecast.
 - **Growth in people needs growth in services.** Extra migrants share the same roads, hospitals and schools until these catch up. 100,000 more a year in the usual mix makes people about 3% richer after 50 calm years, but slightly less happy throughout.
-  For 100,000 more skilled migrants, happy years fall in 43 of the 100 versions. Adding 1% of GDP of building, paid for by tax, cuts that to 4.
+  For 100,000 more skilled migrants, happy years fall in 41 of the 100 versions. Adding 1% of GDP of building, paid for by tax, cuts that to 3.
 - **What refugees gain is not counted,** so happy years favour taking none. That is a gap in the goal, not a finding.
 - The direction of each link is built in, so these runs show the size of
   the trade-offs and do not prove them.

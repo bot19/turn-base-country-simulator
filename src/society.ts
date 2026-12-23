@@ -1,4 +1,5 @@
 import { sum } from "./history.ts";
+import { brittleness, healingPower } from "./strength.ts";
 import { applyChanges, UNTOUCHED, type Dials } from "./policies.ts";
 
 /** % of people who cannot afford a decent life when jobs, incomes and housing are as usual. About one in eight. */
@@ -71,7 +72,8 @@ export const nextWealthGap = (gap: number, now: { housingCost: number; pay: numb
 
 /** What strains society. Each starts to push at `from`, slowly, and pushes fully at `to`. Weights are shares of a full breakdown. Assumed. */
 export const PRESSURES = {
-  joblessness: { from: 8, to: 25, weight: 0.35 },
+  /** Mostly does its harm by feeding poverty, crime and gangs. */
+  joblessness: { from: 8, to: 25, weight: 0.2 },
   poverty: { from: 16, to: 35, weight: 0.25 },
   crime: { from: 1.15, to: 1.8, weight: 0.2 },
   /** Approval, so lower is worse. */
@@ -97,12 +99,12 @@ export const pressuresOn = (now: { unemployment: number; poverty: number; crime:
 const TOGETHER = 1.2;
 /** Share of the way up the score moves each year. Trust breaks faster than it heals. */
 const BREAK_SPEED = 0.5;
-/** Where the score is heading. It can point past 100, which only means it gets there sooner. */
-export const breakdownTarget = (pressures: Pressures, rules: SocietyRules) =>
-  100 * rules.breakdownForce * sum(Object.entries(PRESSURES).map(([name, { weight }]) => weight * pressures[name as keyof Pressures])) ** TOGETHER;
-export function nextBreakdown(score: number, pressures: Pressures, rules: SocietyRules): number {
-  const target = breakdownTarget(pressures, rules);
-  return Math.min(Math.max(score + (target > score ? BREAK_SPEED : rules.healSpeed) * (target - score), 0), 100);
+/** Where the score is heading. The same problems hit a weak state harder. It can point past 100, which only means it gets there sooner. */
+export const breakdownTarget = (pressures: Pressures, strength: number, rules: SocietyRules) =>
+  100 * brittleness(strength) * rules.breakdownForce * sum(Object.entries(PRESSURES).map(([name, { weight }]) => weight * pressures[name as keyof Pressures])) ** TOGETHER;
+export function nextBreakdown(score: number, pressures: Pressures, strength: number, rules: SocietyRules): number {
+  const target = breakdownTarget(pressures, strength, rules);
+  return Math.min(Math.max(score + (target > score ? BREAK_SPEED : rules.healSpeed * healingPower(strength)) * (target - score), 0), 100);
 }
 /** The score at which society has collapsed. */
 export const COLLAPSE = 100;

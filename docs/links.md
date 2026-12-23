@@ -80,6 +80,12 @@
 | Several problems at once → breakdown | Assumed | See Poverty and breakdown. No study gives a threshold |
 | Breakdown → income, deaths, crime, skilled migrants | Assumed | See Poverty and breakdown |
 | Broke government → lost income, forced cuts | Assumed | See Poverty and breakdown. Loss checked against a study of defaults |
+| Time, favours, crises, crime → weaker state | Assumed | See State strength. Checked against how real scores moved |
+| Weaker state → less income | Assumed | See State strength. **Studied, but we use about a quarter of the size** |
+| Weaker state → lost tax | Assumed | See State strength. Direction from Georgia and Lebanon |
+| Weaker state, poverty, joblessness → gangs → crime | Assumed | See State strength. Direction from Haiti and Ecuador |
+| Weaker state → same problems do more harm, slower recovery | Assumed | See State strength. Direction from studies of collapse |
+| Favours for donors → approval | Assumed | See State strength |
 
 ## Uncertain numbers are ranges
 
@@ -149,6 +155,13 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Share of the way down the breakdown score moves each year | 0.05 | 0.1 | 0.2 |
 | Income lost in a complete breakdown (%) | 10 | 20 | 35 |
 | Income lost when a government stops paying its debts (%) | 2 | 4 | 8 |
+| State strength lost each year by itself (points) | 0 | 0.2 | 0.7 |
+| State strength won each year per step of fighting corruption (points) | 0.2 | 0.5 | 1.2 |
+| State strength lost each year per step of favours for donors (points) | 0.3 | 0.8 | 1.5 |
+| How hard crises wear the state down, where 1 is our typical | 0.5 | 1 | 1.6 |
+| Income lost per 10 points of state strength, beyond the usual creep (%) | 0 | 2 | 8.5 |
+| Tax lost per 10 points of state strength, beyond the usual creep (% of GDP) | 0 | 0.3 | 1 |
+| More crime from gangs with no state control and the usual number of recruits (%, compounding) | 20 | 50 | 100 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -479,12 +492,31 @@ Only migration above or below the ordinary level counts. The ordinary budget is 
 - **Wealth gap to happiness:** a [review of 39 studies](https://eprints.whiterose.ac.uk/id/eprint/123755/), on income rather than wealth, calls the link weak and complex. So it is small.
 - **No threshold for collapse:** we looked for a study saying 10% to 20% unemployment makes collapse likely, and found none. More unemployment went with [more unrest in Europe outside former Communist countries](https://ojs.hse.ru/index.php/ecsoc/article/view/7674).
   [Spain passed 27%](https://theworld.org/stories/2016/07/30/spains-unemployment-hits-record-27-percent-amid-double-dip-recession) without collapsing. So the score needs several problems at once. Every weight in `PRESSURES` is our judgement.
-- **Checked against Greece:** a slump that costs about 27% of income gives a score of 32, or 48 with welfare cut by 2% of GDP. Greece had mass protests but its state survived. Our unemployment reaches only 14%; theirs passed 27%.
+- **Checked against Greece:** a slump that costs about 27% of income gives a score of 25 with Australia's state strength, or 77 with Greece's. Greece had mass protests but its state survived. Our unemployment reaches only 14%; theirs passed 27%.
 - **Going broke:** [a 2024 study](https://www.nber.org/system/files/working_papers/w32600/w32600.pdf) finds income per person 8.5% behind similar countries within three years of a default, and nearly 20% after ten (search summary only). In one typical future ours falls about 10% in three years, before counting the growth it missed.
   The 8 years without lenders, the half of debt written off and the limit on cuts are assumed. A gap that cuts leave is printed, and each 1% of GDP printed pushes living costs 2% ahead of incomes. That size is assumed too.
-- **Two missing pieces, found by a check:** cutting tax by 6% of GDP for 50 years left the score near 45. People had got used to riots, and a broke government could still borrow. Now they do not and it cannot, and the score peaks near 87. It rarely reaches 100, because that also needs mass unemployment.
+- **Two missing pieces, found by a check:** cutting tax by 6% of GDP for 50 years left the score near 45. People had got used to riots, and a broke government could still borrow. Now they do not and it cannot. Since state strength was added, the same plan collapses in 3 of 6 typical futures.
 - **Deaths in a breakdown:** Russians' life expectancy fell [from 70 to 65](https://pubmed.ncbi.nlm.nih.gov/9508159/) in the early 1990s, partly from alcohol. Ours adds 30% to death rates at 100. Assumed.
 - **Grades** are set by our judgement, from how much typical choices change happy years.
+
+## State strength
+
+`favours, crises, crime, time → state strength → gangs, tax, income, and how hard every problem hits` ([src/strength.ts](../src/strength.ts))
+
+Added after looking at countries that really collapsed. We read most of these sources in summaries only.
+
+- **What the cases share is who controls the state, not one bad number.** In Haiti, politicians used gangs as cheap muscle, the police were too weak, and [the gangs outgrew the politicians](https://www.pbs.org/newshour/world/why-is-haiti-so-chaotic-leaders-used-street-gangs-to-gain-power-then-the-gangs-got-stronger). In Venezuela the courts [lost their independence in 2004](https://www.hrw.org/world-report/2019/country-chapters/venezuela),
+  long before [living standards fell 74%](https://www.economicsobservatory.com/why-did-venezuelas-economy-collapse). The World Bank blames Lebanon's depression on [an elite that captured the state](https://www.worldbank.org/en/news/press-release/2022/01/24/lebanon-s-crisis-great-denial-in-the-deliberate-depression).
+- **Studies agree that politics matters most.** [A study of 1955-2003](https://journalistsresource.org/politics-and-government/global-model-for-forecasting-political-instability/) predicted instability with about 80% accuracy. Half-democracies split into hostile camps were most at risk, and most economic measures added little. So the weight on joblessness fell from 0.35 to 0.2.
+  [A study of 15 collapses](https://link.springer.com/article/10.1007/s12286-020-00450-9) found no single cause, but several combinations that led there. Hostile camps, armed groups and neighbours at war are not modelled.
+- **Start and creep:** Australia scored 85 in 2012 (search summary only) and [76 in 2025](https://tradingeconomics.com/australia/corruption-index) in the Corruption Perceptions Index, a fall of 0.7 a year. It has risen a little since a low of 73 in 2021. That is our high end, because the index measures opinion and some of the fall may be noise. It stands in for courts and police too, which it only partly measures.
+- **Usual creep is not charged.** Past growth and debt were learned from years when it was already happening. Our first attempt charged it again: 70 of 100 versions went broke if nobody acted, against 47 now, and 27 collapsed.
+- **Crises:** Greece scored [34 in 2011 and 50 in 2025](https://tradingeconomics.com/greece/corruption-index), and 36 in 2012 (search summary only), so even a huge slump need not ruin a state, and reform can come out of one. Venezuela slid [from 18 to 13 in 2018-2023](https://www.statista.com/statistics/811741/venezuela-corruption-perception-index). Our first attempt wore states down about twice as fast, which neither supports.
+- **Income:** [a study of 175 countries](https://econpapers.repec.org/RePEc:ces:ifowps:_309) finds income 17% lower for a typical gap between countries, which we take as about 20 points, or 8.5% per 10. That is our high end. The effect was strongest in autocracies, and poverty can also cause corruption, so our typical is 2%.
+- **Tax:** Georgia's tax take rose from [about 14% of GDP](https://ieg.worldbankgroup.org/node/3723) after it cleaned up; how far differs between sources. Lebanon's fell [to 6.6%](https://www.worldbank.org/en/news/press-release/2022/01/24/lebanon-s-crisis-great-denial-in-the-deliberate-depression).
+- **Gangs:** killings in Ecuador went from 13.7 per 100,000 people in 2021 [to about 45 in 2023](https://www.hrw.org/world-report/2024/country-chapters/ecuador), with gangs running riot in prisons the state did not control. Ours can multiply crime by about 2.7 at typical strength, before poverty and breakdown add more. Our first attempt had no upper limit and reached 20 times.
+- **Slow recovery:** poor failing states wait [about 54 years](https://gsdrc.org/document-library/what-are-the-preconditions-for-turnarounds-in-failing-states/) for a turnaround, on average. Georgia shows it can be faster.
+- **Known problems:** fighting corruption never fails and has few enemies, so it looks too good. Favours are never exposed, because there are no scandals yet. Corruption lowers happiness only through income, crime and breakdown. The same steps weaken any state by the same amount, whatever its laws or press.
 
 ## Ageing
 

@@ -43,7 +43,7 @@ test("the same number of refugees costs more after a long war than a sudden one"
 test("each trait does its own job", () => {
   const usual = run()[20], change = (trait: Partial<Source>) => run({ ...USUAL_SOURCES.refugees, ...trait })[20];
   assert.ok(change({ war: 1 }).crime > usual.crime);
-  assert.equal(change({ war: 1 }).waiting.refugees, usual.waiting.refugees);
+  assert.ok(Math.abs(change({ war: 1 }).waiting.refugees / usual.waiting.refugees - 1) < 1e-6); // more crime wears the state down a hair
   assert.ok(change({ schooling: 5 }).waiting.refugees > usual.waiting.refugees);
   assert.ok(change({ schooling: 5 }).wealth < usual.wealth);
   assert.ok(change({ younger: 8 }).crime > usual.crime);

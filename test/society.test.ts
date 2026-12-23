@@ -10,6 +10,7 @@ import { ORDINARY, aimFor, collapsesIn, doNothing, hasCollapsed, play, type Gove
 import {
   COLLAPSE, PRESSURES, USUAL_POVERTY, afterCuts, breakdownTarget, damageFrom, decentIncomeAt, lend, nextBreakdown, nextDecentIncome, payFrom, povertyFrom, type Pressures,
 } from "../src/society.ts";
+import { USUAL_STRENGTH } from "../src/strength.ts";
 import { typical } from "../src/versions.ts";
 import { CALM, dice } from "../src/world-events.ts";
 
@@ -64,20 +65,26 @@ test("low-income households like welfare more than bosses do", () => {
 });
 
 const NONE = Object.fromEntries(Object.keys(PRESSURES).map((name) => [name, 0])) as Pressures;
-const heading = (...full: (keyof Pressures)[]) => breakdownTarget({ ...NONE, ...Object.fromEntries(full.map((name) => [name, 1])) }, society);
+const WEAK = 15;
+const heading = (strength: number, ...full: (keyof Pressures)[]) => breakdownTarget({ ...NONE, ...Object.fromEntries(full.map((name) => [name, 1])) }, strength, society);
 test("no single problem can bring society down, but any can start to push", () => {
-  for (const name of Object.keys(PRESSURES) as (keyof Pressures)[]) assert.ok(heading(name) > 0 && heading(name) * 1.3 < 50, `${name}: ${heading(name)}`);
+  for (const name of Object.keys(PRESSURES) as (keyof Pressures)[]) assert.ok(heading(USUAL_STRENGTH, name) > 0 && heading(WEAK, name) * 1.3 < 50, `${name}: ${heading(WEAK, name)}`);
 });
 test("problems together do more harm than the same ones apart, and several mean collapse", () => {
-  assert.ok(heading("joblessness", "poverty") > heading("joblessness") + heading("poverty"));
-  assert.ok(heading("joblessness", "poverty", "crime") < COLLAPSE);
-  assert.ok(heading("joblessness", "poverty", "crime", "distrust", "broke") > COLLAPSE);
+  assert.ok(heading(WEAK, "joblessness", "poverty") > heading(WEAK, "joblessness") + heading(WEAK, "poverty"));
+  assert.ok(heading(WEAK, "joblessness", "poverty") < COLLAPSE);
+  assert.ok(heading(WEAK, "joblessness", "poverty", "crime", "distrust") > COLLAPSE);
+});
+test("a strong state bends where a weak one breaks", () => {
+  const worst = Object.keys(PRESSURES) as (keyof Pressures)[];
+  assert.ok(heading(USUAL_STRENGTH, ...worst) <= COLLAPSE + 1 && heading(WEAK, ...worst) > 1.5 * COLLAPSE, `${heading(USUAL_STRENGTH, ...worst)}`);
 });
 test("society breaks quickly and heals slowly", () => {
   const worst = { joblessness: 1, poverty: 1, crime: 1, distrust: 1, broke: 1, wealthGap: 1 };
-  const [up, down] = [nextBreakdown(50, worst, society) - 50, 50 - nextBreakdown(50, NONE, society)];
+  const [up, down] = [nextBreakdown(50, worst, USUAL_STRENGTH, society) - 50, 50 - nextBreakdown(50, NONE, USUAL_STRENGTH, society)];
   assert.ok(up > 3 * down && down > 0);
-  assert.equal(nextBreakdown(99, worst, society), 100);
+  assert.equal(nextBreakdown(99, worst, WEAK, society), 100);
+  assert.ok(50 - nextBreakdown(50, NONE, WEAK, society) < down / 3, "a weak state barely heals");
 });
 test("ordinary grumbling does no harm", () => assert.ok(damageFrom(30) === 0 && damageFrom(65) === 0.5 && damageFrom(100) === 1));
 test("a breakdown costs income, jobs, lives, safety and happiness, and drives skilled people away", () => {
@@ -125,8 +132,8 @@ test("a slump the size of Greece's strains society without bringing it down, and
   assert.ok(worst[0] < 60 && worst[0] > worst[1] + 5 && worst[1] > worst[2] + 5, `${worst}`);
 });
 
-/** A country with every problem at once, facing nothing worse than bad luck. */
-const crisis: CountryState = { ...start, debt: 260, debtBefore: 240, balance: -20, unemployment: 25, crime: 1.7, breakdown: 80, breakdownBefore: 70 };
+/** A weak country with every problem at once, facing nothing worse than bad luck. */
+const crisis: CountryState = { ...start, debt: 260, debtBefore: 240, balance: -20, unemployment: 25, crime: 1.7, strength: 30, usualStrength: 30, breakdown: 80, breakdownBefore: 70 };
 const spiral = play(20, typical, dice(1), doNothing, crisis);
 test("many problems at once can bring society down, and the game goes on", () => {
   assert.ok(hasCollapsed(spiral) && spiral.length === 20);

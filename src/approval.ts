@@ -24,32 +24,32 @@ type Group = {
 export const PEOPLE: Record<keyof ByGroup, Group> = {
   lowIncome: {
     size: 14, votes: true, owners: 0.4, disruption: 1, feels: { unemployment: -2, growth: 1, care: 0.4, poverty: -2, pay: 0.5 },
-    likes: { tax: -8, companyTax: 6, health: 12, education: 8, building: 4, industry: 0, skilled: -4, family: -2, refugees: -3, support: -1, welfare: 14 },
+    likes: { tax: -8, companyTax: 6, health: 12, education: 8, building: 4, industry: 0, skilled: -4, family: -2, refugees: -3, support: -1, welfare: 14, integrity: 2 },
   },
   workers: {
     size: 38.5, votes: true, owners: 0.72, disruption: 1, feels: { unemployment: -2, growth: 1, care: 0.2, poverty: -0.3, pay: 0.5 },
-    likes: { tax: -14, companyTax: 2, health: 6, education: 8, building: 6, industry: 2, skilled: -4, family: -2, refugees: -2, support: -1, welfare: -1 },
+    likes: { tax: -14, companyTax: 2, health: 6, education: 8, building: 6, industry: 2, skilled: -4, family: -2, refugees: -2, support: -1, welfare: -1, integrity: 3 },
   },
   publicStaff: {
     size: 11, votes: true, owners: 0.72, disruption: 1, feels: { unemployment: -1, growth: 0.7, care: 0.3, poverty: -0.3, pay: 0.2 },
-    likes: { tax: -12, companyTax: 4, health: 14, education: 14, building: 4, industry: 1, skilled: -1, family: 0, refugees: 0, support: 1, welfare: 4 },
+    likes: { tax: -12, companyTax: 4, health: 14, education: 14, building: 4, industry: 1, skilled: -1, family: 0, refugees: 0, support: 1, welfare: 4, integrity: 1 },
   },
   retirees: {
     size: 19, votes: true, owners: 0.84, disruption: 0.2, feels: { unemployment: -0.5, growth: 0.5, care: 0.6, poverty: -0.3, pay: 0 },
-    likes: { tax: -8, companyTax: -2, health: 16, education: 0, building: 2, industry: 0, skilled: -3, family: -2, refugees: -3, support: -1, welfare: 1 },
+    likes: { tax: -8, companyTax: -2, health: 16, education: 0, building: 2, industry: 0, skilled: -3, family: -2, refugees: -3, support: -1, welfare: 1, integrity: 3 },
   },
   smallBusiness: {
     size: 6, votes: true, owners: 0.75, disruption: 0.2, feels: { unemployment: -2, growth: 1.5, care: 0.2, poverty: -0.3, pay: 0 },
-    likes: { tax: -16, companyTax: -4, health: 2, education: 2, building: 8, industry: 2, skilled: 3, family: 0, refugees: 0, support: 0, welfare: -4 },
+    likes: { tax: -16, companyTax: -4, health: 2, education: 2, building: 8, industry: 2, skilled: 3, family: 0, refugees: 0, support: 0, welfare: -4, integrity: 2 },
   },
   // Their power is campaigning and investing less, not striking.
   bosses: {
     size: 0.5, votes: true, owners: 0.95, disruption: 0, feels: { unemployment: -1, growth: 1.5, care: 0, poverty: 0, pay: -0.2 },
-    likes: { tax: -12, companyTax: -40, health: 0, education: 2, building: 8, industry: 8, skilled: 8, family: 2, refugees: 0, support: 0, welfare: -4 },
+    likes: { tax: -12, companyTax: -40, health: 0, education: 2, building: 8, industry: 8, skilled: 8, family: 2, refugees: 0, support: 0, welfare: -4, integrity: -12 },
   },
   nonCitizens: {
     size: 11, votes: false, owners: 0.3, disruption: 1, feels: { unemployment: -3, growth: 1, care: 0.2, poverty: -1, pay: 0.5 },
-    likes: { tax: -10, companyTax: 0, health: 4, education: 4, building: 4, industry: 0, skilled: 6, family: 14, refugees: 8, support: 6, welfare: 3 },
+    likes: { tax: -10, companyTax: 0, health: 4, education: 4, building: 4, industry: 0, skilled: 6, family: 14, refugees: 8, support: 6, welfare: 3, integrity: 1 },
   },
 };
 /** Cheaper housing helps renters and costs owners. Points for a full step of public homes, and for housing 1% dearer than people are used to. */
@@ -57,6 +57,8 @@ const homesTaste = (owners: number) => 10 * (1 - owners) - 3 * owners;
 const dearerHousing = (owners: number) => -0.4 * (1 - owners) + 0.15 * owners;
 /** Points for crime 1% higher than people are used to. */
 const CRIME_FEAR = -0.1;
+/** Points for a state 1 point weaker or stronger than people are used to. */
+const TRUST_IN_STATE = 0.5;
 /** Points for a wealth gap 0.01 wider, and for a breakdown score 1 higher, than people are used to. */
 const GAP_ANGER = -0.5, BREAKDOWN_FEAR = -0.3;
 
@@ -72,7 +74,7 @@ export type ApprovalRules = {
 };
 
 /** What people judge a government on, once its choices have had time to work. */
-export type Results = { unemployment: number; incomeGrowth: number; care: number; housingCost: number; crime: number; poverty: number; pay: number; wealthGap: number; breakdown: number };
+export type Results = { unemployment: number; incomeGrowth: number; care: number; housingCost: number; crime: number; poverty: number; pay: number; wealthGap: number; breakdown: number; strength: number };
 
 export type Politics = {
   /** Approval out of 100 in each group. */
@@ -97,6 +99,8 @@ export type Politics = {
 const NEUTRAL = 50;
 /** Share of a reaction forgotten each year, and of the way people get used to a new normal. Assumed. */
 const FORGIVING = 0.35, GETTING_USED = 0.25;
+/** Points every group gains for each step of favours, for as long as they last: donors pay for campaigns and friendly media. Assumed. */
+const DONORS_HELP = 5;
 /** Good news counts for less than bad news. */
 const GOOD_NEWS = 0.5;
 /** Points every group loses for one full step of change, whatever it is. It grows with the square, so two steps at once cost four times as much. */
@@ -137,22 +141,22 @@ const reactionTo = (group: Group, changes: Dials) => {
 const judge = ({ feels, owners }: Group, now: Results, usedTo: Results) =>
   feels.unemployment * (now.unemployment - usedTo.unemployment) + feels.growth * (now.incomeGrowth - usedTo.incomeGrowth)
   + feels.care * (now.care - usedTo.care) * 100 + feels.poverty * (now.poverty - usedTo.poverty) + feels.pay * (now.pay - usedTo.pay)
-  + GAP_ANGER * (now.wealthGap - usedTo.wealthGap) * 100 + BREAKDOWN_FEAR * (now.breakdown - usedTo.breakdown)
+  + GAP_ANGER * (now.wealthGap - usedTo.wealthGap) * 100 + TRUST_IN_STATE * (now.strength - usedTo.strength) + BREAKDOWN_FEAR * (now.breakdown - usedTo.breakdown)
   + (dearerHousing(owners) * Math.log(now.housingCost / usedTo.housingCost) + CRIME_FEAR * Math.log(now.crime / usedTo.crime)) * 100;
 
-/** One year of politics: people react to the changes, bosses campaign if they are angry, and everyone judges the results. */
-export function nextPolitics(before: Politics, changes: Dials, now: Results, rules: ApprovalRules): Politics {
+/** One year of politics: people react to the changes, bosses campaign if they are angry, and everyone judges the results. `favours` is steps of favours for donors. */
+export function nextPolitics(before: Politics, changes: Dials, now: Results, rules: ApprovalRules, favours = 0): Politics {
   const reactions = byGroup((g) => before.reactions[g] * (1 - FORGIVING) + rules.reactionSize * reactionTo(PEOPLE[g], changes));
   const campaign = rules.campaignPower * Math.max(-reactions.bosses, 0);
   const groups = byGroup((g) => Math.min(Math.max(
-    NEUTRAL + reactions[g] + rules.resultSize * judge(PEOPLE[g], now, before.usedTo) - (g === "bosses" ? 0 : campaign), 0), 100));
+    NEUTRAL + reactions[g] + rules.resultSize * judge(PEOPLE[g], now, before.usedTo) - (g === "bosses" ? 0 : campaign) + DONORS_HELP * favours, 0), 100));
   const voters = GROUPS.filter((g) => PEOPLE[g].votes);
   const drift = (name: keyof Results) => before.usedTo[name] + GETTING_USED * (now[name] - before.usedTo[name]);
   return {
     groups, reactions, campaign,
     approval: sum(voters.map((g) => PEOPLE[g].size * groups[g])) / sum(voters.map((g) => PEOPLE[g].size)),
     usedTo: { unemployment: drift("unemployment"), incomeGrowth: drift("incomeGrowth"), care: drift("care"), housingCost: drift("housingCost"), crime: drift("crime"),
-      poverty: drift("poverty"), pay: drift("pay"), wealthGap: drift("wealthGap"),
+      poverty: drift("poverty"), pay: drift("pay"), wealthGap: drift("wealthGap"), strength: drift("strength"),
       breakdown: before.usedTo.breakdown }, // nobody gets used to riots
     unrest: sum(GROUPS.map((g) => PEOPLE[g].size * PEOPLE[g].disruption * Math.max(1 - groups[g] / PATIENCE, 0))) / sum(GROUPS.map((g) => PEOPLE[g].size * PEOPLE[g].disruption)),
     term: before.term, served: (before.served + 1) % before.term,

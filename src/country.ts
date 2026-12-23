@@ -21,6 +21,7 @@ import {
 import {
   USUAL_POVERTY, afterCuts, damageFrom, lend, nextBreakdown, nextDecentIncome, nextWealthGap, payFrom, povertyFrom, pressuresOn, type SocietyRules,
 } from "./society.ts";
+import { gangsFrom, nextStrength, nextUsualStrength, taxLost, type StrengthRules } from "./strength.ts";
 import { USUAL_SOURCES, blend, crimeRisk, easeOf, migrantsByAge, payOf, type SourceRules, type Sources } from "./source.ts";
 import { withWar, type WarRefugees } from "./wars.ts";
 import type { Shock } from "./world-events.ts";
@@ -79,6 +80,12 @@ export type CountryState = Housing & {
   decentIncome: number;
   /** How unevenly wealth is shared: 0 is equal, 1 is one household owning everything. */
   wealthGap: number;
+  /** How well courts, police and the public service work, and how honest they are, out of 100. */
+  strength: number;
+  /** Where it would be if only the usual slow creep of corruption had happened. */
+  usualStrength: number;
+  /** The difference between those two a year earlier. It takes a year to cost income. */
+  strengthGapBefore: number;
   /** 0 is calm, 100 is collapse. */
   breakdown: number;
   /** The same a year earlier. Its harm takes a year. */
@@ -175,6 +182,7 @@ export type CountryRules = {
   industry: IndustryRules;
   approval: ApprovalRules;
   society: SocietyRules;
+  strength: StrengthRules;
 };
 
 /** Tested: learned from 1991-2010 in the learning countries. See docs/economy-test.md. */
@@ -195,6 +203,8 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const dialsBefore = afterCuts(state.dials, state.forcedCuts), dials = afterCuts(chosen, forcedCuts), changes = changesBetween(dialsBefore, dials);
   const damage = damageFrom(state.breakdown), damageBefore = damageFrom(state.breakdownBefore);
   const year = state.year + 1;
+
+  const strength = nextStrength(state.strength, { integrity: dials.integrity, damage, forcedCuts, crime: state.crime }, rules.strength), usualStrength = nextUsualStrength(state.usualStrength, rules.strength);
 
   const care = nextCare(state.care, dials.health);
   const usualMortality = rules.population.mortalityIn(year);
@@ -247,6 +257,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     + rules.policies.schoolReturn * (schooling - state.schooling)
     + rules.policies.newcomerReturn * extraPeople
     + rules.industry.industryGrowth * state.industries
+    + (rules.strength.corruptionCost * (state.strength - state.usualStrength - state.strengthGapBefore)) / 10
     + payEffect(extra, coming, payOf(from, rules.source), total(state.population)) - (waitingNow - waitingBefore);
   const usualGrowth = ((1 + usualPersonGrowth / 100) * (total(population) / total(state.population)) - 1) * 100 - crowdedOut + paidOff;
   const dialChanges = [...state.dialChanges, changes].slice(-POLICY_MEMORY);
@@ -262,9 +273,9 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const jobless = othersJobless + rules.jobs.perPointOfGrowth * (growth - usualGrowth)
     + rules.jobs.recovery * (state.usualUnemployment + rules.society.welfareIdle * dials.welfare - othersJobless) + newcomerJobless;
 
-  // Policies, ageing, dearer health care, resource prices and interest are kept apart, or the budget rule would treat them as passing blips and undo them.
+  // Policies, ageing, dearer health care, resource prices, lost tax and interest are kept apart, or the budget rule would treat them as passing blips and undo them.
   const underlying = state.balance + state.crisisCost - budgetEffect(dialsBefore) + state.newcomerCost + state.ageingCost - state.resourceTax
-    + dearerHealth(state.healthPrice) + extraInterest(state.debtBefore, rules.debtCosts);
+    + dearerHealth(state.healthPrice) + taxLost(state, rules.strength) + extraInterest(state.debtBefore, rules.debtCosts);
   const crisisCost = Math.max(-outside.shock.budget * rules.crisisSpending, state.crisisCost / 2);
   const newcomerCost = budgetCostOf(waitingNow) + (arrivals.refugees / total(population)) * dials.support;
   const resourceTax = rules.industry.resourceTaxShare * outside.shock.resources;
@@ -272,7 +283,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const ageingCost = rules.ageCost * (ageSpending(population, pension) - state.usualAgeSpending);
   const healthPrice = state.healthPrice * (1 + rules.healthPriceRise);
   const balance = underlying + applyRule(rules.budget, { level: underlying, growth, growthBefore: state.growth }) - crisisCost
-    + budgetEffect(dials) + resourceTax - newcomerCost - ageingCost - dearerHealth(healthPrice) - extraInterest(debt, rules.debtCosts);
+    + budgetEffect(dials) + resourceTax - newcomerCost - ageingCost - dearerHealth(healthPrice) - taxLost({ strength, usualStrength }, rules.strength) - extraInterest(debt, rules.debtCosts);
 
   const unemployment = Math.min(Math.max(jobless, 0), 100);
   const housing = nextHousing(state, state.population, population, total(population), dials.homes, rules.housing);
@@ -284,11 +295,11 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const wealthGap = nextWealthGap(state.wealthGap, { housingCost: housing.housingCost, pay, companyTax: dials.companyTax }, rules.society);
   // Crime follows this year's jobs and poverty, but refugees who were already here last year.
   const refugeeShare = (s: CountryState) => (s.waiting.refugees / total(s.population)) * 100 * crimeRisk(s.sources.refugees, rules.source);
-  const crime = nextCrime(state.crime, { unemployment: state.unemployment, refugeesWaiting: state.refugeesBefore, poverty: state.poverty, damage: damageBefore },
-    { unemployment, refugeesWaiting: refugeeShare(state), poverty, damage }, rules.crime);
+  const crime = nextCrime(state.crime, { unemployment: state.unemployment, refugeesWaiting: state.refugeesBefore, poverty: state.poverty, damage: damageBefore, gangs: gangsFrom(state, rules.strength) },
+    { unemployment, refugeesWaiting: refugeeShare(state), poverty, damage, gangs: gangsFrom({ strength, poverty, unemployment }, rules.strength) }, rules.crime);
   const debtNow = nextDebt(debt, balance + printed, growth, outside.prices, rules.debtLeak);
   const breakdown = nextBreakdown(state.breakdown,
-    pressuresOn({ unemployment, poverty, crime, approval: state.politics.approval, debt: debtNow, lockedOut, wealthGap }), rules.society);
+    pressuresOn({ unemployment, poverty, crime, approval: state.politics.approval, debt: debtNow, lockedOut, wealthGap }), strength, rules.society);
   const now = {
     wealth, lifeExpectancy: lives, poverty, wealthGap, breakdown,
     unemployment, incomeDrop: Math.max(-personGrowth, 0),
@@ -296,11 +307,11 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     works: nextWorks(state.works, dials.building, growth) - worksShared(extraPeople),
   };
   const politics = nextPolitics(state.politics, changes,
-    { unemployment, incomeGrowth: personGrowth, care: care - state.crowding / 100, housingCost: housing.housingCost, crime, poverty, pay, wealthGap, breakdown }, rules.approval);
+    { unemployment, incomeGrowth: personGrowth, care: care - state.crowding / 100, housingCost: housing.housingCost, crime, poverty, pay, wealthGap, breakdown, strength }, rules.approval, Math.max(-dials.integrity, 0));
   return {
     ...now, ...housing, politics, investment, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials: chosen, dialChanges, debtBefore: debt,
-    pay, decentIncome, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
+    pay, decentIncome, strength, usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
     crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works,
     industries, usualMining: state.usualMining, mining: miningShare(state.usualMining, industries, rules.industry), resourceTax,
     ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),

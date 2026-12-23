@@ -51,10 +51,12 @@ const WORRIES: Record<keyof Pressures, (s: CountryState) => string> = {
 const STRONG = 0.4;
 /** World events at least this severe are worth reporting, if they hurt this country at all. */
 const SEVERE = 50;
+/** Below this, the state is losing its grip, which is worth reporting. */
+const WEAK = 50;
 const pressures = (s: CountryState) => pressuresOn({ ...s, approval: s.politics.approval });
 
 /** What happened along the way, in order: big choices, world shocks, each problem as it turned serious, and going broke. */
-export function whatLedHere(turns: Turn[]): { year: number; what: string }[] {
+export function whatLedHere(turns: Turn[], start = australiaIn(2023)): { year: number; what: string }[] {
   const found: { year: number; what: string }[] = [], seen = new Set<string>();
   const note = (key: string, year: number, what: string) => { if (!seen.has(key)) { seen.add(key); found.push({ year, what }); } };
   for (const { state, events } of turns) {
@@ -62,19 +64,21 @@ export function whatLedHere(turns: Turn[]): { year: number; what: string }[] {
     for (const name of DIALS) if (Math.abs(state.dials[name]) >= LIMITS[name].perYear / 2 - 1e-9) note(name, year, describe(name, turns.at(-1)!.state.dials));
     for (const e of events) if (e.started === year && VULNERABILITY.AUS.exposure[e.kind] > 0 && e.kind !== "resourceBoom" && e.severity >= SEVERE) note(`${e.kind}${year}`, year, `world event: ${e.kind.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`)}, severity ${e.severity}`);
     if (state.lockedOut === YEARS_REFUSED) note(`default${year}`, year, "broke: lenders refuse, debts go unpaid, spending is cut by force");
+    if (state.strength < WEAK) note("weak", year, `the state loses its grip: strength ${state.strength.toFixed(0)}, down from ${start.strength.toFixed(0)}`);
     for (const name of Object.keys(PRESSURES) as (keyof Pressures)[]) if (pressures(state)[name] >= STRONG) note(`worry ${name}`, year, WORRIES[name](state));
   }
   return found;
 }
-const describe = (name: keyof Dials, dials: Dials) =>
-  `government starts moving ${name}, now ${Math.abs(dials[name]).toFixed(1)}${LIMITS[name].unit} ${dials[name] < 0 ? "below" : "above"} the start`;
+const describe = (name: keyof Dials, dials: Dials) => name === "integrity"
+  ? `government starts ${dials.integrity < 0 ? "doing favours for donors" : "fighting corruption"}, now ${Math.abs(dials.integrity).toFixed(1)} of ${LIMITS.integrity.total} steps`
+  : `government starts moving ${name}, now ${Math.abs(dials[name]).toFixed(1)}${LIMITS[name].unit} ${dials[name] < 0 ? "below" : "above"} the start`;
 
 /** The report card shown when society collapses, or when the game ends. */
 export function reportCard(turns: Turn[], settings: Settings = typical, start = australiaIn(2023)): string {
   const { state } = turns.at(-1)!, { grade, gain } = rate(turns, settings, start), down = state.breakdown >= COLLAPSE;
   return [
     `${down ? "SOCIETY HAS COLLAPSED" : "HOW YOU GOVERNED"}: ${state.year}, year ${turns.length}`, "",
-    "What led here", ...whatLedHere(turns).map(({ year, what }) => `  ${year}  ${what}`), "",
+    "What led here", ...whatLedHere(turns, start).map(({ year, what }) => `  ${year}  ${what}`), "",
     `Your rating: ${grade}. People had ${Math.abs(gain).toFixed(1)}% ${gain < 0 ? "fewer" : "more"} happy years than if you had changed nothing,`,
     `counting the ${LEGACY} years you leave behind.`,
   ].join("\n");
