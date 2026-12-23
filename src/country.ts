@@ -23,7 +23,7 @@ import {
   USUAL_POVERTY, afterCuts, damageFrom, lend, nextBreakdown, nextDecentIncome, nextWealthGap, payFrom, povertyFrom, pressuresOn, type SocietyRules,
 } from "./society.ts";
 import { gangsFrom, nextSkill, nextStrength, nextUsualStrength, taxLost, type StrengthRules } from "./strength.ts";
-import { exposureChance, nextSpeakingUp, scandalSize, type ScandalRules } from "./scandal.ts";
+import { favoursLeft, nextSpeakingUp, prideIn, scandalFrom, scandalSize, type Scandal, type ScandalRules } from "./scandal.ts";
 import { USUAL_SOURCES, blend, crimeRisk, easeOf, migrantsByAge, payOf, type SourceRules, type Sources } from "./source.ts";
 import { withWar, type WarRefugees } from "./wars.ts";
 import type { Shock } from "./world-events.ts";
@@ -90,8 +90,12 @@ export type CountryState = Housing & {
   cleanUp?: { chance: number; worked: number };
   /** How much people object to corruption and dare to say so, out of 100. It follows state strength, over decades. */
   speakingUp: number;
-  /** This year's favours for donors, if there were any: the chance out of 100 that they came out, and 1 if they did or 0 if not. */
-  scandal?: { chance: number; exposed: number };
+  /** What came of this year's favours for donors, if there were any. */
+  scandal?: Scandal;
+  /** Scandals people still hold against the leader. They fade. */
+  recentScandals: number;
+  /** Years left in which a new leader is watched too closely to do favours. Asking for them changes nothing. */
+  watched: number;
   /** Where it would be if only the usual slow creep of corruption had happened. */
   usualStrength: number;
   /** The difference between those two a year earlier. It takes a year to cost income. */
@@ -210,6 +214,8 @@ const extraWaiting = (s: { population: BySex; waiting: ByKind; usualWaiting: ByK
 /** Moves the country forward one year. Pure: same inputs always give the same result. An unpopular government gets only part of `choices` through. */
 export function stepCountry(state: CountryState, outside: Outside, rules: CountryRules, choices: Choices = NO_CHANGE): CountryState {
   const chosen = applyChanges(state.dials, getThrough(checkChoices(state.dials, choices), state.politics));
+  // After a scandal some favours stop, whatever the government wants. It can start again later.
+  chosen.integrity = Math.max(chosen.integrity, 0 - favoursLeft({ favours: Math.max(-state.dials.integrity, 0), stopped: state.scandal?.stopped ?? 0, watched: state.watched }));
   const { defaults, lockedOut, forcedCuts, debt } = lend(state);
   // What really happens is what was chosen, less any cuts lenders force.
   const dialsBefore = afterCuts(state.dials, state.forcedCuts), dials = afterCuts(chosen, forcedCuts), changes = changesBetween(dialsBefore, dials);
@@ -217,9 +223,8 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const year = state.year + 1;
 
   const chance = chanceOf(state.cleanUpSkill, 100 - state.strength), worked = attempt(chance, outside.rolls?.cleanUp);
-  const strength = nextStrength(state.strength, { integrity: dials.integrity, worked, damage, forcedCuts, crime: state.crime }, rules.strength), usualStrength = nextUsualStrength(state.usualStrength, rules.strength);
-
-  const favours = Math.max(-dials.integrity, 0), risk = exposureChance(favours, state, rules.scandal), exposed = attempt(risk, outside.rolls?.scandal);
+  const favours = Math.max(-dials.integrity, 0), { recentScandals, watched, ...scandal } = scandalFrom(favours, state, rules.scandal, outside.rolls);
+  const strength = nextStrength(Math.min(state.strength + rules.scandal.jailLesson * scandal.jailed, 100), { integrity: dials.integrity, worked, damage, forcedCuts, crime: state.crime }, rules.strength), usualStrength = nextUsualStrength(state.usualStrength, rules.strength);
 
   const care = nextCare(state.care, dials.health);
   const usualMortality = rules.population.mortalityIn(year);
@@ -322,12 +327,13 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     works: nextWorks(state.works, dials.building, growth) - worksShared(extraPeople),
   };
   const politics = nextPolitics(state.politics, changes,
-    { unemployment, incomeGrowth: personGrowth, care: care - state.crowding / 100, housingCost: housing.housingCost, crime, poverty, pay, wealthGap, breakdown, strength }, rules.approval, favours, exposed * scandalSize(favours, state.speakingUp, rules.scandal));
+    { unemployment, incomeGrowth: personGrowth, care: care - state.crowding / 100, housingCost: housing.housingCost, crime, poverty, pay, wealthGap, breakdown, strength }, rules.approval, favours,
+    scandal.exposed * scandalSize(favours, state.speakingUp, rules.scandal) - worked * prideIn(Math.max(dials.integrity, 0), state.speakingUp, rules.scandal));
   return {
     ...now, ...housing, politics, investment, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials: chosen, dialChanges, debtBefore: debt,
     pay, decentIncome, strength, cleanUpSkill: nextSkill(state.cleanUpSkill, dials.integrity), cleanUp: dials.integrity > 0 ? { chance, worked } : undefined,
-    speakingUp: nextSpeakingUp(state.speakingUp, strength, rules.scandal), scandal: favours > 0 ? { chance: risk, exposed } : undefined, usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
+    speakingUp: nextSpeakingUp(state.speakingUp, strength, rules.scandal), scandal: favours > 0 ? scandal : undefined, recentScandals, watched: Math.max(watched, state.watched - 1, 0), usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
     crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works,
     industries, usualMining: state.usualMining, mining: miningShare(state.usualMining, industries, rules.industry), resourceTax,
     ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),

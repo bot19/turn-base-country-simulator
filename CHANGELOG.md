@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.29.0
+
+- Scandals now have consequences. Some favours stop, and the leader can be forced out or jailed. A second scandal soon after the first is far more dangerous than one alone.
+- It depends on courts that work and people who speak up. In a corrupt state, usually nothing happens.
+- After a leader falls the game goes on under the next one, who is watched too closely to do favours for up to 5 years. Asking for them then changes nothing.
+- Voters reward a clean-up that works, more so where people speak up.
+- With constant favours for donors, 55 of 100 versions of Australia collapse (was 63).
+- The report card says when leaders fell. The 2011-2023 check is unchanged. Sandbox futures differ from 0.28.0 for the same seed, because new uncertain numbers use up dice rolls.
+
 ## 0.28.0
 
 - Scandals: favours for donors can come out, about 15% a year for one step in Australia. That costs approval, which fades back over a few years.
