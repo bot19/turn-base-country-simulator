@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.30.1
+
+- Added a [roadmap](docs/roadmap.md): what is still to be done, in order, with the pandemic design agreed so far. `AGENTS.md` and the README point to it. No change to the simulator.
+
 ## 0.30.0
 
 - A scandal now lands on the governor or on a minister. Bigger favours and repeated scandals reach the governor more often.
