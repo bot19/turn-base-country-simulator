@@ -5,6 +5,7 @@
 import { closeSync, openSync, readSync } from "node:fs";
 import { isatty } from "node:tty";
 import { workingAgePerOlder } from "../src/ageing.ts";
+import type { Attempt } from "../src/chance.ts";
 import { happinessScore } from "../src/happiness.ts";
 import { range, total } from "../src/history.ts";
 import { aimFor, doNothing, hasCollapsed, play, wasForcedOut, wentBroke, type OnCollapse } from "../src/sandbox.ts";
@@ -38,13 +39,16 @@ const pause: OnCollapse = (turns) => {
   closeSync(keyboard);
   return answer.startsWith("n") ? "end" : "continue";
 };
+const tried = (t?: Attempt) => (t ? `${t.worked ? "worked" : "failed"} (${t.chance.toFixed(0)}%)` : "");
 const turns = play(YEARS, typical, dice(seed), govern, undefined, pause);
 console.log(`One future (seed ${seed}): years when something started or a pandemic killed, and every tenth year`);
 console.table(Object.fromEntries(turns.filter((t) => t.state.year % 10 === 0 || t.events.some((e) => e.started === t.state.year) || t.state.scandal?.forcedOut || t.state.pandemic).map(({ state: s, events }) => [s.year, {
   "new events (severity)": events.filter((e) => e.started === s.year).map((e) => `${e.near ? "nearby " : ""}${e.kind} ${e.severity}`).join(", "),
   ...(turns.some((t) => t.state.pandemic) ? { "pandemic": s.pandemic ? tollIn([s.pandemic]) : "" } : {}),
   growth: s.growth.toFixed(1), unemployment: s.unemployment.toFixed(1), balance: s.balance.toFixed(1), debt: s.debt.toFixed(0), "approval /100": s.politics.approval.toFixed(0), "happiness /100": happinessScore(s.happiness).toFixed(1), "crime /100": crimeScore(s.crime).toFixed(1), "poverty (%)": s.poverty.toFixed(1), "wealth gap": s.wealthGap.toFixed(3), "state strength /100": s.strength.toFixed(0), "breakdown /100": s.breakdown.toFixed(0),
-  ...(target.integrity! > 0 ? { "corruption fight (chance)": s.cleanUp ? `${s.cleanUp.worked ? "worked" : "failed"} (${s.cleanUp.chance.toFixed(0)}%)` : "" } : {}),
+  ...(target.integrity! > 0 ? { "corruption fight (chance)": tried(s.cleanUp) } : {}),
+  ...(target.building! > 0 ? { "building (chance)": tried(s.buildTry) } : {}),
+  ...(target.industry! > 0 ? { "help for industries (chance)": tried(s.industryTry) } : {}),
   ...(target.integrity! < 0 ? { "speaking up /100": s.speakingUp.toFixed(0), "ministers /100": s.ministers.toFixed(0), "favours exposed (chance)": s.scandal ? `${s.scandal.forcedOut ? `${s.scandal.governor ? "GOVERNOR" : "MINISTER"} ${s.scandal.jailed ? "JAILED" : "OUT"}` : s.scandal.exposed ? "SCANDAL" : "hidden"} (${s.scandal.chance.toFixed(0)}%)` : s.watched ? "being watched" : "" } : {}),
   ...(target.preparation ? { "preparation /100": s.preparation.toFixed(0) } : {}),
   "housing cost (start is 100)": (s.housingCost * 100).toFixed(0),

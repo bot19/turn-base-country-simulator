@@ -43,8 +43,12 @@ Growth, jobs, the budget, debt and homes. Tags and confidence labels are explain
 |---|---|---|
 | Cuts are the mirror image of rises | The simplest assumption | ![Owner][owner] |
 | Public works wear out by 4.5% a year | International Monetary Fund figure for rich countries | ![Owner][owner] |
+| Extra building can fail, by the [usual chance](game.md#dice) | It looked too good when it always worked | ![Owner][owner] |
+| A year that fails loses a quarter of its value, but costs the same | Real projects run 21% to 28% over budget | ![Claude][claude] |
+| The rest arrives late, after 1.75 years on average | Late projects in Western Australia | ![Claude][claude] |
+| Average luck in Australia today gives the old result, apart from lateness | The studies behind the return already include ordinary failures | ![Claude][claude] |
 
-**Known gaps:** income tax and GST are one dial. Building never fails or runs late.
+**Known gaps:** income tax and GST are one dial. Practice makes building better than before after about 25 years, though studies found no such learning.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 
@@ -91,8 +95,11 @@ Growth, jobs, the budget, debt and homes. Tags and confidence labels are explain
 | A country is fully exposed to resource prices at 40% | Close to an oil state | ![Owner][owner] |
 | New industries take about 20 years to grow | They close 5% of the gap each year | ![Owner][owner] |
 | A clearly wider range adds 0.4 points of growth a year | Studies say more, but mostly in poorer countries | ![Owner][owner] |
+| Extra help can fail, by the [usual chance](game.md#dice) | It looked too good when it always worked | ![Owner][owner] |
+| A year that fails loses 60% of its effect, but costs the same | A judgement. No failure rate was found | ![Claude][claude] |
+| Average luck in Australia today gives the old result | The size was already a guess at the average | ![Claude][claude] |
 
-**Known gap:** help for new industries never fails yet, so it may look too good.
+**Known gap:** help for new industries may still look too good. Paid for by tax, it left nobody poorer in 100 versions.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 
@@ -124,3 +131,4 @@ Growth, jobs, the budget, debt and homes. Tags and confidence labels are explain
 [↑ Back to overview](../decisions.md#at-a-glance)
 
 [owner]: ../tags/owner.svg
+[claude]: ../tags/claude.svg

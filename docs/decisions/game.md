@@ -79,9 +79,12 @@ The game rolls 0 to 99. It works if the roll is below the chance.
 | One formula for every hard thing | Easy to follow, and always between 0 and 100 | ![Owner][owner] |
 | Experience means experience in that very job | Being good at one thing does not make you good at another | ![Owner][owner] |
 | Experience grows by 5% of what is left to learn for each step of effort, even after a failure | People learn from trying | ![Owner][owner] |
+| Fighting corruption, building and helping new industries each have their own experience, starting at 50 | They are different jobs | ![Claude][claude] |
+| One year at half the most allowed teaches as much in each job: 1 step, 1% of GDP or 0.5% | Otherwise industries, with the smallest limit, would teach the least | ![Claude][claude] |
+| Stopping building or help for industries loses no experience | The simplest assumption | ![Claude][claude] |
 | Every governor meets the same events and the same luck | Differences then come from choices | ![Owner][owner] |
 
-**Example:** Australia has 50 experience and 24 corruption, so its chance of catching corruption starts at 63%.
+**Example:** Australia has 50 experience and 24 corruption, so its chance of catching corruption starts at 63%. So do its chances with extra building and help for new industries.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

@@ -7,8 +7,8 @@ What is already built is in the [changelog](../CHANGELOG.md), and known weak spo
 | Order | Step | Status |
 |---|---|---|
 | 1 | Pandemic response | ✅ Built. One question for the owner below |
-| 2 | Dice for building projects and help for new industries | ▶ Design settled, nothing built |
-| 3 | Later list | Ideas, not designed |
+| 2 | Dice for building projects and help for new industries | ✅ Built in 0.33.0 |
+| 3 | Later list | ▶ Next. Ideas, not designed, so ask before building |
 
 ## 1. Pandemic response
 
@@ -91,24 +91,13 @@ Build in this order, one commit each:
 
 ## 2. Dice for building projects and help for new industries
 
-Both never fail or run late, so both may look too good. Use the agreed chance, `50 + experience/2 - corruption/2`, where experience is in that very job, and let `ministers` count.
+Built: each year of extra building or help for new industries gets a roll with the agreed chance, `50 + experience/2 - corruption/2`. Experience is in that very job, and ministers count.
+How it works is in [links.md](links.md#spending), and who decided what is in [money.md](decisions/money.md#tax-and-spending) and [game.md](decisions/game.md#dice).
 
-### Settled by Claude
-
-The owner agreed the chance. The rest is Claude's, and can be changed. Ranges are low / typical / high.
-
-| Question | Answer |
-|---|---|
-| Which policies | Building and help for new industries, and only the part above today's level. Public homes stay as they are |
-| When to roll | One roll each for every year of extra spending. Experience starts at 50 and grows with every year of trying, as it does for fighting corruption |
-| A building year fails | 10 / 25 / 50% of its value is lost. The money is still spent. [21% over budget overall](https://grattan.edu.au/wp-content/uploads/2020/11/The-Rise-of-Megaprojects-Grattan-Report.pdf) in Australian transport, where a third of projects overran, and [28% on average](https://arxiv.org/pdf/1304.4476) in 20 countries |
-| How late | What is left arrives over 0.5 / 1.75 / 5 years instead of at once. [16 of 20 big projects](https://audit.wa.gov.au/reports-and-publications/reports/2023-transparency-report-major-projects/) in Western Australia were late, by 21 months on average |
-| An industry year fails | 30 / 60 / 100% of its effect is lost. Assumed: no general failure rate was found |
-| Average result | The same as before for a country with Australia's usual chance (about 63%). The studies behind our building return measured real spending, so ordinary failures are already in it. Success does a little better than average, and failure worse |
-
+- **A failed building year** loses 10 / 25 / 50% of its value, and the rest arrives 0.5 / 1.75 / 5 years late. **A failed industry year** loses 30 / 60 / 100% of its effect. The money is spent either way.
+- **Average luck in Australia today** gives the same result as before, apart from lateness.
 - **Weak support for one agreed rule:** a US study found that [competent offices had 29% smaller overruns](https://ftp.zew.de/pub/zew-docs/dp/dp19057.pdf), but experience made no clear difference. Another found no learning in 70 years. Kept as a choice for the game.
-- Corruption goes with less value from public works: about 13% is lost in rich countries and 40% in the poorest, says the [IMF](https://infrastructuregovern.imf.org/content/dam/PIMA/Forum/IGEUR/Resources/Making%20Public%20Investment%20More%20Efficient%202015.pdf).
-- Common-sense tests: a corrupt state gets less from the same money; poor ministers do too; average luck in Australia gives the same result as before; failed works arrive late, not never.
+- **Because of that rule,** both policies end up slightly better than before the dice after 50 years, not worse. See [known problems](links.md#known-problems) and the question below.
 
 ## 3. Later list
 
@@ -124,6 +113,7 @@ The owner agreed the chance. The rest is Claude's, and can be changed. Ranges ar
 
 ## Questions for the owner
 
+- Should experience help building and new industries this much? Over 50 years it lifts their chance from 63% to over 80%, so they look a little better than before they could fail.
 - Should a broke country keep playing? It does now.
 - How should refugees' own gains count? Happy years currently favour taking none.
 - Should pandemic deaths count for more in the score? Strict rules save about 6,800 lives in a COVID-sized pandemic, but earn no more happy years than advice. Preparation earns very slightly fewer.

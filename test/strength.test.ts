@@ -34,7 +34,7 @@ test("fighting corruption strengthens the state and pays off slowly", () => {
 test("favours for donors buy popularity while they stay hidden, and weaken the state later", () => {
   const approval = (states: CountryState[]) => mean(states.slice(1, 11).map((s) => s.politics.approval));
   const hidden = [start];
-  for (let i = 0; i < 20; i++) hidden.push(stepCountry(hidden[i], { ...ORDINARY, shock: CALM, rolls: { cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice: 50 } }, rules, aimFor({ integrity: -1 })(hidden[i])));
+  for (let i = 0; i < 20; i++) hidden.push(stepCountry(hidden[i], { ...ORDINARY, shock: CALM, rolls: { cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice: 50, building: 50, industry: 50 } }, rules, aimFor({ integrity: -1 })(hidden[i])));
   assert.ok(approval(hidden) > approval(usual) + 1);
   assert.ok(hidden[20].strength < usual[20].strength - 10 && hidden[20].wealth < usual[20].wealth * 0.99 && hidden[20].debt > usual[20].debt);
   const { groups } = favours[1].politics;
@@ -82,10 +82,10 @@ test("rolls are repeatable, fair, and not tied to the world event they come from
 });
 test("fighting corruption can fail: the money is spent and nothing improves, but people learn", () => {
   const from = { ...start, dials: { ...start.dials, integrity: 1 } };
-  const [won, lost] = [0, 99].map((cleanUp) => stepCountry(from, { ...ORDINARY, shock: CALM, rolls: { cleanUp, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice: 50 } }, rules));
+  const [won, lost] = [0, 99].map((cleanUp) => stepCountry(from, { ...ORDINARY, shock: CALM, rolls: { cleanUp, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice: 50, building: 50, industry: 50 } }, rules));
   assert.ok(won.strength > lost.strength && lost.strength < start.strength && won.cleanUp!.worked === 1 && lost.cleanUp!.worked === 0);
   assert.ok(lost.cleanUpSkill > start.cleanUpSkill && lost.cleanUpSkill === won.cleanUpSkill && Math.abs(lost.balance - won.balance) < 0.1);
-  assert.equal(stepCountry(start, { ...ORDINARY, shock: CALM, rolls: { cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice: 50 } }, rules).cleanUp, undefined);
+  assert.equal(stepCountry(start, { ...ORDINARY, shock: CALM, rolls: { cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice: 50, building: 50, industry: 50 } }, rules).cleanUp, undefined);
 });
 test("corrupt states fail more often, persistence pays off, and favours lose the skill", () => {
   const [australia, haiti] = [76, 16].map((points) => run({ integrity: 1 }, withStrength(points), 20).slice(1).map((s) => s.cleanUp!.chance));

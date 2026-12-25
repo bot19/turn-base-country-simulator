@@ -24,7 +24,7 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | [Turns and endings](decisions/game.md#turns-and-endings) | One turn is a year. Being forced out ends the game | Assumed | ![Owner][owner] |
 | [Policies](decisions/game.md#policies) | 14 dials, each with a yearly and a total limit | Assumed | ![Owner][owner] ![Claude][claude] |
 | [Uncertainty](decisions/game.md#uncertainty) | Unsure numbers are ranges, played in 100 versions | Assumed | ![Owner][owner] |
-| [Dice](decisions/game.md#dice) | Hard things can fail. Everyone faces the same luck | Assumed | ![Owner][owner] |
+| [Dice](decisions/game.md#dice) | Hard things can fail. Everyone faces the same luck | Assumed | ![Owner][owner] ![Claude][claude] |
 | [World events](decisions/game.md#world-events) | Six kinds of event, many small and few huge | Mostly assumed | ![Owner][owner] |
 | **[People](decisions/people.md)** | | | |
 | [Population](decisions/people.md#population) | Follows every age, one year at a time | Tested | ![Owner][owner] |
@@ -38,10 +38,10 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | **[Money](decisions/money.md)** | | | |
 | [Growth](decisions/money.md#growth) | Recent growth, plus the share of working age | Assumed | ![Owner][owner] |
 | [Jobs and pay](decisions/money.md#jobs-and-pay) | Slow growth costs jobs, then they recover | Mostly researched | ![Owner][owner] |
-| [Tax and spending](decisions/money.md#tax-and-spending) | Tax hurts first; spending helps, then fades | Mostly researched | ![Owner][owner] |
+| [Tax and spending](decisions/money.md#tax-and-spending) | Tax hurts first; spending helps, then fades | Mostly researched | ![Owner][owner] ![Claude][claude] |
 | [Budget and debt](decisions/money.md#budget-and-debt) | Debt costs interest and slows income | Tested, costs less sure | ![Owner][owner] |
 | [Going broke](decisions/money.md#going-broke) | Lenders refuse at 250% of GDP | Assumed | ![Owner][owner] |
-| [Industries and mining](decisions/money.md#industries-and-mining) | Mining brings booms and crashes | Mixed | ![Owner][owner] |
+| [Industries and mining](decisions/money.md#industries-and-mining) | Mining brings booms and crashes | Mixed | ![Owner][owner] ![Claude][claude] |
 | [Housing](decisions/money.md#housing) | Dearer when adults outnumber new homes | Mostly researched | ![Owner][owner] |
 | [Crowded services](decisions/money.md#crowded-services) | Extra people share the same roads and hospitals | Mixed | ![Owner][owner] |
 | **[Society](decisions/society.md)** | | | |

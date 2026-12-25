@@ -14,7 +14,7 @@ import { CALM, dice } from "../src/world-events.ts";
 const start = australiaIn(2023, { balance: -1, debt: 49, debtBefore: 50 }), rules = australiaRules(typical, 2023), { scandal } = rules;
 const corrupt: CountryState = { ...start, dials: { ...start.dials, integrity: -1 } };
 /** `roll` 0 always brings a scandal, 99 never does. */
-const step = (from: CountryState, roll?: number) => stepCountry(from, { ...ORDINARY, shock: CALM, rolls: roll === undefined ? undefined : { cleanUp: 50, scandal: roll, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice: 50 } }, rules);
+const step = (from: CountryState, roll?: number) => stepCountry(from, { ...ORDINARY, shock: CALM, rolls: roll === undefined ? undefined : { cleanUp: 50, scandal: roll, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice: 50, building: 50, industry: 50 } }, rules);
 
 test("favours are riskier where people speak up and watchdogs are honest", () => {
   const chance = (speakingUp: number, strength: number, favours = 1) => exposureChance(favours, { speakingUp, strength }, scandal);
@@ -50,7 +50,7 @@ test("favours still tempt a government in most years, and the report names the s
   assert.ok(favours.at(-1)!.state.speakingUp < usual.at(-1)!.state.speakingUp - 3);
 });
 
-const rolls = (change: Partial<Rolls>): Rolls => ({ cleanUp: 99, scandal: 0, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice: 50, ...change });
+const rolls = (change: Partial<Rolls>): Rolls => ({ cleanUp: 99, scandal: 0, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice: 50, building: 50, industry: 50, ...change });
 const year = (from: CountryState, luck: Rolls, integrity = 0) => stepCountry(from, { ...ORDINARY, shock: CALM, rolls: luck }, rules, { integrity });
 /** Chance out of 100 that a scandal brings the leader down, found by trying every roll. */
 const outChance = (now: { speakingUp: number; strength: number; recentScandals: number }) =>

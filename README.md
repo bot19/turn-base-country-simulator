@@ -145,7 +145,7 @@ Sizes are partly from studies and partly assumed. See [docs/links.md](docs/links
 
 - **Mining** is 9.2% of Australia's output. A price crash costs about 2.6% of income after four years, about 0.7 points of unemployment and some tax, then passes. A boom does the opposite, and hurts when it ends.
 - **Range of industries** starts at 0 (today) and moves over decades. A wider range raises growth a little and makes mining matter less.
-- **Helping new industries is slow.** 1% of GDP a year, paid for by tax, lowers income for over 10 years and lifts it by about 1% after 25, in one typical future.
+- **Helping new industries is slow.** 1% of GDP a year, paid for by tax, lowers income for over 10 years and lifts it by about 1.2% after 25, in one typical future. Some years of it fail.
 
 ## Approval: nobody governs in a vacuum
 
@@ -219,8 +219,8 @@ after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP
 | More education, borrowed | 87.8 | 88.0 | $103,300 | 24.9% | 80.4 | 54 | 62 | 86 | 62.5 | 54.8 | 87 | 2 |
 | More education, paid by tax | 89.5 | 88.1 | $125,700 | 12.7% | 52.4 | 62 | 8 | 88 | 72.4 | 64.8 | 44 | 0 |
 | Cut education | 89.6 | 83.4 | $123,700 | 11.6% | 49.9 | 63 | 0 | 89 | 73.4 | 65.7 | 9 | 0 |
-| More building, borrowed | 87.8 | 85.9 | $102,200 | 25.6% | 82.6 | 54 | 62 | 86 | 64.4 | 56.4 | 88 | 2 |
-| More building, paid by tax | 89.5 | 86.0 | $124,500 | 12.7% | 52.5 | 62 | 8 | 88 | 73.7 | 65.8 | 44 | 0 |
+| More building, borrowed | 87.9 | 85.9 | $102,300 | 25.6% | 82.6 | 54 | 62 | 86 | 64.6 | 56.7 | 88 | 2 |
+| More building, paid by tax | 89.5 | 86.0 | $124,600 | 12.7% | 52.5 | 62 | 8 | 88 | 73.6 | 65.9 | 44 | 0 |
 | Cut building | 89.6 | 86.0 | $125,400 | 11.5% | 49.8 | 63 | 0 | 89 | 72.3 | 64.8 | 8 | 0 |
 | More public homes, borrowed | 88.0 | 85.8 | $100,100 | 24.5% | 78.0 | 54 | 58 | 81 | 63.2 | 55.4 | 88 | 2 |
 | More public homes, paid by tax | 89.6 | 86.0 | $121,200 | 12.1% | 51.7 | 62 | 10 | 83 | 72.1 | 64.5 | 46 | 0 |
@@ -230,8 +230,8 @@ after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP
 | Fight corruption (1 step) | 89.6 | 86.0 | $133,800 | 12.0% | 50.1 | 81 | 4 | 88 | 73.2 | 65.6 | 36 | 0 |
 | Favours for donors (1 step) | 86.8 | 85.9 | $81,500 | 34.7% | 100.0 | 28 | 95 | 85 | 52.5 | 45.6 | 82 | 45 |
 | Favours for donors (2 steps) | 87.2 | 85.8 | $84,200 | 30.1% | 100.0 | 33 | 86 | 85 | 54.3 | 47.3 | 79 | 41 |
-| Help new industries, borrowed | 88.0 | 85.9 | $108,800 | 25.1% | 75.2 | 55 | 56 | 86 | 64.5 | 56.4 | 85 | 2 |
-| Help new industries, paid by tax | 89.6 | 86.0 | $129,500 | 12.0% | 51.5 | 62 | 6 | 88 | 72.8 | 65.2 | 41 | 0 |
+| Help new industries, borrowed | 88.1 | 85.9 | $109,200 | 25.0% | 74.6 | 55 | 56 | 86 | 64.1 | 56.5 | 84 | 2 |
+| Help new industries, paid by tax | 89.6 | 86.0 | $130,300 | 12.0% | 50.7 | 62 | 5 | 88 | 73.0 | 65.4 | 39 | 0 |
 | Cut help for industries by 0.5% | 89.6 | 86.0 | $121,800 | 11.9% | 50.5 | 63 | 1 | 88 | 73.2 | 65.6 | 25 | 0 |
 | 50,000 more migrants a year, usual mix | 89.5 | 85.9 | $125,400 | 12.2% | 51.5 | 62 | 3 | 89 | 72.7 | 65.1 | 36 | 0 |
 | 50,000 fewer migrants a year, usual mix | 89.0 | 86.0 | $113,900 | 18.5% | 59.2 | 60 | 30 | 87 | 69.9 | 62.0 | 61 | 0 |
@@ -239,7 +239,7 @@ after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP
 | 20,000 more skilled migrants a year | 89.5 | 86.0 | $123,600 | 12.4% | 52.0 | 62 | 5 | 88 | 72.5 | 64.9 | 40 | 0 |
 | 100,000 more skilled migrants a year | 89.5 | 85.8 | $131,100 | 11.8% | 50.1 | 63 | 0 | 89 | 73.3 | 65.6 | 16 | 0 |
 | 100,000 more skilled, with public homes paid by tax | 89.5 | 85.8 | $130,500 | 11.2% | 49.3 | 63 | 1 | 84 | 73.6 | 65.9 | 16 | 0 |
-| 100,000 more skilled, with building paid by tax | 89.5 | 85.8 | $133,500 | 11.8% | 50.1 | 63 | 1 | 89 | 74.6 | 66.8 | 16 | 0 |
+| 100,000 more skilled, with building paid by tax | 89.5 | 85.8 | $133,400 | 11.8% | 50.0 | 63 | 1 | 89 | 74.6 | 66.8 | 16 | 0 |
 | 20,000 more family migrants a year | 89.5 | 86.0 | $122,400 | 12.6% | 52.4 | 62 | 7 | 88 | 72.3 | 64.8 | 42 | 0 |
 | 20,000 more refugees a year | 89.5 | 85.9 | $119,400 | 13.2% | 54.3 | 61 | 10 | 88 | 71.6 | 63.9 | 47 | 0 |
 | 20,000 more refugees a year, with help | 89.5 | 85.9 | $121,600 | 12.7% | 53.7 | 62 | 8 | 88 | 71.9 | 64.3 | 45 | 0 |
@@ -254,6 +254,9 @@ after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP
 - **The migration need is a minimum, not a target.** It is the number that keeps the number of people aged 15 to 64 from shrinking: about zero today, 140,000 a year by 2043 and 252,000 by 2063.
   Following it exactly means cutting migration now and raising it too late, and 79 of 100 versions go broke.
 - Borrowing helps at first and hurts later. Building pays off if it is paid for.
+- **Extra building and help for new industries can fail.** Each year has its own roll, with the same chance as fighting corruption: 63% in Australia at first, and about 80% after decades of practice. The money is spent either way.
+  A failed year of building loses a quarter of its value and the rest is late. A failed year of help for industries loses 60%. Corrupt states and poor ministers fail more often, so they get less from the same money.
+- **Failure hardly changes these results,** because our sizes already allowed for ordinary failures and people learn by trying. Paid for by tax, help for new industries still leaves nobody poorer in 100 versions, which is probably too kind.
 - **Cutting health makes the country richer but costs lives.** Cutting 1% takes two to three months off the average life.
 - **Happy years** are length x quality of life: 80 years at 70 out of 100 is 56 happy years. They catch what income and happiness alone miss.
   Cutting health leaves people poorer in none of the 100 versions, but with fewer happy years in 59. Most of the rest are versions that would otherwise go broke.

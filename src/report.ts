@@ -1,4 +1,5 @@
 import { australiaIn, australiaRules } from "./australia.ts";
+import type { Attempt } from "./chance.ts";
 import type { CountryState } from "./country.ts";
 import { happyYears } from "./happiness.ts";
 import { mean } from "./history.ts";
@@ -66,7 +67,7 @@ export function whatLedHere(turns: Turn[], start = australiaIn(2023)): { year: n
   let ministers = start.ministers;
   for (const { state, events } of turns) {
     const { year } = state;
-    for (const name of DIALS) if (Math.abs(state.dials[name]) >= LIMITS[name].perYear / 2 - 1e-9) note(name, year, describe(name, turns.at(-1)!.state.dials) + (name === "integrity" ? cleanUpsIn(turns) : ""));
+    for (const name of DIALS) if (Math.abs(state.dials[name]) >= LIMITS[name].perYear / 2 - 1e-9) note(name, year, describe(name, turns.at(-1)!.state.dials) + triesIn(turns, name));
     for (const e of events) if (e.started === year && VULNERABILITY.AUS.exposure[e.kind] > 0 && e.kind !== "resourceBoom" && e.severity >= SEVERE) note(`${e.kind}${year}`, year, `world event: ${e.kind.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`)}, severity ${e.severity}${e.kind === "pandemic" ? tollFrom(turns, year) : ""}`);
     if (state.lockedOut === YEARS_REFUSED) note(`default${year}`, year, "broke: lenders refuse, debts go unpaid, spending is cut by force");
     if (state.scandal?.exposed === 1) note("scandal", year, `scandal: favours for donors come out, ${scandals === 1 ? "the only time" : `the first of ${scandals} times`}`);
@@ -82,9 +83,13 @@ const tollFrom = (turns: Turn[], year: number) => {
   const years = turns.filter((t) => t.state.year >= year && t.events.some((e) => e.kind === "pandemic" && e.started === year)).flatMap((t) => t.state.pandemic ?? []);
   return years.length ? `; ${tollIn(years)}` : "";
 };
-const cleanUpsIn = (turns: Turn[]) => {
-  const tried = turns.flatMap(({ state }) => state.cleanUp ?? []);
-  return tried.length ? `; the fight worked in ${tried.filter((t) => t.worked === 1).length} of ${tried.length} years` : "";
+/** How often each hard thing worked. */
+const TRIES: Partial<Record<keyof Dials, { what: string; in: (s: CountryState) => Attempt | undefined }>> = {
+  integrity: { what: "the fight", in: (s) => s.cleanUp }, building: { what: "projects", in: (s) => s.buildTry }, industry: { what: "the help", in: (s) => s.industryTry },
+};
+const triesIn = (turns: Turn[], name: keyof Dials) => {
+  const kind = TRIES[name], tried = turns.flatMap(({ state }) => kind?.in(state) ?? []);
+  return tried.length ? `; ${kind!.what} worked in ${tried.filter((t) => t.worked === 1).length} of ${tried.length} years` : "";
 };
 const describe = (name: keyof Dials, dials: Dials) => name === "integrity"
   ? `government starts ${dials.integrity < 0 ? "doing favours for donors" : "fighting corruption"}, now ${Math.abs(dials.integrity).toFixed(1)} of ${LIMITS.integrity.total} steps`

@@ -1,6 +1,6 @@
 import { getThrough, nextInvestment, nextPolitics, type ApprovalRules, type Politics } from "./approval.ts";
 import { ageSpending, dearerHealth, migrationNeed } from "./ageing.ts";
-import { attempt, chanceOf, type Rolls } from "./chance.ts";
+import { attempt, chanceOf, type Attempt, type Rolls } from "./chance.ts";
 import { nextBirthRate, type BirthRateRule } from "./birth-rate.ts";
 import type { PopulationRules } from "./calibrate.ts";
 import { lessonsShared, nextCrowding, worksShared } from "./crowding.ts";
@@ -17,6 +17,7 @@ import {
 } from "./newcomers.ts";
 import { checkResponse, livesLost, nextLookingOut, nextPreparation, nextTired, outbreakIn, strictLossFrom, withIllness, type Outbreak, type PandemicRules, type Plan } from "./pandemic.ts";
 import { lifeExpectancy, stepPopulation } from "./population.ts";
+import { finishLate, nextJobSkill, splitWorks, tryJob, worth } from "./projects.ts";
 import { skilledArrivals, type PullRules } from "./pull.ts";
 import {
   NO_CHANGE, POLICY_MEMORY, applyChanges, budgetEffect, changesBetween, checkChoices, demandGrowth, nextCare, nextWorks, type Dials, type PolicyRules,
@@ -61,6 +62,14 @@ export type CountryState = Housing & {
   works: number;
   /** The same a year earlier. New works start paying off the year after they are built. */
   worksBefore: number;
+  /** Extra works that are paid for but running late, in % of GDP. */
+  lateWorks: number;
+  /** Experience in building projects and in helping new industries, out of 100. Each grows with every year of trying. */
+  buildSkill: number;
+  industrySkill: number;
+  /** How this year's extra building, and extra help for new industries, turned out, if there was any. */
+  buildTry?: Attempt;
+  industryTry?: Attempt;
   /** % more people than hospitals and schools have staff for, because of extra migrants. Below zero if there are fewer than usual. */
   crowding: number;
   /** Quality of health care, once staff have caught up, compared with the start. See `nextCare`. */
@@ -88,8 +97,8 @@ export type CountryState = Housing & {
   strength: number;
   /** Experience in catching corruption, out of 100. It grows with every year of trying. */
   cleanUpSkill: number;
-  /** This year's fight against corruption, if there was one: its chance out of 100, and 1 if it worked or 0 if it failed. */
-  cleanUp?: { chance: number; worked: number };
+  /** This year's fight against corruption, if there was one. */
+  cleanUp?: Attempt;
   /** How much people object to corruption and dare to say so, out of 100. It follows state strength, over decades. */
   speakingUp: number;
   /** What came of this year's favours for donors, if there were any. */
@@ -286,7 +295,8 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const usualWaiting = nextWaiting(state.usualWaiting, usualArrivals, demand);
   const waitingBefore = extraWaiting(state), waitingNow = extraWaiting({ population, waiting, usualWaiting });
 
-  const industries = nextIndustries(state.industries, dials.industry, rules.industry);
+  const industryTry = tryJob("industry", dials.industry, state.industrySkill, state, outside.rolls);
+  const industries = nextIndustries(state.industries, dials.industry * (industryTry ? worth(industryTry.worked, rules.industry.industryLoss) : 1), rules.industry);
   const workers = workingAge(population) - workingAge(state.population);
   const usualPersonGrowth = applyRule(rules.growth, { recent: mean(state.personGrowth), workers });
   // Government borrowing uses up savings that would have built businesses. It is slow, so it costs income but not jobs.
@@ -341,11 +351,15 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const debtNow = nextDebt(debt, balance + printed, growth, outside.prices, rules.debtLeak);
   const breakdown = nextBreakdown(state.breakdown,
     pressuresOn({ unemployment, poverty, crime, approval: state.politics.approval, debt: debtNow, lockedOut, wealthGap }), strength, rules.society);
+  // The money is spent either way, so the boost to spending and the cost to the budget do not depend on the roll.
+  const buildTry = tryJob("building", dials.building, state.buildSkill, state, outside.rolls);
+  const built = buildTry ? splitWorks(dials.building, buildTry.worked, rules.policies.buildLoss) : { ready: dials.building, late: 0 };
+  const { finished, late: lateWorks } = finishLate(state.lateWorks, built.late, growth, rules.policies.buildLate);
   const now = {
     wealth, lifeExpectancy: lifeExpectancy(deadlier), poverty, wealthGap, breakdown,
     unemployment, incomeDrop: Math.max(-personGrowth, 0),
     crime, strain: shareOf(waiting, total(population)), housingCost: housing.housingCost,
-    works: nextWorks(state.works, dials.building, growth) - worksShared(extraPeople),
+    works: nextWorks(state.works, built.ready + finished, growth) - worksShared(extraPeople),
   };
   const politics = nextPolitics(state.politics, changes,
     { unemployment, incomeGrowth: personGrowth, care: care - state.crowding / 100, housingCost: housing.housingCost, crime, poverty, pay, wealthGap, breakdown, strength }, rules.approval, favours,
@@ -358,7 +372,8 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     speakingUp: nextSpeakingUp(state.speakingUp, strength, rules.scandal), scandal: favours > 0 ? scandal : undefined, recentScandals, ministers: nextMinisters(state.ministers, scandal.forcedOut * (1 - scandal.governor), rules.ministers, outside.rolls), watched: Math.max(watched, state.watched - 1, 0), usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
     lookingOut: nextLookingOut(state.lookingOut, { wealthGap, breakdown }, rules.pandemic), preparation: nextPreparation(state.preparation, dials.preparation, rules.pandemic), strictTired: nextTired(state.strictTired, outbreak?.response === "strict", rules.pandemic), strictLoss,
     pandemic: outbreak && { ...outbreak, lost: livesLost(state.population, mortality, deadlier) },
-    crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works,
+    crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works, lateWorks,
+    buildSkill: nextJobSkill("building", state.buildSkill, dials.building), industrySkill: nextJobSkill("industry", state.industrySkill, dials.industry), buildTry, industryTry,
     industries, usualMining: state.usualMining, mining: miningShare(state.usualMining, industries, rules.industry), resourceTax,
     ageingCost, healthPrice, pension, usualAgeSpending: state.usualAgeSpending, migrationNeed: migrationNeed(population, mortality, migrationShare),
     unplanned, placesFilled: places > 0 ? skilled / places : 1, waiting, sources, usualWaiting, newcomerJobless, newcomerCost, refugeesBefore: refugeeShare(state),

@@ -20,7 +20,7 @@ const run = (response: Response, from: CountryState = start, years = 5, events =
   for (let s = from; states.length < years; states.push(s)) s = playYear(s, events, typical, rules, { pandemic: response });
   return states;
 };
-const rolls = (advice: number): Rolls => ({ cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice });
+const rolls = (advice: number): Rolls => ({ cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice, building: 50, industry: 50 });
 const near = (a: number, b: number, by = 1e-9) => assert.ok(Math.abs(a - b) < by, `${a} is not ${b}`);
 const advised = run("advise"), strict = run("strict"), calm = run("advise", start, 5, []);
 

@@ -103,6 +103,9 @@ export const RANGES = {
   prepCost: [0.1, 0.15, 0.2],
   prepSpeed: [0.17, 0.32, 0.47],
   prepHelp: [0, 0.6, 1],
+  buildLoss: [0.1, 0.25, 0.5],
+  buildLate: [0.5, 1.75, 5],
+  industryLoss: [0.3, 0.6, 1],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -123,7 +126,7 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   ageCost: s.ageCost, pensionFade: s.pensionFade, healthPriceRise: s.healthPriceRise, debtLeak: s.debtLeak, crisisSpending: s.crisisSpending,
   policies: {
     companyTaxDamage: s.companyTaxDamage, taxDamage: s.taxDamage, taxRecovery: s.taxRecovery, spendingBoost: s.spendingBoost, buildingReturn: s.buildingReturn,
-    livesSaved: s.livesSaved, healthReturn: s.healthReturn, schoolYears: s.schoolYears, schoolReturn: s.schoolReturn, newcomerReturn: s.newcomerReturn,
+    livesSaved: s.livesSaved, healthReturn: s.healthReturn, schoolYears: s.schoolYears, schoolReturn: s.schoolReturn, newcomerReturn: s.newcomerReturn, buildLoss: s.buildLoss, buildLate: s.buildLate,
   },
   debtCosts: { interestRate: s.interestRate, riskPremium: s.riskPremium, crowding: s.crowding },
   happiness: { incomeJoy: s.incomeJoy, lifeJoy: s.lifeJoy, joblessPain: s.joblessPain, slumpPain: s.slumpPain, crimePain: s.crimePain, strainPain: s.strainPain, housingPain: s.housingPain, crowdPain: s.crowdPain, povertyPain: s.povertyPain, gapPain: s.gapPain },
@@ -131,7 +134,7 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   pull: { jobsPull: s.jobsPull, incomePull: s.incomePull, safetyPull: s.safetyPull },
   source: { schoolWork: s.schoolWork, schoolPay: s.schoolPay, warCrime: s.warCrime, youthCrime: s.youthCrime },
   housing: { scarcityPrice: s.scarcityPrice, builderSpeed: s.builderSpeed, publicKept: s.publicKept },
-  industry: { newIndustries: s.newIndustries, industryGrowth: s.industryGrowth, miningShrink: s.miningShrink, resourceTaxShare: s.resourceTaxShare },
+  industry: { newIndustries: s.newIndustries, industryGrowth: s.industryGrowth, miningShrink: s.miningShrink, resourceTaxShare: s.resourceTaxShare, industryLoss: s.industryLoss },
   approval: { reactionSize: s.reactionSize, resultSize: s.resultSize, campaignPower: s.campaignPower, strikeCost: s.strikeCost },
   crime: { joblessCrime: s.joblessCrime, refugeeCrime: s.refugeeCrime, povertyCrime: s.povertyCrime },
   society: {

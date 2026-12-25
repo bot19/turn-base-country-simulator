@@ -24,6 +24,7 @@
 | Tax → budget balance | Assumed | A rise of 1% of GDP adds 1% of GDP a year, less what slower growth costs. The extra is saved unless spending is raised too |
 | Spending → growth, short run | Researched | See below |
 | Building → growth, long run | Researched | See below |
+| Experience, ministers, corruption → chance that a year of extra building works → less built, and late | Assumed | See Spending. Loss and delay from studies of real projects. **Studies found no clear gain from experience** |
 | Health spending → death rates | Researched | See below |
 | Education spending → schooling | Assumed | See below. The studies disagree |
 | Schooling → income | Researched | See below |
@@ -38,6 +39,7 @@
 | Resource prices → tax → budget | Researched | See Industries and mining. Scaled up from Treasury's iron ore figures |
 | Range of industries → growth | Assumed | See Industries and mining. **Studied, but across mostly poorer countries, so we use far less** |
 | Help for new industries → wider range | Assumed | See Industries and mining. No study behind the size |
+| Experience, ministers, corruption → chance that a year of help for new industries works | Assumed | See Industries and mining. No failure rate was found |
 | Wider range → mining matters less | Assumed | See Industries and mining |
 | Migration → ages → income | Researched | See below. Costs are missing |
 | Migration → income, beyond ages | Assumed | See below. Typical is no effect |
@@ -202,6 +204,9 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Extra spending that lifts preparation to 100 in the end (% of GDP a year) | 0.1 | 0.15 | 0.2 |
 | Share of the gap in preparation closed each year, up or down | 0.17 | 0.32 | 0.47 |
 | How much of each point of preparation above 50 counts | 0 | 0.6 | 1 |
+| Share of a year's extra building lost when it fails | 0.1 | 0.25 | 0.5 |
+| Average years until the rest of it is finished | 0.5 | 1.75 | 5 |
+| Share of a year's extra help for new industries lost when it fails | 0.3 | 0.6 | 1 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -245,6 +250,12 @@ service, then people, then the economy. The 0-100 scores and slow reactions are 
   We use 0.16, which makes a lasting 1% rise add about 2.3% to income in the end, near the 2.5% in the IMF paper's model.
   The low end is a quarter of that, because the paper finds countries that waste money get about a quarter of the benefit.
 - **Wear:** 4.5% a year, from the [IMF's figure for rich countries](https://infrastructuregovern.imf.org/content/dam/PIMA/Knowledge-Hub/dataset/InvestmentandCapitalStockDatabaseUserManualandFAQ_May2021.pdf).
+- **Extra building can fail** ([src/projects.ts](../src/projects.ts)). Each year above today's level gets one roll with the usual formula: 63% in Australia today. Experience is in building, plus or minus ministers. Each 1% of GDP a year teaches as much as one step of fighting corruption, even when it fails, and nothing is lost by stopping. Assumed.
+- **What a failed year costs:** a quarter of its value, though all the money is spent. Australian transport projects ran [21% over budget overall](https://grattan.edu.au/wp-content/uploads/2020/11/The-Rise-of-Megaprojects-Grattan-Report.pdf), and those in 20 countries [28% on average](https://arxiv.org/pdf/1304.4476).
+- **Late, not lost:** what is left of a failed year starts arriving the year after. 57% of what is still waiting is finished each year, so the average wait is 1.75 years, from [Western Australia's late projects](https://audit.wa.gov.au/reports-and-publications/reports/2023-transparency-report-major-projects/) (21 months). A turn is a year, so the low end of 0.5 really waits one year.
+- **Ordinary failure is already in the return,** because the studies measured real spending. So a year is worth `(1 - loss x failed) / (1 - loss x 37%)`: 1.10 if it works, 0.83 if it fails, 1 on average in Australia today.
+- **Lateness is extra.** With average luck and the chance held at 63%, 1% of GDP a year of building leaves 5% less public works after 10 years and 1% less after 50. The gain in income after 10 years falls from 0.57% to 0.51%.
+- **Weak states get less:** 0.91 at strength 36 and 0.86 at 16, with average luck. The [IMF](https://infrastructuregovern.imf.org/content/dam/PIMA/Forum/IGEUR/Resources/Making%20Public%20Investment%20More%20Efficient%202015.pdf) says about 13% is lost in rich countries and 40% in the poorest, a wider gap than ours. Ministers at 30 out of 100 get 0.97.
 - **Limits:** health 1% of GDP a year and 3% in total; education 1% a year and 2% in total; building 1% a year and 2% in total. Assumed. Rich countries spend about 3% on building.
 
 ## Health
@@ -489,6 +500,7 @@ Only migration above or below the ordinary level counts. The ordinary budget is 
 - **Tax:** Treasury has a US$10 fall in iron ore costing [$9.8 billion of GDP and $1.8 billion of tax](https://archive.budget.gov.au/2024-25/myefo/download/05_Part_5_WEB.pdf) in the fourth year, about 0.18 for each 1. We assume other resources behave the same.
 - **Range of industries:** Harvard's [Atlas of Economic Complexity](https://growthlab.hks.harvard.edu/files/growthlab/files/atlas_2013_part1.pdf) (box 3.1) links one standard deviation more complexity to 1.4 to 1.9 points more growth a year.
   That is a pattern across over 100 countries, not proof of cause, and rich Australia grew well with low complexity. So 1.4 is our high end, 0.4 is typical and zero is possible. All are our judgement.
+- **Help can fail** ([src/projects.ts](../src/projects.ts)). It works like extra building, with its own experience, and half as much money teaches as much. A failed year loses 60% of its effect and nothing is late. That makes it worth 1.29 if it works, 0.51 if it fails and 1 on average in Australia today. With average luck it is worth 0.74 at strength 36, 0.62 at 16, and 0.92 with ministers at 30. All assumed.
 - **No double counting:** only changes from today's range count, because today's growth already reflects today's industries.
 - **Alongside a world slump:** a resource crash is twice as likely, assumed. Australia's exposure to a financial crisis was set from 2009, which already included a short price fall, so the two together may be a little too harsh
   (growth 2.2 points lower in the first year, against 1.9 for the crisis alone).
@@ -669,12 +681,12 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Every country gets back about three quarters of what a pandemic takes,** so Indonesia recovers too fast. Really, among about 140 other countries that lost more than 2% in 2020, the middle one had got back 41% by 2023: 53% in the richest third and about none in the poorest.
   These shares change a lot with the years used as the trend, and 2022 also brought war and price rises. Left as it is, because only Australia can be played and its result is close: 0.6% below trend in 2023, against 0.2% to 2.1% really.
 - **A resource crash hits output too hard and income too softly.** See Industries and mining.
-- **Help for new industries may look too good.** It never fails yet: paid for by tax, it leaves nobody poorer after 50 years in any of 100 versions. Dice for this come with the disaster-protection step.
+- **Help for new industries may still look too good.** It can fail now, but paid for by tax it still leaves nobody poorer after 50 years in any of 100 versions (1 with seed 7). It even looks a little better than before the dice: average luck in Australia was set to change nothing at the start, and then experience lifts the chance from 63% to about 83%. With average luck, the gain in income after 50 years goes from 3.5% to 4.0%.
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
 - **Cutting health almost never lowers income** (0 of 100 versions), because it lowers debt. The cost is shorter lives. An AI told only to maximise income
   would cut it. Happiness alone mostly misses it (lower in 24 of 100). Happy years catch it more often (lower in 59); many of the rest would go broke without the cut.
 - **Migration's costs are spread evenly.** Crowding and dearer housing are averages for the whole country, so big cities look better off than they would be.
-- **More building may now look too good.** It raises both income and happiness, and never fails or runs late yet.
+- **More building may now look too good.** It raises both income and happiness. It can fail and run late now, but experience makes up for that within about 25 years. Studies found no such learning.
 - **Happy years say to take no refugees.** They average over people living here, so they miss what refugees themselves gain: safety, and often their lives.
   Decide how to count this before an AI governs.
 - **Skilled and family migrants have the same ages,** pay gaps never close, and refugees' children are not followed. Australian youth crime figures suggest they matter.
@@ -692,7 +704,7 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Nobody blames the government for pandemic deaths.** Approval falls for lost income and strict rules only.
 - **Strict rules may cost income twice in Australia.** The size of the pandemic shock was set by looking at 2020, when strict rules were already in force, and their cost now comes on top.
 - **Big business bosses do not mind strict rules,** because they share the approval link used for scandals, which skips them. They are 0.5% of adults.
-- **Building never fails or runs late.** Dice for this come with the disaster-protection step.
+- **Projects fail one year at a time,** each on its own. Really a big project goes wrong over many years at once. Public homes, health and education never fail, and neither does the building that today's budget already pays for.
 - **Debt in 2011-2023 is too low** (36% in 2023, really 49%), because deficits and the leak were both bigger than before 2011.
 - **Nothing pushes back:** the government never changes course, so debt keeps climbing and feeds on its own interest. Tax and spending can now be changed, but nobody decides to.
 - **About half of versions go broke** within 50 years if nobody acts. A real government would react long before then.

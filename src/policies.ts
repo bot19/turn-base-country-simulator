@@ -81,6 +81,10 @@ export type PolicyRules = {
   schoolReturn: number;
   /** % change in income per person for each 1% that chosen extra migration adds to the population, beyond its effect on the mix of ages. */
   newcomerReturn: number;
+  /** Share of a year's extra building that is lost if it fails. The money is spent all the same. */
+  buildLoss: number;
+  /** Average years until the rest of it is finished. */
+  buildLate: number;
 };
 
 const HIT_YEARS = 2, FADE_YEARS = 4;

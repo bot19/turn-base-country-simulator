@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.33.0
+
+- Extra building and help for new industries can now fail. Each year of either gets a roll with the usual chance, 63% in Australia today, with experience of its own that grows by trying. The money is spent either way.
+- A failed year of building loses a quarter of its value, and the rest arrives 1.75 years late on average. A failed year of help for industries loses 60% of its effect. Corrupt states and poor ministers get less from the same money.
+- Average luck in Australia today gives the old result, apart from lateness. Experience then lifts the chance to over 80%, so after 50 years both policies look slightly better than before, not worse. Help for industries paid for by tax still leaves nobody poorer in 100 versions.
+- Three new uncertain numbers: what a failed year of each loses, and how late building is.
+- The report card counts the years that worked, and the sandbox table shows each year's result when the policy is aimed for.
+- Without extra building or help for industries, single futures, `npm run policies` and `npm run australia` are unchanged. The sandbox's 100 versions differ for the same seed, because the new uncertain numbers use up dice rolls.
+
 ## 0.32.1
 
 - Settled the design of dice for building projects and help for new industries in the [roadmap](docs/roadmap.md), with evidence.
