@@ -6,7 +6,7 @@ What is already built is in the [changelog](../CHANGELOG.md), and known weak spo
 
 | Order | Step | Status |
 |---|---|---|
-| 1 | Pandemic response | ▶ Design part agreed, nothing built |
+| 1 | Pandemic response | ▶ Design settled, nothing built |
 | 2 | Dice for building projects and help for new industries | Proposed |
 | 3 | Later list | Ideas, not designed |
 
@@ -16,8 +16,9 @@ Today a pandemic only cuts income and migration, and Australia gets most of the 
 
 ### Agreed
 
-**Pandemics cause deaths.** Start from about 120 extra deaths per 100,000 people over two years, for a COVID-sized pandemic in an unprepared country, mostly older people.
-That was the [world average in 2020-21](https://pmc.ncbi.nlm.nih.gov/articles/PMC8912932). The US had about 179, and 21 countries were above 300.
+**Pandemics cause deaths.** Start from the world average for COVID-19, for a COVID-sized pandemic in an unprepared country, mostly older people.
+That was [about 120 extra deaths per 100,000 people a year](https://pmc.ncbi.nlm.nih.gov/articles/PMC8912932) in 2020-21, so about 230 over the two years. The US had about 179 a year, and 21 countries were above 300.
+**Correction:** this page used to say 120 over two years. The paper's figure is for each year. The owner has been asked to confirm the higher number.
 
 **What saves lives:**
 
@@ -42,33 +43,51 @@ They multiply, so one weak part ruins the rest: advice to keep apart fails if ev
 
 Example: if 60 in 100 would follow advice, strict rules get 80 the first time and 70 a year later.
 
-### Evidence so far
+### Settled by Claude
 
-Read in search summaries only. **Check the papers before relying on them.**
+The owner can change any of these. Ranges are low / typical / high. **Assumed** unless a source is given.
 
-- Trust in government, trust in each other and low corruption went with fewer infections in [177 countries](https://pmc.ncbi.nlm.nih.gov/articles/PMC9009963). Preparedness scores did not. This is a link, not proof of cause.
-- [Another study](https://www.cidrap.umn.edu/covid-19/study-finds-strong-link-between-pandemic-preparedness-and-fewer-covid-deaths) of 183 countries found that preparedness did go with fewer deaths, but critics say income explains most of it. So give preparation a range that includes "barely helps".
-- An Israeli survey found 97% would isolate if paid, and [57% if not](https://www.nber.org/system/files/working_papers/w27138/revisions/w27138.rev0.pdf).
-- Strict rules can work: Victoria reached [zero active cases](https://www1.racgp.org.au/newsgp/clinical/ending-the-second-wave-how-did-victoria-get-to-zer) after its long 2020 lockdown. That wave [began with leaks from hotel quarantine](https://apo.org.au/node/310216).
-- They cost trust: Australia's [COVID inquiry](https://www.pmc.gov.au/resources/covid-19-response-inquiry-summary-report-lessons-next-crisis/conclusion) says the public may not comply with similar restrictions next time.
-- [Distancing slipped during 2020 while mask wearing rose](https://www.doi.org/10.1038/s41562-021-01181-x), in 14 countries.
-- The half, the half again and the 10 years are guesses. Label them assumed, with wide ranges.
+| Question | Answer |
+|---|---|
+| Which shocks | Pandemics only. Floods and fires stay on the later list |
+| Deaths | 14 / 18 / 27% more deaths a year at ages 15 and over, for two years, times severity. That is 96, 120 and 179 per 100,000 against Australia's usual 660 or so. None under 15, where [no rise was seen](https://content.actuaries.asn.au/resources/resource-ce6yyqn64sx3-2093352434-53831) |
+| Sound advice | A roll each pandemic year, with the usual chance: `50 + experience/2 - corruption/2`. Experience is preparation, plus or minus ministers. If the roll fails, plans or supplies were not ready, and advice is only 0.2 / 0.4 / 0.7 as good |
+| Following advice | A mix of trust in government (average of approval and state strength) and looking out for each other. The second counts for 0.3 / 0.5 / 0.7 of it |
+| Able to stay home | 94% of people with enough money, as in [an Israeli survey](https://doi.org/10.1377/hlthaff.2020.00382). People in poverty are 0.4 / 0.7 / 1 less able. The low end is from the same survey |
+| Does welfare count | Yes, because it already lowers poverty. It is not counted twice |
+| Strict rules, extra income lost | 10 / 30 / 100% more than the pandemic costs with advice alone. It comes back when the rules end. From [Denmark and Sweden](https://arxiv.org/abs/2005.04630) and [128 countries](https://www.imf.org/-/media/files/publications/weo/2020/october/english/ch2.pdf), which measured spending and movement, not income |
+| Strict rules, lost approval | 0 / 3 / 8 points a year |
+| Strict rules win over | 0.25 / 0.5 / 0.75 of those who would not follow. Used again at once, they lose 0.25 / 0.5 / 0.9 of that. They recover over 5 / 10 / 20 years |
+| Looking out for each other, start | 48, between [surveys that say 42 to 55](https://ourworldindata.org/grapher/self-reported-trust-attitudes) |
+| What moves it | Down with a wider wealth gap and with breakdown, up with less of them. Only a few points a decade, as in the surveys |
+| Preparation, start | 50 out of 100 |
+| Preparation, cost | A new policy. [0.1 / 0.15 / 0.2% of GDP a year](https://nam.edu/news-and-insights/high-level-independent-panel-calls-for-urgent-action-from-g20-and-other-nations-to-close-the-global-pandemic-financing-gap/) lifts it to 100 |
+| Preparation, time | 3 / 5 / 10 years to build. It wears out as fast when the money stops, as supplies expire |
+| Preparation, help | It counts for 0 / 0.6 / 1 of its points, because the studies disagree |
 
-### Still to agree, one at a time
+### Evidence
 
-1. **Which shocks are covered.** Proposed, waiting for an answer: pandemics only for now. The rule is about behaviour while an illness spreads, so it does not fit a bank crisis or a price crash. Floods and fires go on the later list.
-2. **Cost, and years to build.** Lead: a G20 panel suggests [0.1% to 0.2% of GDP a year](https://nam.edu/news-and-insights/high-level-independent-panel-calls-for-urgent-action-from-g20-and-other-nations-to-close-the-global-pandemic-financing-gap/).
-3. **What failure looks like, and how preparation wears out.** Lead: the US stockpile was [not ready for COVID-19](https://oig.hhs.gov/reports/all/2023/the-strategic-national-stockpile-was-not-positioned-to-respond-effectively-to-the-covid-19-pandemic), and some states received expired or poorly maintained supplies.
-
-Also not decided: Australia's starting value for the new trait and what moves it, whether existing welfare counts towards "able to", and how much more income strict rules cost.
+- More trust in government and in each other, and less corruption, went with fewer infections in [177 countries](https://pmc.ncbi.nlm.nih.gov/articles/PMC8806194). Preparedness scores did not. This is a link, not proof of cause, and trust was not reported as linked to the share of infected people who died.
+- [Another study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10335545) of 183 countries found that preparedness did go with fewer deaths, even allowing for income. The link vanished with other estimates of the deaths. So preparation's range includes "barely helps".
+- An Israeli survey found [94% would isolate if paid, and under 57% if not](https://doi.org/10.1377/hlthaff.2020.00382). This is what people said they would do, early in 2020.
+- Strict rules can work: Victoria reached [zero active cases](https://www1.racgp.org.au/newsgp/clinical/ending-the-second-wave-how-did-victoria-get-to-zer) after its long 2020 lockdown (search summary only). That wave [began with leaks from hotel quarantine](https://quarantineinquiry.archive.royalcommission.vic.gov.au/sites/default/files/0387_rc_covid-19-final-report_volume-1_2_digital.pdf).
+- They cost trust: Australia's [COVID inquiry](https://pmc.gov.au/sites/default/files/resource/download/covid-response-inquiry-summary.pdf) says the public may not comply with similar restrictions next time.
+- [Distancing slipped during 2020 while mask wearing rose](https://www.doi.org/10.1038/s41562-021-01181-x), in 14 countries (search summary only).
+- Supplies wear out: Australia's stockpile must [throw out what expires](https://www.anao.gov.au/work/performance-audit/management-the-national-medical-stockpile). No source gives a speed for overall preparation.
+- Australia's real extra deaths in 2020-21 were [close to zero](https://population.gov.au/sites/population.gov.au/files/2024-10/centre_for_population_-_submission_to_inquiry_into_excess_mortality.pdf): 5,250 fewer than usual in 2020 and 2,751 more in 2021. Expect the model to show too many. Report that as it is, and do not bend the rule to fit.
 
 ### When building
 
-- `docs/links.md` says Indonesia recovers from a pandemic too fast. Look at it again here.
+Build in this order, one commit each:
+
+1. Deaths, the three parts, advise or strict, and the new trait. Preparation stays at 50.
+2. Preparation as a policy that builds up and wears out.
+3. Look again at Indonesia, which `docs/links.md` says recovers from a pandemic too fast.
+
 - Add new uncertain numbers at the end of `RANGES` (`src/versions.ts`) and new dice at the end of `Rolls` (`src/chance.ts`).
 - Keep policy costs outside `underlying`, because the budget rule drifts back to its usual balance.
+- Pandemic deaths must not count in `extraYears`, or a passing illness would cost income as if health care had got worse.
 - Common-sense tests: a trusted government that advises loses fewer people than a distrusted one; good advice that nobody can afford to follow saves few; strict rules used twice work less well.
-- Deaths in 2020-21 will now touch the 2011-2023 check. Australia's real toll was far from the world average, so look up ABS figures first and do not bend the rule to fit.
 
 ## 2. Dice for building projects and help for new industries
 

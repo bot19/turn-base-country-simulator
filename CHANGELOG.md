@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.4
+
+- Settled the rest of the pandemic design in the [roadmap](docs/roadmap.md), with a range and a reason for each number. Decisions made by Claude are tagged orange.
+- Corrected the pandemic evidence after checking the papers: the world average of 120 extra deaths per 100,000 people is for each year, not for two years. Three links and one survey figure were also wrong. No change to the simulator.
+
 ## 0.30.3
 
 - Fixed the IMF budget download, which failed because the IMF site refuses Node's own requests. It now uses `curl`.
