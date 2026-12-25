@@ -142,9 +142,14 @@ It runs from 0 (calm) to 100 (collapse).
 | The governor sees that a pandemic has hit before choosing, and advice is used if nothing is chosen | A real government reacts to the news | ![Claude][claude] |
 | Income lost to strict rules comes back when they end | Shops reopen | ![Claude][claude] |
 | A wealth gap 0.01 wider lowers looking out for each other by 0.25 points in the end, and complete breakdown by 20 | The first is from a study of income gaps in many countries. The second is a guess | ![Claude][claude] |
-| Preparation stays at 50 out of 100 until it can be paid for | Neither ready nor unready | ![Claude][claude] |
+| Preparation starts at 50 out of 100 | Neither ready nor unready | ![Claude][claude] |
+| Preparation costs about 0.15% of GDP a year, takes about 5 years to build, and wears out as fast | The cost is from a G20 panel. The time is a guess | ![Claude][claude] |
+| Each point of preparation above 50 counts for 0.6 of a point of experience, and maybe for nothing | Studies disagree on whether it helps | ![Claude][claude] |
+| Only preparation built before the pandemic year counts | Plans and supplies cannot be made overnight | ![Claude][claude] |
+| Voters do not care about preparation either way | Few notice it until it is needed | ![Claude][claude] |
+| Lenders' forced cuts leave it alone | Treated like public homes and help for industries | ![Claude][claude] |
 
-**Known gap:** nobody can shut the border to keep an illness out, so Australia's real 2020 looks far better than ours. The score barely notices the deaths.
+**Known gap:** nobody can shut the border to keep an illness out, so Australia's real 2020 looks far better than ours. The score barely notices the deaths, so preparing rarely pays off in it.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

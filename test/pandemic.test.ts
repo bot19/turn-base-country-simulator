@@ -4,10 +4,12 @@ import { australiaIn, australiaRules } from "../src/australia.ts";
 import type { Rolls } from "../src/chance.ts";
 import { stepCountry, type CountryState } from "../src/country.ts";
 import { total } from "../src/history.ts";
-import { USUAL_LOOKING_OUT, ableShare, followShare, livesLost, nextLookingOut, nextTired, outbreakIn, strictShare, withIllness, type Plan, type Response } from "../src/pandemic.ts";
+import { USUAL_LOOKING_OUT, USUAL_PREPARATION, ableShare, followShare, livesLost, nextLookingOut, nextPreparation, nextTired, outbreakIn, strictShare, withIllness, type Plan, type Response } from "../src/pandemic.ts";
+import { UNTOUCHED, budgetEffect, demandGrowth, type Choices } from "../src/policies.ts";
 import { rate, whatLedHere } from "../src/report.ts";
 import { ORDINARY, aimFor, doNothing, play, playYear, type Governor } from "../src/sandbox.ts";
-import { typical } from "../src/versions.ts";
+import { afterCuts } from "../src/society.ts";
+import { RANGES, typical } from "../src/versions.ts";
 import { CALM, VULNERABILITY, dice, shockOn, type WorldEvent } from "../src/world-events.ts";
 
 const start = australiaIn(2023, { balance: -1, debt: 49, debtBefore: 50 }), rules = australiaRules(typical, 2023), { pandemic } = rules;
@@ -101,4 +103,56 @@ test("the governor sees a pandemic before choosing, and the report gives the tol
   assert.ok(turns.some((t) => t.state.pandemic) && turns.every((t) => (t.state.pandemic?.response ?? "strict") === "strict"));
   assert.match(whatLedHere(turns).find((e) => e.what.startsWith("world event: pandemic"))!.what, /severity \d+; [\d,]+ lives lost, \d+% saved by strict rules$/);
   assert.equal(rate(play(20, typical, dice(seed), doNothing)).gain, 0, "doing nothing is compared with the same luck");
+});
+
+/** Average luck, aiming for a policy. Pays for preparation from 2024 unless `target` changes by year. */
+const prepare = (target: (year: number) => Choices, years: number, events: WorldEvent[] = [], given = rules, from = start) => {
+  const states: CountryState[] = [];
+  for (let s = from; states.length < years; states.push(s)) s = playYear(s, events, typical, given, aimFor(target(s.year + 1))(s));
+  return states;
+};
+const PAID = { preparation: 0.15, tax: 0.15 };
+test("preparation builds up over years, and wears out as fast when the money stops", () => {
+  const states = prepare((year) => ({ preparation: year <= 2033 ? 0.15 : 0 }), 20), level = (year: number) => states[year - 2024].preparation;
+  assert.ok(level(2024) < 65 && level(2029) > 85 && level(2033) > 95 && level(2033) <= 100, `${states.map((s) => s.preparation.toFixed(0))}`);
+  assert.ok(level(2035) > 60 && level(2038) < 65 && level(2043) > 50 && level(2043) < 52);
+  // Low, typical and high speeds build about 85% of the way in 10, 5 and 3 years.
+  [10, 5, 3].forEach((years, i) => {
+    let now = USUAL_PREPARATION;
+    for (let n = 0; n < years; n++) now = nextPreparation(now, 1, { ...pandemic, prepSpeed: RANGES.prepSpeed[i] });
+    near(now, 50 + 50 * 0.85, 0.5);
+  });
+});
+test("half the money buys half the preparation, and more than enough buys no more", () => {
+  const settled = (spending: number) => { let now = USUAL_PREPARATION; for (let n = 0; n < 60; n++) now = nextPreparation(now, spending, pandemic); return now; };
+  near(settled(0), 50); near(settled(0.075), 75, 1e-6); near(settled(0.15), 100, 1e-6); near(settled(0.2), 100, 1e-6);
+});
+test("a prepared country loses fewer people in a pandemic, but only if it prepared before", () => {
+  const lost = (target: Choices, started: number, help: number = typical.prepHelp) =>
+    prepare(() => target, started - 2022, [{ kind: "pandemic", severity: 100, started }], { ...rules, pandemic: { ...pandemic, prepHelp: help } }).slice(-2).map((s) => s.pandemic!.lost);
+  const saved = (started: number, help?: number) => { const [without, ready] = [lost({}, started, help), lost(PAID, started, help)]; return 1 - (ready[0] + ready[1]) / (without[0] + without[1]); };
+  assert.ok(saved(2034) > 0.04 && saved(2034) < 0.15, `${saved(2034)}`);
+  assert.ok(Math.abs(lost(PAID, 2024)[0] / lost({}, 2024)[0] - 1) < 0.01, "too late to prepare for one that has already come");
+  assert.ok(Math.abs(saved(2034, 0)) < 0.002, "no help means no help");
+  assert.ok(saved(2034, 1) > saved(2034));
+});
+test("preparation costs its share of GDP, gives the usual spending boost, and lenders do not cut it", () => {
+  near(budgetEffect({ ...UNTOUCHED, preparation: 0.15 }), -0.15);
+  assert.equal(demandGrowth([{ ...UNTOUCHED, preparation: 0.1 }], rules.policies), demandGrowth([{ ...UNTOUCHED, health: 0.1 }], rules.policies));
+  assert.equal(afterCuts({ ...UNTOUCHED, preparation: 0.15 }, 8).preparation, 0.15);
+  const paid = prepare(() => ({ preparation: 0.15 }), 3), free = prepare(() => ({}), 3), gap = free[2].balance - paid[2].balance;
+  assert.ok(gap > 0.12 && gap < 0.18, `${gap}`);
+  assert.ok(Math.abs(prepare(() => PAID, 3)[2].balance - free[2].balance) < 0.05, "tax pays for it");
+});
+test("preparation takes two years to reach 0.15%, cannot fall below today, and shows in the report", () => {
+  const states = prepare(() => ({ preparation: 0.15 }), 3);
+  [0.1, 0.15, 0.15].forEach((size, i) => near(states[i].dials.preparation, size));
+  const refuse = (preparation: number, from = start) => assert.throws(() => stepCountry(from, { ...ORDINARY, shock: CALM }, rules, { preparation }), RangeError);
+  refuse(-0.05); refuse(0.11); refuse(0.1, { ...start, dials: { ...UNTOUCHED, preparation: 0.15 } });
+  assert.ok(whatLedHere(play(5, typical, dice(7), aimFor(PAID))).some((e) => e.what === "government starts moving preparation, now 0.15% of GDP above the start"));
+});
+test("if nobody touches it, preparation stays where it is and its settings change nothing", () => {
+  const odd = { ...rules, pandemic: { ...pandemic, prepCost: 0.2, prepSpeed: 0.47, prepHelp: 0 } };
+  assert.ok(advised.every((s) => s.preparation === USUAL_PREPARATION));
+  assert.deepEqual(prepare(() => ({}), 5, covid, odd), advised);
 });

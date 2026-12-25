@@ -22,7 +22,7 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | **[The game](decisions/game.md)** | | | |
 | [Goal and rating](decisions/game.md#goal-and-rating) | Score happy years, not income | Assumed | ![Owner][owner] |
 | [Turns and endings](decisions/game.md#turns-and-endings) | One turn is a year. Being forced out ends the game | Assumed | ![Owner][owner] |
-| [Policies](decisions/game.md#policies) | 13 dials, each with a yearly and a total limit | Assumed | ![Owner][owner] |
+| [Policies](decisions/game.md#policies) | 14 dials, each with a yearly and a total limit | Assumed | ![Owner][owner] ![Claude][claude] |
 | [Uncertainty](decisions/game.md#uncertainty) | Unsure numbers are ranges, played in 100 versions | Assumed | ![Owner][owner] |
 | [Dice](decisions/game.md#dice) | Hard things can fail. Everyone faces the same luck | Assumed | ![Owner][owner] |
 | [World events](decisions/game.md#world-events) | Six kinds of event, many small and few huge | Mostly assumed | ![Owner][owner] |
@@ -54,7 +54,6 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | [Breakdown](decisions/society.md#breakdown) | Several problems at once can end in collapse | Assumed | ![Owner][owner] |
 | [Pandemics](decisions/society.md#pandemics) | Advice only works if people can and will follow it | Mostly assumed | ![Owner][owner] ![Claude][claude] |
 | **Not built yet** | | | |
-| [Pandemic preparation](#pandemic-preparation) | Paid for in calm years, and wears out | Mostly assumed | ![Claude][claude] |
 | [Open questions](#open-questions) | Choices nobody has made yet | | ![Unknown][unknown] |
 
 ## How it fits together
@@ -77,16 +76,6 @@ flowchart LR
   P --> H
   S --> H
 ```
-
-## Pandemic preparation
-
-Fixed at 50 out of 100 until it is built. Details are in the [roadmap](roadmap.md#1-pandemic-response).
-
-| Decision | Why | Decided by |
-|---|---|---|
-| Preparation costs about 0.15% of GDP a year, takes about 5 years to build, and wears out as fast | The cost is from a G20 panel. The time is a guess | ![Claude][claude] |
-
-[↑ Back to overview](#at-a-glance)
 
 ## Open questions
 

@@ -88,7 +88,7 @@ const cleanUpsIn = (turns: Turn[]) => {
 };
 const describe = (name: keyof Dials, dials: Dials) => name === "integrity"
   ? `government starts ${dials.integrity < 0 ? "doing favours for donors" : "fighting corruption"}, now ${Math.abs(dials.integrity).toFixed(1)} of ${LIMITS.integrity.total} steps`
-  : `government starts moving ${name}, now ${Math.abs(dials[name]).toFixed(1)}${LIMITS[name].unit} ${dials[name] < 0 ? "below" : "above"} the start`;
+  : `government starts moving ${name}, now ${Math.abs(dials[name]).toFixed(LIMITS[name].perYear < 0.5 ? 2 : 1)}${LIMITS[name].unit} ${dials[name] < 0 ? "below" : "above"} the start`;
 
 /** The report card shown when society collapses, the governor is forced out, or the game ends. */
 export function reportCard(turns: Turn[], settings: Settings = typical, start = australiaIn(2023)): string {

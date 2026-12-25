@@ -49,6 +49,7 @@ Each dial starts at 0, meaning Australia as it is. A change lasts until it is ch
 | Refugees | 10,000 | 20,000 up or down | ![Owner][owner] |
 | Help for each refugee | 10% of GDP per person | 20% up or down | ![Owner][owner] |
 | Fight corruption (+) or favours for donors (-) | 1 step | 2 steps either way | ![Owner][owner] |
+| Pandemic preparation | 0.1% of GDP | 0.2% up, no cuts | ![Claude][claude] |
 
 **Why limits?** The studies behind the numbers cover modest changes, so huge ones would be guesswork.
 
@@ -108,3 +109,4 @@ The game rolls 0 to 99. It works if the roll is below the chance.
 [↑ Back to overview](../decisions.md#at-a-glance)
 
 [owner]: ../tags/owner.svg
+[claude]: ../tags/claude.svg

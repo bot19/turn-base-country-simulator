@@ -6,13 +6,13 @@ What is already built is in the [changelog](../CHANGELOG.md), and known weak spo
 
 | Order | Step | Status |
 |---|---|---|
-| 1 | Pandemic response | ▶ Deaths and the response are built. Preparation is next |
+| 1 | Pandemic response | ▶ Deaths, the response and preparation are built. Indonesia is next |
 | 2 | Dice for building projects and help for new industries | Proposed |
 | 3 | Later list | Ideas, not designed |
 
 ## 1. Pandemic response
 
-Built: deaths, the three parts, advice or strict rules, and looking out for each other. Preparation is still fixed at 50. How it works is in [links.md](links.md#pandemics).
+Built: deaths, the three parts, advice or strict rules, looking out for each other, and preparation. How it works is in [links.md](links.md#pandemics).
 
 ### Agreed
 
@@ -62,7 +62,7 @@ The owner can change any of these. Ranges are low / typical / high. **Assumed** 
 | What moves it | Down with a wider wealth gap and with breakdown, up with less of them. Only a few points a decade, as in the surveys |
 | Preparation, start | 50 out of 100 |
 | Preparation, cost | A new policy. [0.1 / 0.15 / 0.2% of GDP a year](https://nam.edu/news-and-insights/high-level-independent-panel-calls-for-urgent-action-from-g20-and-other-nations-to-close-the-global-pandemic-financing-gap/) lifts it to 100 |
-| Preparation, time | 3 / 5 / 10 years to build. It wears out as fast when the money stops, as supplies expire |
+| Preparation, time | 3 / 5 / 10 years to get about 85% of the way (0.47 / 0.32 / 0.17 of the gap a year). It wears out as fast when the money stops, as supplies expire |
 | Preparation, help | It counts for 0 / 0.6 / 1 of its points, because the studies disagree |
 
 ### Evidence
@@ -81,7 +81,7 @@ The owner can change any of these. Ranges are low / typical / high. **Assumed** 
 Build in this order, one commit each:
 
 1. ✅ Done in 0.31.0: deaths, the three parts, advise or strict, and the new trait. Preparation stays at 50.
-2. Preparation as a policy that builds up and wears out.
+2. ✅ Done in 0.32.0: preparation as a policy that builds up and wears out.
 3. Look again at Indonesia, which `docs/links.md` says recovers from a pandemic too fast.
 
 - Add new uncertain numbers at the end of `RANGES` (`src/versions.ts`) and new dice at the end of `Rolls` (`src/chance.ts`).
@@ -110,5 +110,5 @@ Not designed yet: what failure costs, and how late a project can run.
 
 - Should a broke country keep playing? It does now.
 - How should refugees' own gains count? Happy years currently favour taking none.
-- Should pandemic deaths count for more in the score? Strict rules save about 6,800 lives in a COVID-sized pandemic, but earn no more happy years than advice.
+- Should pandemic deaths count for more in the score? Strict rules save about 6,800 lives in a COVID-sized pandemic, but earn no more happy years than advice. Preparation earns very slightly fewer.
 - How should happy years add up over 50 turns? A governor jailed after 5 years can still get a C.

@@ -92,7 +92,8 @@
 | Minister forced out → usually a worse replacement → less gets done, more failures | Assumed | See Scandals and speaking up. Direction from studies of reshuffles |
 | Speaking up → reward for a clean-up that works | Assumed | See Scandals and speaking up. Direction from audits in Brazil |
 | Pandemic → deaths from age 15 | Researched | See Pandemics. World average for 2020-21 |
-| Preparation, ministers, corruption → sound advice | Assumed | See Pandemics |
+| Preparation, ministers, corruption → sound advice | Assumed | See Pandemics. **Studies disagree on whether preparation helps** |
+| Spending on preparation → preparation, over years | Assumed | See Pandemics. Cost from a G20 panel, speed is a guess |
 | Trust in government and in each other → following advice | Assumed | See Pandemics. Direction from 177 countries |
 | Poverty → less able to stay home | Researched | See Pandemics. What people said they would do |
 | Strict rules → more people follow, less each time | Assumed | See Pandemics |
@@ -198,6 +199,9 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Approval lost for each year of strict rules (points) | 0 | 3 | 8 |
 | Looking out for each other lost, in the end, when the wealth gap widens by 0.01 (points) | 0 | 0.25 | 0.6 |
 | The same in a complete breakdown (points) | 0 | 20 | 40 |
+| Extra spending that lifts preparation to 100 in the end (% of GDP a year) | 0.1 | 0.15 | 0.2 |
+| Share of the gap in preparation closed each year, up or down | 0.17 | 0.32 | 0.47 |
+| How much of each point of preparation above 50 counts | 0 | 0.6 | 1 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -640,7 +644,12 @@ Exposure and resilience were set by looking at these same events, so a match her
 
 - **Deaths:** [about 120 extra deaths per 100,000 people a year](https://pmc.ncbi.nlm.nih.gov/articles/PMC8912932) in 2020-21, the world average. Ours is 18% more deaths at ages 15 and over, times severity, for two years: 118 per 100,000 in Australia if nothing is saved. The range runs from 96 to 179, the figure for the US. [No rise was seen](https://content.actuaries.asn.au/resources/resource-ce6yyqn64sx3-2093352434-53831) under 15.
   The world average includes whatever each country did, so starting from "nothing saved" probably makes our tolls too low for a country that does nothing.
-- **Sound advice:** a roll each pandemic year with the usual formula. Experience is preparation (50, fixed for now), plus or minus ministers. That is a 63% chance in Australia. If it fails, advice is 0.4 as good. Assumed.
+- **Sound advice:** a roll each pandemic year with the usual formula. Experience is last year's preparation, plus or minus ministers. That is a 63% chance in Australia today. If it fails, advice is 0.4 as good. Assumed.
+- **Preparation** starts at 50 and heads for 50 + 50 × spending / cost, up to 100. The cost, [0.1 to 0.2% of GDP a year](https://nam.edu/news-and-insights/high-level-independent-panel-calls-for-urgent-action-from-g20-and-other-nations-to-close-the-global-pandemic-financing-gap/), is from a G20 panel. Reading that as the price of going from 50 to 100 is our assumption.
+- **How fast it builds:** the shares of the gap closed each year, 0.17, 0.32 and 0.47, get about 85% of the way in 10, 5 and 3 years. It wears out as fast when the money stops: Australia's stockpile must [throw out what expires](https://www.anao.gov.au/work/performance-audit/management-the-national-medical-stockpile). No source gives a speed, so it is assumed.
+- **How much it helps:** each point above 50 counts for 0.6 of a point of experience. A [study of 183 countries](https://pmc.ncbi.nlm.nih.gov/articles/PMC10335545) found fewer deaths where preparedness was higher, but not with other estimates of the deaths. The 177-country study below found no link with infections. So the range runs from nothing to all of it.
+- **What it buys, with average luck:** 0.15% of GDP a year from 2024 lifts the chance of sound advice in 2034 from 62% to 77%. In a COVID-sized pandemic then, deaths over two years fall from 48,800 to 45,700 with advice, and from 40,500 to 36,400 with strict rules. If preparation helps fully, they fall to 43,600 and 33,700.
+- **Its budget:** it counts like other spending, with the same small boost. Lenders' forced cuts leave it alone, as they do public homes and help for industries. It cannot go below today's level, because we do not know what Australia spends now. Voters do not care either way (0 for every group), but any change costs a little approval. Assumed.
 - **Following it:** half trust in government (the average of approval and state strength) and half looking out for each other. The direction is from [177 countries](https://pmc.ncbi.nlm.nih.gov/articles/PMC8806194), where both went with fewer infections. That is not proof of cause.
 - **Being able to:** [94% of Israelis said they would isolate if paid, and under 57% if not](https://doi.org/10.1377/hlthaff.2020.00382). Poverty lowers it, so welfare helps without being counted twice.
 - **Strict rules** win over half of those who would not follow, and half as many if used again at once. They recover over 10 years. If 60 in 100 would follow advice, strict rules get 80 the first time and 70 a year later. Assumed.
@@ -676,6 +685,8 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Education only affects income.** It does not yet affect health, birth rates, unemployment or happiness.
 - **Pandemics kill far too many in Australia:** about 29,000 in 2020-21, against about 2,500 fewer than usual. Nobody can shut the border to keep an illness out, as Australia did.
 - **The score barely notices pandemic deaths.** Life expectancy dips for two years and then recovers, so strict rules earn no more happy years than advice. An AI told to maximise happy years would not bother with them.
+- **Preparation looks like a poor buy.** Over 50 years it saves about 5% of pandemic deaths on average, but the score barely notices them. Paid for by tax, happy years end lower in 92 of 100 versions, by a tiny amount. An AI told to maximise happy years would have little reason to prepare. Preparation only saves lives here, never income.
+- **Preparation is small money but a big ask.** Its full yearly step, 0.1% of GDP, uses up as much of what a government can get done as 1% of GDP of health.
 - **Pandemic deaths save money.** Most who die are older, so pensions and care cost less. The effect is small.
 - **Nobody blames the government for pandemic deaths.** Approval falls for lost income and strict rules only.
 - **Strict rules may cost income twice in Australia.** The size of the pandemic shock was set by looking at 2020, when strict rules were already in force, and their cost now comes on top.

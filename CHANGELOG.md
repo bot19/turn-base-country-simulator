@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.32.0
+
+- Pandemic preparation is now a policy, the 14th dial: `npm run sandbox -- 7 preparation=0.1`. Spending up to 0.2% of GDP a year more lifts it from 50 towards 100 over years, and it wears out as fast when the money stops.
+- Being prepared makes sound advice likelier. After 10 years at 0.15% of GDP, a COVID-sized pandemic kills about 3,100 fewer people with advice (48,800 without) and 4,100 fewer with strict rules (40,500 without). It earns very slightly fewer happy years, because the score barely notices the deaths.
+- Three new uncertain numbers: what it costs, how fast it builds and how much it helps, which may be not at all.
+- `npm run policies` has a row for it. The report card names it, and the sandbox table shows its level when it is aimed for.
+- With preparation untouched, single futures, `npm run policies` and `npm run australia` are unchanged. The sandbox's 100 versions differ for the same seed, because the new uncertain numbers use up dice rolls.
+
 ## 0.31.0
 
 - Pandemics now kill. One like COVID-19 that nobody acts on kills about 120 in 100,000 people a year for two years, from age 15 up. Lives saved are sound advice x people who follow it x people who are able to.

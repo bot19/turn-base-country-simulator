@@ -41,6 +41,7 @@ const plans: Record<string, Governor> = {
   "migration set to the need": followNeed,
   "skilled up 20,000": aimFor({ skilled: 20 }), "skilled up 100,000": aimFor({ skilled: 100 }), "skilled up 100,000, with taxed homes": aimFor({ skilled: 100, homes: 1, tax: 1 }), "skilled up 100,000, with taxed building": aimFor({ skilled: 100, building: 1, tax: 1 }), "family up 20,000": aimFor({ family: 20 }), "refugees up 20,000": aimFor({ refugees: 20 }),
   "refugees up 20,000, with help": aimFor({ refugees: 20, support: 20 }), "no refugees": aimFor({ refugees: -20 }),
+  "preparation up 0.15%, taxed": aimFor({ preparation: 0.15, tax: 0.15 }),
 };
 
 const summary = (turns: Turn[]) => ({ end: turns.at(-1)!.state, collapsed: hasCollapsed(turns), out: wasForcedOut(turns), worst: Math.max(...turns.map((t) => t.state.breakdown)) });

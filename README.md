@@ -4,7 +4,7 @@ A sandbox country, loosely following real-world rules, for an AI to govern one y
 Each system is tested alone against real history before it is linked to others.
 
 **Status:** Australia runs one year at a time with linked systems: population, birth rates, growth, jobs,
-budget, debt, health, education, ageing, housing, industries, crime, happiness, approval, poverty, the wealth gap, state strength, scandals and pandemics. If enough goes wrong at once, society breaks down, and a corrupt state breaks far sooner. Random world events hit it. Tax, company tax, health, education, building, public homes, welfare, help for new industries, corruption and three types of migration can be changed.
+budget, debt, health, education, ageing, housing, industries, crime, happiness, approval, poverty, the wealth gap, state strength, scandals and pandemics. If enough goes wrong at once, society breaks down, and a corrupt state breaks far sooner. Random world events hit it. Tax, company tax, health, education, building, public homes, welfare, help for new industries, corruption, pandemic preparation and three types of migration can be changed.
 There is no AI governor yet.
 
 **Every aspect at a glance:** see [decisions](docs/decisions.md) for how each part works and who decided it.
@@ -132,8 +132,10 @@ A pandemic costs lives as well as income. One the size of COVID-19 that nobody d
 
 - **Income comes back** when the rules end, but about 1.6% of GDP of extra debt stays.
 - **"Looking out for each other"** is a second part of culture, from 0 to 100. Australia starts at 48. It falls slowly as the wealth gap widens or society breaks down.
-- **Preparation is fixed** at 50 out of 100 until it can be paid for.
-- **The score barely notices the dead.** Life expectancy dips for two years, then recovers, so strict rules save about 6,800 lives and earn no more happy years.
+- **Preparation is a policy.** It starts at 50 out of 100. Spending 0.15% of GDP a year more lifts it towards 100, with about 85% of the way done in 5 years. It wears out as fast when the money stops, so it must be paid for in calm years.
+- **What preparation buys:** if a pandemic the size of COVID-19 comes in 2034, after 10 years of paying, it saves about 3,100 of 48,800 lives with advice, or 4,100 of 40,500 with strict rules. That is with average luck. Paying only once it has come saves almost nobody.
+- **It is insurance, so it often pays nothing.** Over 50 years it saves about 8,000 of 163,000 lives on average across 100 versions (seed 1), but almost none in the middle version, because it only matters when it turns a failed roll into a good one. The studies disagree on whether it helps at all, so the range includes "not at all".
+- **The score barely notices the dead.** Life expectancy dips for two years, then recovers, so strict rules save about 6,800 lives and earn no more happy years. Preparation earns very slightly fewer, because of the tax that pays for it.
 
 Sizes are partly from studies and partly assumed. See [docs/links.md](docs/links.md#pandemics).
 
@@ -199,7 +201,7 @@ The direction comes from real collapses. Most sizes are assumed. See [docs/links
 
 ## Policies: tax, health, education, building, homes, welfare, corruption, industries and migration
 
-A government can change tax, company tax, health, education, building (roads, rail, public buildings), public homes, welfare, corruption, help for new industries, skilled, family and refugee migration, and help for refugees. Every choice
+A government can change tax, company tax, health, education, building (roads, rail, public buildings), public homes, welfare, corruption, help for new industries, pandemic preparation, skilled, family and refugee migration, and help for refugees. Every choice
 can be replayed against the same world events, so the difference comes from the choice and not from luck. Middle of 100 versions
 after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP unless noted. The government keeps asking until all of it gets through, usually in one or two years:
 
@@ -242,6 +244,7 @@ after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP
 | 20,000 more refugees a year | 89.5 | 85.9 | $119,400 | 13.2% | 54.3 | 61 | 10 | 88 | 71.6 | 63.9 | 47 | 0 |
 | 20,000 more refugees a year, with help | 89.5 | 85.9 | $121,600 | 12.7% | 53.7 | 62 | 8 | 88 | 71.9 | 64.3 | 45 | 0 |
 | No refugees | 89.6 | 86.0 | $122,800 | 12.5% | 50.9 | 62 | 9 | 88 | 72.5 | 64.6 | 46 | 0 |
+| Pandemic preparation of 0.15%, paid by tax | 89.5 | 86.0 | $122,000 | 12.7% | 52.7 | 62 | 10 | 88 | 72.0 | 64.4 | 46 | 0 |
 
 - **Doing nothing is no longer safe.** An older population costs more in pensions, health and aged care, and health care itself keeps getting dearer, so 46 of 100 versions go broke within 50 years.
   Raising tax by 1% of GDP cuts that to 5, and by 2% to none. Raising company tax by 1% cuts it to 7.

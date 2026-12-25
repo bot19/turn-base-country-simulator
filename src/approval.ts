@@ -14,7 +14,8 @@ type Group = {
   owners: number;
   /** How much it can disrupt the country by striking or protesting, from 0 to 1. */
   disruption: number;
-  /** Approval points lost when each policy moves a full yearly step (`LIMITS`) the wrong way. Below zero means it dislikes increases. Public homes are in `homesTaste`. */
+  /** Approval points lost when each policy moves a full yearly step (`LIMITS`) the wrong way. Below zero means it dislikes increases. Public homes are in `homesTaste`.
+   * Voters barely notice preparation until a pandemic comes, so it is 0. */
   likes: Omit<Dials, "homes">;
   /** Approval points for 1 more point of unemployment, 1 more point of income growth, 1% better health care, 1 more point of poverty and 1% better pay than people are used to. */
   feels: { unemployment: number; growth: number; care: number; poverty: number; pay: number };
@@ -24,32 +25,32 @@ type Group = {
 export const PEOPLE: Record<keyof ByGroup, Group> = {
   lowIncome: {
     size: 14, votes: true, owners: 0.4, disruption: 1, feels: { unemployment: -2, growth: 1, care: 0.4, poverty: -2, pay: 0.5 },
-    likes: { tax: -8, companyTax: 6, health: 12, education: 8, building: 4, industry: 0, skilled: -4, family: -2, refugees: -3, support: -1, welfare: 14, integrity: 2 },
+    likes: { tax: -8, companyTax: 6, health: 12, education: 8, building: 4, industry: 0, skilled: -4, family: -2, refugees: -3, support: -1, welfare: 14, integrity: 2, preparation: 0 },
   },
   workers: {
     size: 38.5, votes: true, owners: 0.72, disruption: 1, feels: { unemployment: -2, growth: 1, care: 0.2, poverty: -0.3, pay: 0.5 },
-    likes: { tax: -14, companyTax: 2, health: 6, education: 8, building: 6, industry: 2, skilled: -4, family: -2, refugees: -2, support: -1, welfare: -1, integrity: 3 },
+    likes: { tax: -14, companyTax: 2, health: 6, education: 8, building: 6, industry: 2, skilled: -4, family: -2, refugees: -2, support: -1, welfare: -1, integrity: 3, preparation: 0 },
   },
   publicStaff: {
     size: 11, votes: true, owners: 0.72, disruption: 1, feels: { unemployment: -1, growth: 0.7, care: 0.3, poverty: -0.3, pay: 0.2 },
-    likes: { tax: -12, companyTax: 4, health: 14, education: 14, building: 4, industry: 1, skilled: -1, family: 0, refugees: 0, support: 1, welfare: 4, integrity: 1 },
+    likes: { tax: -12, companyTax: 4, health: 14, education: 14, building: 4, industry: 1, skilled: -1, family: 0, refugees: 0, support: 1, welfare: 4, integrity: 1, preparation: 0 },
   },
   retirees: {
     size: 19, votes: true, owners: 0.84, disruption: 0.2, feels: { unemployment: -0.5, growth: 0.5, care: 0.6, poverty: -0.3, pay: 0 },
-    likes: { tax: -8, companyTax: -2, health: 16, education: 0, building: 2, industry: 0, skilled: -3, family: -2, refugees: -3, support: -1, welfare: 1, integrity: 3 },
+    likes: { tax: -8, companyTax: -2, health: 16, education: 0, building: 2, industry: 0, skilled: -3, family: -2, refugees: -3, support: -1, welfare: 1, integrity: 3, preparation: 0 },
   },
   smallBusiness: {
     size: 6, votes: true, owners: 0.75, disruption: 0.2, feels: { unemployment: -2, growth: 1.5, care: 0.2, poverty: -0.3, pay: 0 },
-    likes: { tax: -16, companyTax: -4, health: 2, education: 2, building: 8, industry: 2, skilled: 3, family: 0, refugees: 0, support: 0, welfare: -4, integrity: 2 },
+    likes: { tax: -16, companyTax: -4, health: 2, education: 2, building: 8, industry: 2, skilled: 3, family: 0, refugees: 0, support: 0, welfare: -4, integrity: 2, preparation: 0 },
   },
   // Their power is campaigning and investing less, not striking.
   bosses: {
     size: 0.5, votes: true, owners: 0.95, disruption: 0, feels: { unemployment: -1, growth: 1.5, care: 0, poverty: 0, pay: -0.2 },
-    likes: { tax: -12, companyTax: -40, health: 0, education: 2, building: 8, industry: 8, skilled: 8, family: 2, refugees: 0, support: 0, welfare: -4, integrity: -12 },
+    likes: { tax: -12, companyTax: -40, health: 0, education: 2, building: 8, industry: 8, skilled: 8, family: 2, refugees: 0, support: 0, welfare: -4, integrity: -12, preparation: 0 },
   },
   nonCitizens: {
     size: 11, votes: false, owners: 0.3, disruption: 1, feels: { unemployment: -3, growth: 1, care: 0.2, poverty: -1, pay: 0.5 },
-    likes: { tax: -10, companyTax: 0, health: 4, education: 4, building: 4, industry: 0, skilled: 6, family: 14, refugees: 8, support: 6, welfare: 3, integrity: 1 },
+    likes: { tax: -10, companyTax: 0, health: 4, education: 4, building: 4, industry: 0, skilled: 6, family: 14, refugees: 8, support: 6, welfare: 3, integrity: 1, preparation: 0 },
   },
 };
 /** Cheaper housing helps renters and costs owners. Points for a full step of public homes, and for housing 1% dearer than people are used to. */

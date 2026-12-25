@@ -19,8 +19,8 @@ export function checkResponse(response: unknown): Response {
 /** Looking out for each other, out of 100: how far people trust and protect strangers. Part of a country's culture, and separate from
  * trust in government: Japan's is low, yet people followed the advice. Between surveys of Australians that say 42 to 55, used for every start year. */
 export const USUAL_LOOKING_OUT = 48;
-/** How ready the country is for a pandemic, out of 100. Fixed until it can be paid for. Assumed. */
-export const PREPARATION = 50;
+/** How ready a country is for a pandemic, out of 100, when it spends what Australia does now. Used for every start year. Assumed. */
+export const USUAL_PREPARATION = 50;
 /** Share of people with enough money who stay home when asked, from an Israeli survey early in 2020. */
 const STAY_HOME = 0.94;
 /** Deaths rise only from this age. No rise was seen in younger people. */
@@ -49,6 +49,12 @@ export type PandemicRules = {
   gapMistrust: number;
   /** The same when society has broken down completely. */
   fearMistrust: number;
+  /** Extra spending each year that lifts preparation to 100 in the end, in % of GDP. */
+  prepCost: number;
+  /** Share of the gap closed each year, up or down. */
+  prepSpeed: number;
+  /** How much of each point of preparation above or below usual counts. 0 is no help at all. */
+  prepHelp: number;
 };
 
 /** Share of the gap closed each year. Surveys move only a few points a decade. Assumed. */
@@ -56,6 +62,12 @@ const SPEED = 0.03;
 export function nextLookingOut(now: number, { wealthGap, breakdown }: { wealthGap: number; breakdown: number }, rules: PandemicRules): number {
   const settled = USUAL_LOOKING_OUT - rules.gapMistrust * (wealthGap - USUAL_WEALTH_GAP) * 100 - rules.fearMistrust * damageFrom(breakdown);
   return now + SPEED * (Math.min(Math.max(settled, 0), 100) - now);
+}
+
+/** Plans, staff and supplies take years to build up. They wear out as fast when the money stops, because supplies expire and people forget. */
+export function nextPreparation(now: number, spending: number, rules: PandemicRules): number {
+  const paidFor = USUAL_PREPARATION + (100 - USUAL_PREPARATION) * Math.min(spending / rules.prepCost, 1);
+  return now + rules.prepSpeed * (paidFor - now);
 }
 
 /** Share of people who follow good advice, from 0 to 1. */
@@ -74,11 +86,12 @@ export type Outbreak = {
   /** Sound advice, people who follow it and people who are able to, each from 0 to 1. Multiplied, they give the share of deaths avoided. */
   sound: number; follow: number; able: number; saved: number;
 };
-type Before = { politics: { approval: number }; strength: number; lookingOut: number; strictTired: number; poverty: number; ministers: number };
+type Before = { politics: { approval: number }; strength: number; lookingOut: number; strictTired: number; poverty: number; ministers: number; preparation: number };
 /** How a year of pandemic is handled. `before` is last year's country. Nothing if nobody is ill. */
 export function outbreakIn(illness: number, response: Response, before: Before, rules: PandemicRules, rolls?: Rolls): Outbreak | undefined {
   if (illness === 0) return undefined;
-  const chance = chanceOf(experienceWith(PREPARATION, before.ministers), 100 - before.strength), ready = attempt(chance, rolls?.advice);
+  const experience = USUAL_PREPARATION + rules.prepHelp * (before.preparation - USUAL_PREPARATION);
+  const chance = chanceOf(experienceWith(experience, before.ministers), 100 - before.strength), ready = attempt(chance, rolls?.advice);
   const sound = ready + (1 - ready) * rules.poorAdvice, willing = followShare({ ...before, approval: before.politics.approval }, rules);
   const follow = response === "strict" ? strictShare(willing, before.strictTired, rules) : willing, able = ableShare(before.poverty, rules);
   return { response, chance, ready, sound, follow, able, saved: sound * follow * able };

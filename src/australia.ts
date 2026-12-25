@@ -13,7 +13,7 @@ import { loadHistory, mean, range, total, yearOf } from "./history.ts";
 import { MINING } from "./industry.ts";
 import { USUAL_MINISTERS } from "./ministers.ts";
 import { shareOf, usualWaiting } from "./newcomers.ts";
-import { USUAL_LOOKING_OUT } from "./pandemic.ts";
+import { USUAL_LOOKING_OUT, USUAL_PREPARATION } from "./pandemic.ts";
 import { lifeExpectancy } from "./population.ts";
 import { UNTOUCHED } from "./policies.ts";
 import { USUAL_WEALTH_GAP, decentIncomeAt, payFrom, povertyFrom } from "./society.ts";
@@ -52,7 +52,7 @@ export function australiaRules(settings: Settings = typical, knownTo = 2010): Co
     strength: { creep: 0, cleanUp: 0, favourHarm: 0, crisisWear: 0, corruptionCost: 0, taxLeak: 0, gangCrime: 0 },
     scandal: { exposure: 0, scandalCost: 0, habit: 0, forceOut: 0, jail: 0, jailLesson: 0, cleanUpPride: 0, blameTop: 0 },
     ministers: { betterChance: 0, worstPick: 0 },
-    pandemic: { pandemicDeaths: 0, poorAdvice: 0, eachOther: 0, cannotStay: 0, strictWins: 0, strictTires: 0, strictRecovery: 0, strictCost: 0, strictAnger: 0, gapMistrust: 0, fearMistrust: 0 },
+    pandemic: { pandemicDeaths: 0, poorAdvice: 0, eachOther: 0, cannotStay: 0, strictWins: 0, strictTires: 0, strictRecovery: 0, strictCost: 0, strictAnger: 0, gapMistrust: 0, fearMistrust: 0, prepCost: 1, prepSpeed: 0, prepHelp: 0 },
   };
   const population = populationRules.get(knownTo) ?? calibrate(loadHistory("australia"), 1990, knownTo);
   populationRules.set(knownTo, population);
@@ -99,7 +99,7 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   usualUnemployment: usualJobless(year), crisisCost: 0,
   dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0, crowding: 0, industries: 0, usualMining: MINING, mining: MINING, resourceTax: 0, investment: 0,
   politics: newGovernment({ unemployment: real("unemployment", year), incomeGrowth: pastOf(economy, "AUS", KINDS.growth, year)!.at(-1)!, care: 0, housingCost: 1, crime: 1, breakdown: 0, wealthGap: USUAL_WEALTH_GAP, strength: USUAL_STRENGTH, ...societyIn(year) }, term),
-  ...societyIn(year), wealthGap: USUAL_WEALTH_GAP, strength: USUAL_STRENGTH, usualStrength: USUAL_STRENGTH, cleanUpSkill: startingSkill(USUAL_STRENGTH), speakingUp: USUAL_SPEAKING_UP, recentScandals: 0, watched: 0, ministers: USUAL_MINISTERS, lookingOut: USUAL_LOOKING_OUT, strictTired: 0, strictLoss: 0, strengthGapBefore: 0, decentIncome: decentIncomeAt(real("wealth", year)), breakdown: 0, breakdownBefore: 0, forcedCuts: 0, printed: 0, lockedOut: 0, defaults: 0,
+  ...societyIn(year), wealthGap: USUAL_WEALTH_GAP, strength: USUAL_STRENGTH, usualStrength: USUAL_STRENGTH, cleanUpSkill: startingSkill(USUAL_STRENGTH), speakingUp: USUAL_SPEAKING_UP, recentScandals: 0, watched: 0, ministers: USUAL_MINISTERS, lookingOut: USUAL_LOOKING_OUT, preparation: USUAL_PREPARATION, strictTired: 0, strictLoss: 0, strengthGapBefore: 0, decentIncome: decentIncomeAt(real("wealth", year)), breakdown: 0, breakdownBefore: 0, forcedCuts: 0, printed: 0, lockedOut: 0, defaults: 0,
   care: 0, extraYears: 0, lifeExpectancy: lifeExpectancy(yearOf(loadHistory("australia"), year).mortality),
   lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, happiness: HAPPINESS, incomeDrop: 0,
   usualAgeSpending: ageSpending(yearOf(loadHistory("australia"), year).population), ageingCost: 0, pension: 1, healthPrice: 1,

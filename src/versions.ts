@@ -100,6 +100,9 @@ export const RANGES = {
   strictAnger: [0, 3, 8],
   gapMistrust: [0, 0.25, 0.6],
   fearMistrust: [0, 20, 40],
+  prepCost: [0.1, 0.15, 0.2],
+  prepSpeed: [0.17, 0.32, 0.47],
+  prepHelp: [0, 0.6, 1],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -142,5 +145,6 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   pandemic: {
     pandemicDeaths: s.pandemicDeaths, poorAdvice: s.poorAdvice, eachOther: s.eachOther, cannotStay: s.cannotStay, strictWins: s.strictWins, strictTires: s.strictTires,
     strictRecovery: s.strictRecovery, strictCost: s.strictCost, strictAnger: s.strictAnger, gapMistrust: s.gapMistrust, fearMistrust: s.fearMistrust,
+    prepCost: s.prepCost, prepSpeed: s.prepSpeed, prepHelp: s.prepHelp,
   },
 });
