@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.35.0
+
+- A government is now judged on four things, not happy years alone: happy years, avoidable deaths, trust and what is left behind. Each gets a grade against changing nothing with the same luck, and the overall grade is at most one above the worst. So wealth cannot pay for deaths.
+- Avoidable deaths come from any cause. Each year both governments' death rates meet the same people, so migration and ageing do not count.
+- The report card shows the four grades, the lives saved or lost, and which grade held the overall one down.
+- `npm run policies` now averages happy years over all 50 years, not only the 50th, and shows the average number of deaths avoided. Preparing and keeping pandemics out costs 0.10 happy years on average, not 0.8 in the middle version's last year. The README table and figures are updated.
+- One COVID-sized pandemic is 0.21% of all deaths over the 70 years counted, not the 0.5% first guessed, so alone it rarely moves a grade. Going broke matters far more. Both are in the [known problems](docs/links.md#known-problems). The sizes were not changed.
+- The simulated futures are unchanged. The country now also remembers each year's death rates, for the rating.
+
 ## 0.34.1
 
 - Agreed that the model should capture shared sacrifice: people choosing a cost together to protect each other. The evidence, proposed sizes and open questions are in the [roadmap](docs/roadmap.md#3-shared-sacrifice). Nothing is built yet.

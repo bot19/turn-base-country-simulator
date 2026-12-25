@@ -556,7 +556,7 @@ Only migration above or below the ordinary level counts. The ordinary budget is 
   The 8 years without lenders, the half of debt written off and the limit on cuts are assumed. A gap that cuts leave is printed, and each 1% of GDP printed pushes living costs 2% ahead of incomes. That size is assumed too.
 - **Two missing pieces, found by a check:** cutting tax by 6% of GDP for 50 years left the score near 45. People had got used to riots, and a broke government could still borrow. Now they do not and it cannot. Since state strength was added, the same plan collapses in 3 of 6 typical futures.
 - **Deaths in a breakdown:** Russians' life expectancy fell [from 70 to 65](https://pubmed.ncbi.nlm.nih.gov/9508159/) in the early 1990s, partly from alcohol. Ours adds 30% to death rates at 100. Assumed.
-- **Grades** are set by our judgement, from how much typical choices change happy years.
+- **Grades** are set by our judgement: happy years from how much typical choices change them, and avoidable deaths, trust and what is left from sizes fixed before seeing any result. The sizes are in [game.md](decisions/game.md#goal-and-rating).
 
 ## State strength
 
@@ -597,7 +597,7 @@ Added after looking at countries that really collapsed. We read most of these so
 - **Who is blamed:** the governor 1 time in 4 for a first scandal over one step, more with bigger favours and recent scandals. Assumed: ministers are often blamed first, but it cannot go on for ever. If the governor is forced out the game ends.
 - **Replacements:** a roll decides whether the new minister is better (1 in 5), and another how much. A better one adds at most half as much as a worse one costs, because the best people were usually picked first. The team moves 15% of the way back to normal each year, as people learn. A study of [131 cabinets in 11 countries](https://bura.brunel.ac.uk/bitstream/2438/30005/4/FullText.pdf) found that frequent reshuffles made governments perform worse (search summary). It gives the direction, not our sizes.
 - **What it adds up to:** with one step of favours for as long as possible, the governor is forced out within 50 years in 28 of 100 versions of Australia, and in 10 if it starts as corrupt as Haiti. With two steps it is 79 and 38.
-- **Known problems:** the rating only counts happy years, so a governor jailed after 5 years can still get a C. A minister who falls barely changes the results yet, because ministers matter only when changing policy or fighting corruption. Charges are never false or political, though real ones can be. Nobody is forced out for anything but favours. In Australia whistleblowers often [get no remedy when punished](https://news.griffith.edu.au/2021/11/11/most-deserving-whistleblowers-get-no-protection-new-research-shows/), so 75 may be generous.
+- **Known problems:** a governor jailed after 5 years can still get a C, because little harm shows in so short a time. A minister who falls barely changes the results yet, because ministers matter only when changing policy or fighting corruption. Charges are never false or political, though real ones can be. Nobody is forced out for anything but favours. In Australia whistleblowers often [get no remedy when punished](https://news.griffith.edu.au/2021/11/11/most-deserving-whistleblowers-get-no-protection-new-research-shows/), so 75 may be generous.
 
 ## Ageing
 
@@ -716,7 +716,7 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Help for new industries may still look too good.** It can fail now, but paid for by tax it still leaves nobody poorer after 50 years in any of 100 versions (1 with seed 7). It even looks a little better than before the dice: average luck in Australia was set to change nothing at the start, and then experience lifts the chance from 63% to about 83%. With average luck, the gain in income after 50 years goes from 3.5% to 4.0%.
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
 - **Cutting health almost never lowers income** (0 of 100 versions), because it lowers debt. The cost is shorter lives. An AI told only to maximise income
-  would cut it. Happiness alone mostly misses it (lower in 24 of 100). Happy years catch it more often (lower in 59); many of the rest would go broke without the cut.
+  would cut it. Happiness alone mostly misses it (lower in 24 of 100). Happy years catch it more often (lower in 70, averaged over all 50 years); many of the rest would go broke without the cut.
 - **Migration's costs are spread evenly.** Crowding and dearer housing are averages for the whole country, so big cities look better off than they would be.
 - **More building may now look too good.** It raises both income and happiness. It can fail and run late now, but experience makes up for that within about 25 years. Studies found no such learning.
 - **Happy years say to take no refugees.** They average over people living here, so they miss what refugees themselves gain: safety, and often their lives.
@@ -731,9 +731,13 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Pandemics are still too mild where they get in, and too simple.** Really deaths went on for four years, and failure cost over twice what ours does. Keeping an illness out never lowers other deaths, though Australia had 5,250 fewer than usual in 2020.
 - **Keeping it out is one roll a year.** Really it depends on size, being an island and how soon a country acts. A crowded country with land borders gets the same chance as an island.
 - **It costs no freedom.** People stuck abroad or in quarantine do not mind, and the closed border has no cost of its own beyond the income.
-- **The score barely notices pandemic deaths.** Life expectancy dips for two years and then recovers, so saving lives barely counts, while the income and debt it costs do. Over 50 years, strict rules leave the middle version with 63.5 happy years, against 64.4 with advice. Preparing and keeping pandemics out leaves 63.6, and fewer than doing nothing in 66 of 100 versions. An AI told to maximise happy years would not bother with either.
-- **The policy comparison reads only the 50th year,** so anything that passes cannot show in it, and debt left at the end counts in full. A governor's rating averages every year. Averaged over all 50 years, preparing and keeping pandemics out costs about 0.1 happy years, not 0.5 to 0.9 (seeds 1 and 7). It is still a small loss, not a gain.
-- **Preparation looks like a poor buy in the score.** With advice alone, over 50 years it saves about 5% of pandemic deaths on average. It saves far more if pandemics are kept out. But the score barely notices them. Paid for by tax, happy years end lower in 92 of 100 versions, by a tiny amount. An AI told to maximise happy years would have little reason to prepare. Preparation only saves lives here, never income.
+- **Happy years barely notice pandemic deaths.** Life expectancy dips for two years and then recovers. Averaged over 50 years, strict rules leave the middle version with 62.01 happy years, against 62.07 with advice. Preparing and keeping pandemics out leaves 62.03, and fewer than doing nothing in 61 of 100 versions, by 0.10 on average. That is why avoidable deaths are graded separately.
+- **One pandemic is still too small to move the grade for deaths.** A COVID-sized one with advice is 0.21% of all deaths over 70 years, and the smallest step is 0.25%.
+- **Going broke swamps the grades for deaths and what is left.** It raises deaths for over 10 years, so a small cost that brings it forward can outweigh the lives a pandemic response saves. Over 50 years, strict rules lose 29,000 lives on average that way (seed 1), though they save lives in 60 of 100 versions. Preparing and keeping pandemics out saves 22,000 on average, yet over the graded years it gets a B in 2 of 100 versions, a C in 78, a D in 18 and an E in 2.
+- **Cutting health can still get an A,** when it stops the country going broke: in 17 of 50 versions. It gets a D in 21, held down by deaths.
+- **Avoiding bankruptcy can be graded badly.** If changing nothing went broke, its debt was halved, so a government that kept paying can look worse on debt.
+- **Most columns of the policy comparison read only the 50th year,** so anything that passes cannot show in them. Happy years and deaths avoided cover all 50 years since 0.35.0, but not the 20 left behind, which the rating counts.
+- **Preparation alone looks like a poor buy.** With advice, over 50 years it saves about 5% of pandemic deaths on average. It saves far more if pandemics are kept out. Paid for by tax, happy years are lower in 71 of 100 versions, by a tiny amount, and the overall grade is C in all 100. An AI told to maximise the rating would have little reason to prepare. Preparation only saves lives here, never income.
 - **Preparation is small money but a big ask.** Its full yearly step, 0.1% of GDP, uses up as much of what a government can get done as 1% of GDP of health.
 - **Pandemic deaths save money.** Most who die are older, so pensions and care cost less. The effect is small.
 - **Nobody blames the government for pandemic deaths.** Approval falls for lost income and strict rules only.
@@ -751,7 +755,7 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Unemployment is too tame in a crisis.** Even a Greek-size slump reaches only 14%, because Australia's jobs react mildly to growth. So joblessness rarely pushes the breakdown score hard.
 - **The wealth gap barely moves.** It stays near 0.61 in most versions, because its links are small and slow. We have not modelled shares, inheritance or taxes on wealth.
 - **Soaring prices only raise poverty.** They do not yet wipe out savings or slow the economy.
-- **Going broke early can look like a fresh start,** because half the debt disappears. The 20-year look ahead in the rating catches only part of this.
+- **Going broke early can look like a fresh start,** because half the debt disappears. The rating now gives an E for what is left if a government goes broke more often than doing nothing would. If both go broke equally often, going earlier can still look better.
 - **Cutting welfare can look too good** for the same reason as cutting health: it saves the budget.
 - **Nobody leaves the country** in a breakdown. Fewer skilled people come, but nobody flees.
 - **Poverty is one number.** It does not follow children, retirees or regions.

@@ -93,7 +93,7 @@ const societyIn = (year: number) => {
 
 /** Australia as it really was in `year`, with a new government. The budget figures need the IMF download. `term` is the years between elections. */
 export const australiaIn = (year: number, budget = { balance: real("balance", year), debt: real("debt", year), debtBefore: real("debt", year - 1) }, term = TERM): CountryState => ({
-  year, population: yearOf(loadHistory("australia"), year).population,
+  year, population: yearOf(loadHistory("australia"), year).population, mortality: yearOf(loadHistory("australia"), year).mortality,
   birthRates: recentRates(births, "AUS", year), personGrowth: pastOf(economy, "AUS", KINDS.growth, year)!,
   growth: real("growth", year), wealth: real("wealth", year), unemployment: real("unemployment", year),
   usualUnemployment: usualJobless(year), crisisCost: 0,

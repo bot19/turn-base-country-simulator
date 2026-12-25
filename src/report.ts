@@ -4,43 +4,99 @@ import type { CountryState } from "./country.ts";
 import { happyYears } from "./happiness.ts";
 import { mean, sum } from "./history.ts";
 import { tollIn } from "./pandemic.ts";
+import { ageOneYear } from "./population.ts";
 import { DIALS, LIMITS, NO_CHANGE, type Dials } from "./policies.ts";
 import { playYear, type Turn } from "./sandbox.ts";
 import { nextMinisters } from "./ministers.ts";
 import { governorOut } from "./scandal.ts";
-import { COLLAPSE, PRESSURES, YEARS_REFUSED, pressuresOn, type Pressures } from "./society.ts";
+import { BROKE, COLLAPSE, PRESSURES, YEARS_REFUSED, pressuresOn, type Pressures } from "./society.ts";
 import { typical, type Settings } from "./versions.ts";
 import { VULNERABILITY } from "./world-events.ts";
 
 /** Years of calm after the report in which nobody changes anything. They show what a government leaves behind, so living well on borrowed money does not look good. */
 const LEGACY = 20;
-/** Lowest % more (or fewer) happy years than changing nothing that earns each grade. Assumed. */
-const GRADES = [["A", 2], ["B", 0.5], ["C", -0.5], ["D", -2]] as const;
-export const gradeOf = (gain: number) => GRADES.find(([, least]) => gain >= least)?.[0] ?? "E";
+/** Worst first, so a grade's place in the list is what it is worth: E is 0, A is 4. */
+const GRADES = ["E", "D", "C", "B", "A"] as const;
+export type Grade = (typeof GRADES)[number];
+/** The four things a government is judged on, and the lowest change against changing nothing that earns an A, B, C and D. Assumed. */
+export const DIMENSIONS = {
+  /** % more happy years. */
+  happyYears: { name: "Happy years", least: [2, 0.5, -0.5, -2] },
+  /** % fewer deaths among the same people. */
+  deaths: { name: "Avoidable deaths", least: [1, 0.25, -0.25, -1] },
+  /** Points out of 100. */
+  trust: { name: "Trust", least: [4, 1, -1, -4] },
+  /** Average of debt, state strength and breakdown on the last day, each counted in `STEP`s. */
+  left: { name: "What is left behind", least: [2, 0.5, -0.5, -2] },
+} as const;
+export type Dimension = keyof typeof DIMENSIONS;
+const NAMES = Object.keys(DIMENSIONS) as Dimension[];
+/** How much better each must be to count as 1: % of GDP for debt, points for the others. Assumed. */
+const STEP = { debt: 10, strength: 5, breakdown: 5 };
+export const gradeOf = (change: number, dimension: Dimension = "happyYears"): Grade => GRADES[4 - DIMENSIONS[dimension].least.filter((least) => change < least).length];
+/** The average grade with halves rounded down, but never more than one above the worst, so nothing can pay for a failure.
+ * `heldBy` is the worst dimensions, if they are what stopped it being higher, and `average` is what it would have been. */
+export function overall(grades: Record<Dimension, Grade>): { grade: Grade; average: Grade; heldBy: Dimension[] } {
+  const worth = (name: Dimension) => GRADES.indexOf(grades[name]), worst = Math.min(...NAMES.map(worth));
+  const average = Math.ceil(mean(NAMES.map(worth)) - 0.5), most = worst + 1;
+  return { grade: GRADES[Math.min(average, most)], average: GRADES[average], heldBy: average > most ? NAMES.filter((name) => worth(name) === worst) : [] };
+}
 
 export type Rating = {
-  grade: string;
+  /** Overall. */
+  grade: Grade;
+  /** The average of the four grades, before the worst one limits it, and what limited it, if anything did. */
+  average: Grade;
+  heldBy: Dimension[];
+  /** Grade in each dimension, and the change against changing nothing in the units of `DIMENSIONS`. */
+  parts: Record<Dimension, { grade: Grade; change: number }>;
+  /** People saved, over the same years as happy years. Below zero if lost. */
+  livesSaved: number;
+  /** Last day compared with changing nothing. Above zero is more. `broke` is how many more times it went broke. */
+  left: { debt: number; strength: number; breakdown: number; broke: number };
   /** % more happy years than a government that changed nothing, with the same luck. */
   gain: number;
   happyYears: number;
   ifNothingChanged: number;
 };
 
-/** Average happy years so far and over the calm years that follow. */
-function lifeUnder(states: CountryState[], settings: Settings, start: CountryState) {
+/** The years so far and the calm years that follow. */
+function withLegacy(states: CountryState[], settings: Settings, start: CountryState) {
   const rules = australiaRules(settings, start.year), after: CountryState[] = [];
   for (let state = states.at(-1)!; after.length < LEGACY; after.push(state)) state = playYear(state, [], settings, rules, NO_CHANGE);
-  return mean([...states, ...after].map(happyYears));
+  return [...states, ...after];
 }
+
+/** Deaths avoided by one government against another over the same years, and the other's deaths. Each year both governments' death rates
+ * meet the same people, those in the other's country, so migration and ageing do not count. Leaves out babies born that year. */
+export function deathsAvoided(states: CountryState[], other: CountryState[], start: CountryState): { avoided: number; deaths: number } {
+  const dying = (rates: CountryState[]) => sum(rates.map((s, i) => ageOneYear((other[i - 1] ?? start).population, s.mortality).deaths)), deaths = dying(other);
+  return { avoided: deaths - dying(states), deaths };
+}
+/** How often it went broke by the end of this year, counting debt that lenders will refuse next year. */
+const timesBroke = (s: CountryState) => s.defaults + Number(s.debt > BROKE);
+/** How far people trust the government and each other, out of 100. */
+const trust = (s: CountryState) => (s.politics.approval + s.lookingOut) / 2;
 
 /** Compares a government with one that changes nothing and meets the same world events. */
 export function rate(turns: Turn[], settings: Settings = typical, start = australiaIn(2023)): Rating {
   const rules = australiaRules(settings, start.year), nothing: CountryState[] = [];
   let state = start;
   for (const { events, rolls } of turns) nothing.push(state = playYear(state, events, settings, rules, NO_CHANGE, rolls));
-  const happy = lifeUnder(turns.map((t) => t.state), settings, start), ifNothingChanged = lifeUnder(nothing, settings, start);
-  const gain = (happy / ifNothingChanged - 1) * 100;
-  return { grade: gradeOf(gain), gain, happyYears: happy, ifNothingChanged };
+  const ours = withLegacy(turns.map((t) => t.state), settings, start), theirs = withLegacy(nothing, settings, start);
+  const average = (pick: (s: CountryState) => number) => [ours, theirs].map((states) => mean(states.map(pick)));
+  const [happy, ifNothingChanged] = average(happyYears), gain = (happy / ifNothingChanged - 1) * 100;
+  const { avoided, deaths } = deathsAvoided(ours, theirs, start), [trusted, usualTrust] = average(trust);
+  const end = turns.at(-1)!.state, usual = nothing.at(-1)!;
+  const left = { debt: end.debt - usual.debt, strength: end.strength - usual.strength, breakdown: end.breakdown - usual.breakdown, broke: timesBroke(end) - timesBroke(usual) };
+  const changes: Record<Dimension, number> = {
+    happyYears: gain, deaths: (avoided / deaths) * 100, trust: trusted - usualTrust,
+    left: mean([-left.debt / STEP.debt, left.strength / STEP.strength, -left.breakdown / STEP.breakdown]),
+  };
+  // Going broke halves the debt, which must not look like a success.
+  const grades = Object.fromEntries(NAMES.map((name) => [name, name === "left" && left.broke > 0 ? "E" : gradeOf(changes[name], name)])) as Record<Dimension, Grade>;
+  const parts = Object.fromEntries(NAMES.map((name) => [name, { grade: grades[name], change: changes[name] }])) as Rating["parts"];
+  return { ...overall(grades), parts, livesSaved: avoided, left, gain, happyYears: happy, ifNothingChanged };
 }
 
 const WORRIES: Record<keyof Pressures, (s: CountryState) => string> = {
@@ -95,13 +151,37 @@ const describe = (name: keyof Dials, dials: Dials) => name === "integrity"
   ? `government starts ${dials.integrity < 0 ? "doing favours for donors" : "fighting corruption"}, now ${Math.abs(dials.integrity).toFixed(1)} of ${LIMITS.integrity.total} steps`
   : `government starts moving ${name}, now ${Math.abs(dials[name]).toFixed(LIMITS[name].perYear < 0.5 ? 2 : 1)}${LIMITS[name].unit} ${dials[name] < 0 ? "below" : "above"} the start`;
 
+/** "3.0% of GDP more debt", or "the same debt" if the difference would round to nothing. */
+const compared = (change: number, unit: string, what: string, [more, less] = ["more", "less"], digits = 1) =>
+  Number(Math.abs(change).toFixed(digits)) === 0 ? `the same ${what}` : `${Math.abs(change).toFixed(digits)}${unit} ${change < 0 ? less : more} ${what}`;
+/** What each grade is for, in plain words. */
+function reasons({ parts, livesSaved, left }: Rating): Record<Dimension, string> {
+  const lives = Math.round(Math.abs(livesSaved) / 100) * 100;
+  return {
+    happyYears: compared(parts.happyYears.change, "%", "happy years", ["more", "fewer"]),
+    deaths: lives === 0 ? "about as many deaths" : `about ${lives.toLocaleString("en-AU")} lives ${livesSaved < 0 ? "lost" : "saved"}: ${compared(-parts.deaths.change, "%", "deaths", ["more", "fewer"], 2)}`,
+    trust: compared(parts.trust.change, " points", "trust in government and each other"),
+    left: `${left.broke > 0 ? "went broke more often; " : ""}${[compared(left.debt, "% of GDP", "debt", undefined, 0), compared(left.strength, " points", "state strength", undefined, 0), compared(left.breakdown, " points", "breakdown", undefined, 0)].join(", ")}`,
+  };
+}
+/** The four grades as a small table, then what held the overall grade down, if anything did. */
+function ratingLines(rating: Rating): string[] {
+  const why = reasons(rating), { grade, average, heldBy, parts } = rating, wide = Math.max(...NAMES.map((name) => DIMENSIONS[name].name.length));
+  const held = heldBy.map((name) => DIMENSIONS[name].name.toLowerCase()).join(" and ");
+  return [
+    `Your rating: ${grade}, compared with changing nothing and having the same luck`,
+    ...NAMES.map((name) => `  ${DIMENSIONS[name].name.padEnd(wide)}  ${parts[name].grade}  ${why[name]}`),
+    ...(held ? [`Held down by ${held}: the four average ${average}, but the overall grade is at most one above the worst.`] : []),
+    `The first three count the ${LEGACY} years you leave behind. The last is your final day.`,
+  ];
+}
+
 /** The report card shown when society collapses, the governor is forced out, or the game ends. */
 export function reportCard(turns: Turn[], settings: Settings = typical, start = australiaIn(2023)): string {
-  const { state } = turns.at(-1)!, { grade, gain } = rate(turns, settings, start), down = state.breakdown >= COLLAPSE;
+  const { state } = turns.at(-1)!, down = state.breakdown >= COLLAPSE;
   return [
     `${governorOut(state) ? "GAME OVER, YOU WERE FORCED OUT" : down ? "SOCIETY HAS COLLAPSED" : "HOW YOU GOVERNED"}: ${state.year}, year ${turns.length}`, "",
     "What led here", ...whatLedHere(turns, start).map(({ year, what }) => `  ${year}  ${what}`), "",
-    `Your rating: ${grade}. People had ${Math.abs(gain).toFixed(1)}% ${gain < 0 ? "fewer" : "more"} happy years than if you had changed nothing,`,
-    `counting the ${LEGACY} years you leave behind.`,
+    ...ratingLines(rate(turns, settings, start)),
   ].join("\n");
 }

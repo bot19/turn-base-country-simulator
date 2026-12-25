@@ -20,7 +20,7 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | Aspect | In one line | How sure | Decided by |
 |---|---|---|---|
 | **[The game](decisions/game.md)** | | | |
-| [Goal and rating](decisions/game.md#goal-and-rating) | Score happy years, not income | Assumed | ![Owner][owner] |
+| [Goal and rating](decisions/game.md#goal-and-rating) | Four grades: happy years, avoidable deaths, trust and what is left. The worst limits the rest | Assumed | ![Owner][owner] ![Claude][claude] |
 | [Turns and endings](decisions/game.md#turns-and-endings) | One turn is a year. Being forced out ends the game | Assumed | ![Owner][owner] |
 | [Policies](decisions/game.md#policies) | 14 dials, each with a yearly and a total limit | Assumed | ![Owner][owner] ![Claude][claude] |
 | [Uncertainty](decisions/game.md#uncertainty) | Unsure numbers are ranges, played in 100 versions | Assumed | ![Owner][owner] |
@@ -72,7 +72,7 @@ flowchart LR
   C[State strength] --> S
   S --> C
   S --> M
-  M --> H[Happy years]
+  M --> H[Rating: happy years, deaths,<br>trust, what is left]
   P --> H
   S --> H
 ```
@@ -85,7 +85,6 @@ flowchart LR
 | Should a broke country keep playing for good? | It does | ![Unknown][unknown] |
 | How should refugees' own gains count? | They do not, so the score favours taking none | ![Unknown][unknown] |
 | How should happy years add up over 50 turns? | A governor jailed after 5 years can still get a C | ![Unknown][unknown] |
-| Should pandemic deaths count for more in the score? | They barely move it, so strict rules, preparation and keeping it out earn nothing | ![Unknown][unknown] |
 
 [↑ Back to overview](#at-a-glance)
 

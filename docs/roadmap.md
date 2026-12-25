@@ -159,7 +159,9 @@ Trust already decides how many people follow advice, so do not count it twice.
 | People voted yes: happiness, in points of 10 | 0 / 0 / 0.05 |
 | Deaths: happiness lost while they last, in points of 10, for each extra death per 1,000 people | 0 / 0.05 / 0.3 |
 
-**Still to settle:** what the score counts, how the vote works, what happens when it fails, and whether it covers more than pandemics.
+**Settled:** what the score counts. Since 0.35.0 a government is [judged on four things](decisions/game.md#goal-and-rating): happy years, avoidable deaths, trust and what is left behind, and the worst limits the grade.
+
+**Still to settle:** how the vote works, what happens when it fails, and whether it covers more than pandemics.
 
 Common-sense tests: of two countries with the same rules, the one with few deaths is more popular a year later, and the gap is nearly gone after three; a vote with no danger and no cost earns nothing; a distrusted government can lose the vote, and then nothing is bought or taxed; with every new number set to no effect, results match today.
 
@@ -172,12 +174,11 @@ Common-sense tests: of two countries with the same rules, the one with few death
 - Elections
 - Policing and justice
 - A second country, which needs its own population data and culture values. How much of a pandemic's cost it gets back should depend on how rich it is
-- An AI governor, scored on happy years (life expectancy x happiness). Hide names and dates if it plays real countries
+- An AI governor, scored on the four-part rating. Hide names and dates if it plays real countries
 
 ## Questions for the owner
 
 - Should experience help building and new industries this much? Over 50 years it lifts their chance from 63% to over 80%, so they look a little better than before they could fail.
 - Should a broke country keep playing? It does now.
 - How should refugees' own gains count? Happy years currently favour taking none.
-- Should pandemic deaths count for more in the score? Strict rules save about 6,800 lives in a COVID-sized pandemic, and keeping it out up to 22,000, but neither earns more happy years than advice. Preparation earns very slightly fewer. Evidence on [shared sacrifice](#3-shared-sacrifice) suggests happiness alone will not fix this, so Claude suggests counting lives lost beside happy years.
-- How should happy years add up over 50 turns? A governor jailed after 5 years can still get a C.
+- How should happy years add up over 50 turns? A governor jailed after 5 years can still get a C, even with four grades: all 22 cases checked in typical futures did (6 with one step of favours, 16 with two). Most with two steps got a D for trust.

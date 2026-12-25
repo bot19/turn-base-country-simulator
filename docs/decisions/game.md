@@ -6,15 +6,30 @@ What the governor can do, how luck works and how the game is scored. Tags and co
 
 ## Goal and rating
 
+`overall grade = average of four grades, but at most one above the worst`
+
 `happy years = life expectancy x happiness`
 
 | Decision | Why | Decided by |
 |---|---|---|
 | Aim for a believable country, not a forecast | Choices should have sensible consequences. Real history is only an alarm for anything wildly off | ![Owner][owner] |
 | Score happy years: 80 years at 70 out of 100 is 56 | Income and happiness alone both miss shorter lives | ![Owner][owner] |
+| Judge a government on four things: happy years, avoidable deaths, trust and what is left behind | Happy years alone fail if they come at the cost of many deaths | ![Owner][owner] |
+| Avoidable deaths count | If a government lets many people die, those left are not fine just because they keep their health and wealth | ![Owner][owner] |
+| The worst of the four limits the overall grade | Wealth cannot pay for deaths | ![Owner][owner] |
 | Compare with a governor who changed nothing and had the same luck | The grade reflects choices, not fortune | ![Owner][owner] |
 | Count the 20 years left behind | Living well on borrowed money should not score well | ![Owner][owner] |
-| A is 2% better or more, B 0.5%, C about the same, D worse, E over 2% worse | Simple to read | ![Owner][owner] |
+| Happy years: A is 2% better or more, B 0.5%, C about the same, D worse, E over 2% worse | Simple to read | ![Owner][owner] |
+| Overall is the average, halves rounded down, and at most one grade above the worst. An E anywhere means D at best | A simple limit that still rewards doing well elsewhere | ![Claude][claude] |
+| Deaths from every cause count, in the same years as happy years | A health cut or deep poverty kills too | ![Claude][claude] |
+| Each year, both governments' death rates meet the same people: those in the country that changed nothing | Raw counts would blame a government for migration and ageing | ![Claude][claude] |
+| Deaths: A is 1% fewer or better, B 0.25%, C about the same, D up to 1% more, E worse | Meant to let half a COVID-sized pandemic move the grade. It does not: see below | ![Claude][claude] |
+| Trust is the average of voters' approval and looking out for each other, in the same years. A is 4 points up, B 1, C about the same, D up to 4 down | One is trust in government, the other in people | ![Claude][claude] |
+| What is left behind is the average of debt (10% of GDP counts as 1), state strength (5 points) and breakdown (5 points), on the last day. A is 2, B 0.5, C about the same, D down to -2 | Three things the next government cannot quickly fix | ![Claude][claude] |
+| Going broke more often than changing nothing is an E for what is left. Debt over 250% on the last day counts as broke | A default halves the debt, which must not look like a success | ![Claude][claude] |
+| Babies who die in their first year are left out of the deaths | Few, and the simplest to leave out | ![Claude][claude] |
+
+**Check of the deaths sizes:** over 50 years and 20 more, one COVID-sized pandemic is 0.34% of all deaths if nobody does anything, not the 0.5% first guessed, and 0.21% with advice, which is what changing nothing means. So the most a response can save directly is under 0.25%, and one pandemic alone rarely moves the grade. The sizes were fixed in advance and left as they are.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

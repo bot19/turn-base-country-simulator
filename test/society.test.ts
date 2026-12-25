@@ -159,7 +159,7 @@ test("borrowing for a good time is rated on what it leaves behind", () => {
   assert.ok(rate(turns).gain < -0.5, `${rate(turns).gain}`);
   assert.ok(rate(play(35, typical, dice(1), aimFor({ building: 1, tax: 1 }))).gain > 0);
 });
-test("grades run from A to E", () => assert.deepEqual([5, 1, 0, -1, -9].map(gradeOf), ["A", "B", "C", "D", "E"]));
+test("happy years run from A to E", () => assert.deepEqual([5, 1, 0, -1, -9].map((gain) => gradeOf(gain)), ["A", "B", "C", "D", "E"]));
 test("the report says what led to a collapse", () => {
   const card = reportCard(spiral.slice(0, spiral.findIndex((t) => t.state.year === collapsesIn(spiral)[0]) + 1), typical, crisis);
   for (const part of ["SOCIETY HAS COLLAPSED", "broke:", "deep poverty", "Your rating:"]) assert.ok(card.includes(part), card);

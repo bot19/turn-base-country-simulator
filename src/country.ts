@@ -141,7 +141,9 @@ export type CountryState = Housing & {
   defaults: number;
   /** Years a newborn can expect to live, if this year's death rates never changed. A pandemic lowers it while it lasts. */
   lifeExpectancy: number;
-  /** The part of that which comes from health spending choices. */
+  /** Deaths per person at each age this year, with any pandemic. Only the rating uses it. */
+  mortality: BySex;
+  /** The part of life expectancy which comes from health spending choices. */
   extraYears: number;
   /** Extra learning at each age from education spending choices. */
   lessons: Lessons;
@@ -375,7 +377,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     + (outbreak?.strict ?? 0) * rules.pandemic.strictAnger);
   return {
     ...now, ...housing, politics, investment, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
-    year, population, growth, balance, crisisCost, dials: chosen, dialChanges, debtBefore: debt,
+    year, population, mortality: deadlier, growth, balance, crisisCost, dials: chosen, dialChanges, debtBefore: debt,
     pay, decentIncome, strength, cleanUpSkill: nextSkill(state.cleanUpSkill, dials.integrity), cleanUp: dials.integrity > 0 ? { chance, worked } : undefined,
     speakingUp: nextSpeakingUp(state.speakingUp, strength, rules.scandal), scandal: favours > 0 ? scandal : undefined, recentScandals, ministers: nextMinisters(state.ministers, scandal.forcedOut * (1 - scandal.governor), rules.ministers, outside.rolls), watched: Math.max(watched, state.watched - 1, 0), usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
     lookingOut: nextLookingOut(state.lookingOut, { wealthGap, breakdown }, rules.pandemic), preparation: nextPreparation(state.preparation, dials.preparation, rules.pandemic), strictTired: nextTired(state.strictTired, outbreak?.strict ?? 0, rules.pandemic), strictLoss,
