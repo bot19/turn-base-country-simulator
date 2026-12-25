@@ -24,6 +24,12 @@ export type DebtCosts = {
   crowding: number;
 };
 
+/** Most that governments raise or hand back in one year to mend the budget, in % of GDP. Assumed. */
+const REPAIR_A_YEAR = 0.5;
+/** Extra tax every government ends up raising because debt is high, in % of GDP. The budget rule already includes how governments behave at the usual level of debt, so only debt above that counts. */
+export const nextRepair = (repair: number, debt: number, effort: number) =>
+  repair + Math.min(Math.max(effort * Math.max(debt - USUAL_DEBT, 0) - repair, -REPAIR_A_YEAR), REPAIR_A_YEAR);
+
 /** Interest beyond what the budget rule already includes, in % of GDP. Negative when debt is low. */
 export const extraInterest = (debt: number, { interestRate, riskPremium }: DebtCosts) =>
   ((interestRate + riskPremium * (debt - USUAL_DEBT)) * debt - interestRate * USUAL_DEBT) / 100;

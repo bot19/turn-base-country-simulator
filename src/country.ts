@@ -4,7 +4,7 @@ import { attempt, chanceOf, type Attempt, type Rolls } from "./chance.ts";
 import { nextBirthRate, type BirthRateRule } from "./birth-rate.ts";
 import type { PopulationRules } from "./calibrate.ts";
 import { lessonsShared, nextCrowding, worksShared } from "./crowding.ts";
-import { extraInterest, nextDebt, type DebtCosts } from "./economy.ts";
+import { extraInterest, nextDebt, nextRepair, type DebtCosts } from "./economy.ts";
 import { nextHappiness, type HappinessRules } from "./happiness.ts";
 import { miningShare, nextIndustries, type IndustryRules } from "./industry.ts";
 import { experienceWith, grasp, nextMinisters, type MinisterRules } from "./ministers.ts";
@@ -188,6 +188,8 @@ export type CountryState = Housing & {
   debt: number;
   /** Debt a year earlier, which set this year's interest bill. */
   debtBefore: number;
+  /** Extra tax raised because debt is high, in % of GDP. Every government does it, on top of `dials`. */
+  repair: number;
 };
 
 /**
@@ -217,6 +219,8 @@ export type CountryRules = {
   crisisSpending: number;
   policies: PolicyRules;
   debtCosts: DebtCosts;
+  /** Extra tax governments raise for each 1% of GDP of debt above the usual level, in % of GDP. */
+  repairEffort: number;
   happiness: HappinessRules;
   newcomers: NewcomerRules;
   pull: PullRules;
@@ -251,7 +255,9 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   chosen.integrity = Math.max(chosen.integrity, 0 - favoursLeft({ favours: Math.max(-state.dials.integrity, 0), stopped: state.scandal?.stopped ?? 0, watched: state.watched }));
   const { defaults, lockedOut, forcedCuts, debt } = lend(state);
   // What really happens is what was chosen, less any cuts lenders force.
-  const dialsBefore = afterCuts(state.dials, state.forcedCuts), dials = afterCuts(chosen, forcedCuts), changes = changesBetween(dialsBefore, dials);
+  const dialsBefore = afterCuts(state.dials, state.forcedCuts), dials = afterCuts(chosen, forcedCuts), chosenChanges = changesBetween(dialsBefore, dials);
+  // Governments raise tax as debt climbs, whoever is in charge. It hurts like any other tax.
+  const repair = nextRepair(state.repair, debt, rules.repairEffort), changes = { ...chosenChanges, tax: chosenChanges.tax + repair - state.repair };
   const damage = damageFrom(state.breakdown), damageBefore = damageFrom(state.breakdownBefore);
   const year = state.year + 1;
 
@@ -335,7 +341,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     + rules.jobs.recovery * (state.usualUnemployment + rules.society.welfareIdle * dials.welfare - othersJobless) + newcomerJobless;
 
   // Policies, ageing, dearer health care, resource prices, lost tax and interest are kept apart, or the budget rule would treat them as passing blips and undo them.
-  const underlying = state.balance + state.crisisCost - budgetEffect(dialsBefore) + state.newcomerCost + state.ageingCost - state.resourceTax
+  const underlying = state.balance + state.crisisCost - budgetEffect(dialsBefore) - state.repair + state.newcomerCost + state.ageingCost - state.resourceTax
     + dearerHealth(state.healthPrice) + taxLost(state, rules.strength) + extraInterest(state.debtBefore, rules.debtCosts);
   const crisisCost = Math.max((Math.max(strictFall, 0) - outside.shock.budget) * rules.crisisSpending, state.crisisCost / 2);
   const newcomerCost = budgetCostOf(waitingNow) + (arrivals.refugees / total(population)) * dials.support;
@@ -344,7 +350,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const ageingCost = rules.ageCost * (ageSpending(population, pension) - state.usualAgeSpending);
   const healthPrice = state.healthPrice * (1 + rules.healthPriceRise);
   const balance = underlying + applyRule(rules.budget, { level: underlying, growth, growthBefore: state.growth }) - crisisCost
-    + budgetEffect(dials) + resourceTax - newcomerCost - ageingCost - dearerHealth(healthPrice) - taxLost({ strength, usualStrength }, rules.strength) - extraInterest(debt, rules.debtCosts);
+    + budgetEffect(dials) + repair + resourceTax - newcomerCost - ageingCost - dearerHealth(healthPrice) - taxLost({ strength, usualStrength }, rules.strength) - extraInterest(debt, rules.debtCosts);
 
   const unemployment = Math.min(Math.max(jobless, 0), 100);
   const housing = nextHousing(state, state.population, population, total(population), dials.homes, rules.housing);
@@ -392,6 +398,6 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     usualUnemployment: state.usualUnemployment,
     birthRates: [...state.birthRates.slice(1), birthRate],
     personGrowth: [...state.personGrowth.slice(1), usualPersonGrowth - rules.growth.weights.workers * workers],
-    debt: debtNow,
+    debt: debtNow, repair,
   };
 }

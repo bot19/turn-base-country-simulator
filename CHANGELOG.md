@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.36.0
+
+- Every government now raises tax as debt climbs: 0.04% of GDP for each 1% of GDP of debt above 58%, at most 0.5% more a year. It costs growth and approval like any other tax, and nobody can switch it off.
+- If nothing else changes, 6 of 100 versions go broke within 50 years, down from 46, and 81 within 75 years, down from all 100. The cause was a spiral of debt interest that no government ever reacted to.
+- The `npm run australia` results are unchanged, because debt was below 58%. The README figures will be updated once the rest of the list is built.
+- Three tests assumed runaway debt and now start from a worse position, or allow a few more unfilled places for skilled migrants.
+- Decisions for the owner to review are now collected in [docs/review.md](docs/review.md).
+
 ## 0.35.3
 
 - A complete breakdown of society now adds 10% more deaths, not 30%. Going broke was deadlier than real defaults: it now costs about 1.0 million lives over 16 years, not 1.5 million, and life expectancy falls by 1.6 years at worst, not 2.4.

@@ -211,6 +211,7 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Share of a year's pandemic deaths avoided while it is kept out | 0.7 | 0.9 | 1 |
 | Extra income lost while keeping it out, as a share of the pandemic's first-year loss | 0 | 0.15 | 0.5 |
 | Share of the avoided deaths that come the year after the illness ends | 0 | 0.2 | 0.5 |
+| Extra tax every government raises for each 1% of GDP of debt above the usual 58% (% of GDP) | 0.02 | 0.04 | 0.05 |
 | Share of a year's extra building lost when it fails | 0.1 | 0.25 | 0.5 |
 | Average years until the rest of it is finished | 0.5 | 1.75 | 5 |
 | Share of a year's extra help for new industries lost when it fails | 0.3 | 0.6 | 1 |
@@ -229,6 +230,9 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 - **Lower income:** the US budget office says each extra dollar borrowed
   [cuts private investment by 33 cents](https://crfb.org/blogs/cbos-alternative-long-term-budget-projections), and has tested 66. We assume
   investment earns 10% a year, which gives 0.033 and 0.066.
+- **Governments react:** a [European Central Bank study](https://ecb.europa.eu/pub/pdf/scpwps/ecb.wp2036.en.pdf) finds euro countries improve the budget by about 0.03 to 0.05% of GDP for each 1% of GDP of debt (search summary only).
+  A [later study](https://link.springer.com/10.1007/s00181-021-02119-y) finds a lasting reaction in only a few rich countries, so our range starts at 0.02. Our own IMF figures for 23 rich countries give 0.02 a year once last year's budget is allowed for.
+  Without it, 46 of 100 versions went broke within 50 years, and all within 75. With it, 6 and 81.
 - **Disputed:** [an IMF study](https://www.imf.org/en/publications/wp/issues/2016/12/31/public-debt-and-growth-24080/index.md) links high debt to a much
   bigger slowdown, while [another](https://cepr.org/article/high-public-debt-harmful-economic-growth-new-evidence) finds no proof that debt is the
   cause in rich countries. So the range starts at zero.

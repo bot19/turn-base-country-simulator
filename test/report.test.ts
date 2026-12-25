@@ -69,14 +69,14 @@ test("more migration alone does not count as deaths", () => {
   assert.ok(total(turns.at(-1)!.state.population) > total(usual.at(-1)!.state.population) + 200_000 && deathsIn(turns) > deathsIn(usual));
   assert.equal(rate(turns, typical, start).parts.deaths.grade, "C");
 });
-test("doing favours for donors costs trust in the end", () => assert.ok(rated(aimFor({ integrity: -2 }), 50).parts.trust.change < -1));
+test("doing favours for donors costs trust in the end", () => assert.ok(rate(play(50, typical, dice(7), aimFor({ integrity: -2 }))).parts.trust.change < -1));
 
 test("borrowing heavily leaves a bad legacy, even before going broke", () => {
   const { parts, left } = rated(aimFor({ health: 1, education: 1, tax: -2 }), 20);
   assert.ok(left.broke === 0 && left.debt > 40 && "DE".includes(parts.left.grade), `${left.debt} ${parts.left.change}`);
 });
 test("going broke is an E for what is left, although it halves the debt", () => {
-  const from = { ...start, debt: 215, debtBefore: 212, balance: -2 }, r = rated(aimFor({ tax: -2 }), 10, [], from);
+  const from = { ...start, debt: 244, debtBefore: 241, repair: 7, balance: -6 }, r = rated(aimFor({ tax: -2 }), 10, [], from);
   assert.ok(r.left.broke === 1 && r.left.debt < -100, JSON.stringify(r.left));
   assert.ok(r.parts.left.grade === "E" && "DE".includes(r.grade));
 });

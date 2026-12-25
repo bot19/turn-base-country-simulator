@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { groupOf } from "../src/birth-rate-panel.ts";
 import { LEAK_TO_2010, australiaIn, australiaRules } from "../src/australia.ts";
-import { BUDGET, stepCountry } from "../src/country.ts";
+import { BUDGET, stepCountry, type CountryState } from "../src/country.ts";
 import { RANGES, typical } from "../src/versions.ts";
 import { CALM, dice } from "../src/world-events.ts";
-import { KINDS, USUAL_DEBT, extraInterest, learnEconomyRule } from "../src/economy.ts";
+import { KINDS, USUAL_DEBT, extraInterest, learnEconomyRule, nextRepair } from "../src/economy.ts";
 import { figure, hasBudgetData, loadEconomy } from "../src/economy-panel.ts";
 import { play } from "../src/sandbox.ts";
 import { BROKE, YEARS_REFUSED } from "../src/society.ts";
@@ -68,4 +68,13 @@ test("stored budget numbers match what the data gives", { skip: !hasBudgetData()
   // The range runs from Australia's best decade to its worst.
   for (const [i, from, to] of [[0, 1990, 2000], [1, 1990, 2023], [2, 2010, 2019]] as const)
     assert.ok(Math.abs(averageLeak(panel, ["AUS"], from, to) - RANGES.debtLeak[i]) < 0.01);
+});
+test("governments raise tax as debt climbs past the usual level, slowly, and hand it back when debt falls", () => {
+  const indebted = (repairEffort: number) => { let s: CountryState = { ...start, debt: 120, debtBefore: 118 }; const states = [s]; for (let i = 0; i < 20; i++) states.push(s = stepCountry(s, outside, { ...rules, repairEffort })); return states; };
+  const mending = indebted(0.04), careless = indebted(0);
+  assert.ok(mending[1].repair === 0.5 && mending[8].repair > 2 && careless[20].repair === 0);
+  assert.ok(mending[20].debt < careless[20].debt - 20, `${mending[20].debt} ${careless[20].debt}`);
+  assert.ok(mending[1].wealth < careless[1].wealth && mending[1].politics.approval < careless[1].politics.approval, "tax hurts");
+  assert.equal(stepCountry(start, outside, rules).repair, 0);
+  assert.ok(nextRepair(2, 60, 0.04) === 1.5);
 });

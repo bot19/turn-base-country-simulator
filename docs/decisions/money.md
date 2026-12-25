@@ -64,8 +64,9 @@ Growth, jobs, the budget, debt and homes. Tags and confidence labels are explain
 | Each extra 1% of GDP of debt lowers income by 0.033% | Studies disagree, so it may be nothing | ![Owner][owner] |
 | Debt grows by an extra 0.43% of GDP a year | Australia's own average, 1991-2023 | ![Owner][owner] |
 | Each point of growth lost to a shock adds 1% of GDP to the deficit | Rough average of seven cases | ![Owner][owner] |
+| Every government raises tax by 0.04% of GDP for each 1% of GDP of debt above 58%, moving at most 0.5% a year. It hurts like any other tax | Real governments react, by [about 0.03 to 0.05](../links.md#debt). Below 58%, the budget rule already includes it | ![Claude][claude] |
 
-**Known gap:** debt looks too gloomy if nobody acts, because a real government would react.
+**Known gap:** debt still looks gloomy after 50 years. Income tax does not rise by itself with pay, as it really does.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

@@ -46,5 +46,5 @@ test("without a rival income, real migration is used as it is", () => {
 });
 test("in an ordinary future Australia keeps filling its places", () => {
   const filled = play(50, typical, dice(7), undefined, start).map((t) => t.state.placesFilled);
-  assert.ok(Math.min(...filled) > 0.5 && filled.at(-1)! > 0.9, `${filled}`);
+  assert.ok(Math.min(...filled) > 0.5 && filled.at(-1)! > 0.8, `${filled}`);
 });

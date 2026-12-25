@@ -43,6 +43,7 @@ What the governor can do, how luck works and how the game is scored. Tags and co
 | Collapse pauses with a report card, then can go on | A country does not stop existing | ![Owner][owner] |
 | Going broke does not end the game | People live through it, and it hurts | ![Owner][owner] |
 | The government never changes course by itself | The governor's choices should be the only difference | ![Owner][owner] |
+| One exception: every government raises tax as debt climbs. See [Budget and debt](money.md#budget-and-debt) | It treats every governor alike, so choices are still the only difference | ![Claude][claude] |
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 
