@@ -31,6 +31,8 @@ const plans: Record<string, Governor> = {
   "no change": doNothing,
   "tax down 1%": aimFor({ tax: -1 }), "tax up 1%": aimFor({ tax: 1 }), "tax up 2%": aimFor({ tax: 2 }),
   "company tax up 1%": aimFor({ companyTax: 1 }), "company tax up 1%, for health": aimFor({ companyTax: 1, health: 1 }), "company tax down 1%": aimFor({ companyTax: -1 }),
+  "tax on fortunes 0.5%": aimFor({ wealthTax: 0.5 }), "tax on fortunes 0.5%, for welfare": aimFor({ wealthTax: 0.5, welfare: 0.5 }),
+  "policing up 0.25%, taxed": aimFor({ policing: 0.25, tax: 0.25 }), "policing cut 0.25%": aimFor({ policing: -0.25 }),
   "everything at once": aimFor({ tax: 2, companyTax: 2, health: 1, education: 1, building: 1, homes: 1 }),
   "health up, borrowed": aimFor({ health: 1 }), "health up, taxed": aimFor({ health: 1, tax: 1 }), "health cut": aimFor({ health: -1 }),
   "education up, borrowed": aimFor({ education: 1 }), "education up, taxed": aimFor({ education: 1, tax: 1 }), "education cut": aimFor({ education: -1 }),

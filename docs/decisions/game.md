@@ -68,6 +68,8 @@ Each dial starts at 0, meaning Australia as it is. A change lasts until it is ch
 | Help for each refugee | 10% of GDP per person | 20% up or down | ![Owner][owner] |
 | Fight corruption (+) or favours for donors (-) | 1 step | 2 steps either way | ![Owner][owner] |
 | Pandemic preparation | 0.1% of GDP | 0.2% up, no cuts | ![Claude][claude] |
+| Tax on inheritances and large fortunes | 0.25% of GDP | 1% up, no cuts | ![Claude][claude] |
+| Police, courts and prisons | 0.25% of GDP | 0.5% up or down | ![Claude][claude] |
 
 **Why limits?** The studies behind the numbers cover modest changes, so huge ones would be guesswork.
 

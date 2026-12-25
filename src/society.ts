@@ -24,6 +24,10 @@ export type SocietyRules = {
   houseGap: number;
   /** Rise in the wealth gap, in the end, for each 1% of GDP a year that moves from workers or taxes to business owners. */
   ownerGap: number;
+  /** Rise in the wealth gap, in the end, if nothing else changes, as fortunes grow faster than savings. */
+  fortunesGrow: number;
+  /** Fall in the wealth gap, in the end, for each 1% of GDP of tax on inheritances and large fortunes. */
+  fortunesTaxed: number;
   /** % more deaths at every age for each extra point of poverty. */
   povertyDeaths: number;
   /** How hard problems push the breakdown score. 1 is as in `PRESSURES`. */
@@ -67,8 +71,8 @@ export function povertyFrom(now: PovertyCauses, rules: SocietyRules): number {
 const WAGES = 0.6;
 /** Wealth takes decades to shift. */
 const GAP_SPEED = 0.05;
-export const nextWealthGap = (gap: number, now: { housingCost: number; pay: number; companyTax: number }, rules: SocietyRules) =>
-  Math.min(Math.max(gap + GAP_SPEED * (USUAL_WEALTH_GAP + rules.houseGap * Math.log(now.housingCost) - rules.ownerGap * (WAGES * now.pay + now.companyTax) - gap), 0), 1);
+export const nextWealthGap = (gap: number, now: { housingCost: number; pay: number; companyTax: number; wealthTax: number }, rules: SocietyRules) =>
+  Math.min(Math.max(gap + GAP_SPEED * (USUAL_WEALTH_GAP + rules.fortunesGrow - rules.fortunesTaxed * now.wealthTax + rules.houseGap * Math.log(now.housingCost) - rules.ownerGap * (WAGES * now.pay + now.companyTax) - gap), 0), 1);
 
 /** What strains society. Each starts to push at `from`, slowly, and pushes fully at `to`. Weights are shares of a full breakdown. Assumed. */
 export const PRESSURES = {

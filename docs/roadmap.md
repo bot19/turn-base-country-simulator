@@ -195,9 +195,9 @@ Common-sense tests: of two countries with equal deaths, only the one that cut he
 - Floods and fires: built in 0.40.0
 - Other parts of culture, only when something needs them
 - Tougher unemployment in a crisis: built in 0.40.0
-- A wealth gap that moves
+- A wealth gap that moves: built in 0.41.0
 - Elections: built in 0.39.0
-- Policing and justice
+- Policing and justice: built in 0.41.0
 - A second country, which needs its own population data and culture values. How much of a pandemic's cost it gets back should depend on how rich it is
 - An AI governor, scored on the four-part rating. Hide names and dates if it plays real countries
 

@@ -22,7 +22,7 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | **[The game](decisions/game.md)** | | | |
 | [Goal and rating](decisions/game.md#goal-and-rating) | Four grades: happy years, avoidable deaths, trust and what is left. The worst limits the rest | Assumed | ![Owner][owner] ![Claude][claude] |
 | [Turns and endings](decisions/game.md#turns-and-endings) | One turn is a year. Being forced out ends the game | Assumed | ![Owner][owner] ![Claude][claude] |
-| [Policies](decisions/game.md#policies) | 14 dials, each with a yearly and a total limit | Assumed | ![Owner][owner] ![Claude][claude] |
+| [Policies](decisions/game.md#policies) | 16 dials, each with a yearly and a total limit | Assumed | ![Owner][owner] ![Claude][claude] |
 | [Uncertainty](decisions/game.md#uncertainty) | Unsure numbers are ranges, played in 100 versions | Assumed | ![Owner][owner] |
 | [Dice](decisions/game.md#dice) | Hard things can fail. Everyone faces the same luck | Assumed | ![Owner][owner] ![Claude][claude] |
 | [World events](decisions/game.md#world-events) | Seven kinds of event, many small and few huge | Mostly assumed | ![Owner][owner] ![Claude][claude] |
@@ -45,8 +45,8 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | [Housing](decisions/money.md#housing) | Dearer when adults outnumber new homes | Mostly researched | ![Owner][owner] |
 | [Crowded services](decisions/money.md#crowded-services) | Extra people share the same roads and hospitals | Mixed | ![Owner][owner] |
 | **[Society](decisions/society.md)** | | | |
-| [Poverty and wealth gap](decisions/society.md#poverty-and-wealth-gap) | Job losses and dear housing push people under | Mostly assumed | ![Owner][owner] |
-| [Crime](decisions/society.md#crime) | Grows with poverty, gangs and breakdown | Mostly assumed | ![Owner][owner] |
+| [Poverty and wealth gap](decisions/society.md#poverty-and-wealth-gap) | Job losses and dear housing push people under | Mostly assumed | ![Owner][owner] ![Claude][claude] |
+| [Crime](decisions/society.md#crime) | Grows with poverty, gangs and breakdown | Mostly assumed | ![Owner][owner] ![Claude][claude] |
 | [Approval](decisions/society.md#approval) | Seven groups decide how much can change | Assumed | ![Owner][owner] ![Claude][claude] |
 | [State strength](decisions/society.md#state-strength) | Honest courts and police hold it all together | Assumed | ![Owner][owner] |
 | [Scandals](decisions/society.md#scandals) | Favours can come out and end the game | Assumed | ![Owner][owner] |

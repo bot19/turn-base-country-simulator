@@ -6,15 +6,16 @@ import { sum } from "./history.ts";
  * industry is helping new industries start, such as research, training and early customers.
  * integrity is fighting corruption (above zero: watchdogs, courts, police paid properly) or doing favours for donors who help the government stay popular (below zero).
  * welfare is payments to working-age people with little income. preparation is getting ready for a pandemic: supplies, plans and practice.
+ * wealthTax is on inheritances and large fortunes, which Australia does not have. policing is police, courts and prisons.
  * Family and refugees are how many of each arrive each year. Skilled is how many places are offered: fewer come if the country is poor, unsafe or short of jobs. Support is help for each refugee to settle and find work.
  */
-export const DIALS = ["tax", "companyTax", "health", "education", "building", "homes", "industry", "skilled", "family", "refugees", "support", "welfare", "integrity", "preparation"] as const;
+export const DIALS = ["tax", "companyTax", "health", "education", "building", "homes", "industry", "skilled", "family", "refugees", "support", "welfare", "integrity", "preparation", "wealthTax", "policing"] as const;
 export type Dials = Record<(typeof DIALS)[number], number>;
 
 /** This year's changes, in % of GDP unless `LIMITS` gives another unit. Each stays until changed again. Anything left out is unchanged. */
 export type Choices = Partial<Dials>;
 export const NO_CHANGE: Choices = {};
-export const UNTOUCHED: Dials = { tax: 0, companyTax: 0, health: 0, education: 0, building: 0, homes: 0, industry: 0, skilled: 0, family: 0, refugees: 0, support: 0, welfare: 0, integrity: 0, preparation: 0 };
+export const UNTOUCHED: Dials = { tax: 0, companyTax: 0, health: 0, education: 0, building: 0, homes: 0, industry: 0, skilled: 0, family: 0, refugees: 0, support: 0, welfare: 0, integrity: 0, preparation: 0, wealthTax: 0, policing: 0 };
 
 /** Assumed limits. The evidence comes from modest changes, and rich countries spend only about 3% of GDP on building.
  * Governments steer migration but cannot set it exactly. No kind can fall below zero arrivals.
@@ -26,7 +27,8 @@ export const LIMITS: Record<keyof Dials, { perYear: number; total: number; lowes
   skilled: { perYear: 50, total: 150, unit: " thousand people" }, family: { perYear: 20, total: 50, unit: " thousand people" },
   refugees: { perYear: 10, total: 20, unit: " thousand people" }, support: { perYear: 10, total: 20, unit: "% of GDP per person" },
   welfare: { perYear: 1, total: 3, unit: "% of GDP" }, integrity: { perYear: 1, total: 2, unit: " steps" },
-  preparation: { perYear: 0.1, total: 0.2, lowest: 0, unit: "% of GDP" },
+  preparation: { perYear: 0.1, total: 0.2, lowest: 0, unit: "% of GDP" }, wealthTax: { perYear: 0.25, total: 1, lowest: 0, unit: "% of GDP" },
+  policing: { perYear: 0.25, total: 0.5, unit: "% of GDP" },
 };
 
 /** Checks the choices and fills in the ones left out. */
@@ -50,6 +52,7 @@ export const applyChanges = (now: Dials, change: Dials): Dials =>
     skilled: now.skilled + change.skilled, family: now.family + change.family,
     refugees: now.refugees + change.refugees, support: now.support + change.support, welfare: now.welfare + change.welfare,
     integrity: now.integrity + change.integrity, preparation: now.preparation + change.preparation,
+    wealthTax: now.wealthTax + change.wealthTax, policing: now.policing + change.policing,
   });
 
 export const changesBetween = (before: Dials, now: Dials): Dials => DIALS.reduce((all, name) => ({ ...all, [name]: now[name] - before[name] }), UNTOUCHED);
@@ -57,12 +60,14 @@ export const changesBetween = (before: Dials, now: Dials): Dials => DIALS.reduce
 /** Yearly cost of one step, in % of GDP: watchdogs, courts and police, or public money handed to friends. Assumed. */
 const CLEAN_UP_COST = 0.2, FAVOURS_COST = 0.2;
 /** What the dials add to the budget balance, before any effect on growth. Newcomers are counted separately. */
-export const budgetEffect = ({ tax, companyTax, health, education, building, homes, industry, welfare, integrity, preparation }: Dials) =>
-  tax + companyTax - health - education - building - homes - industry - welfare - preparation - (integrity > 0 ? CLEAN_UP_COST : -FAVOURS_COST) * integrity;
+export const budgetEffect = ({ tax, companyTax, health, education, building, homes, industry, welfare, integrity, preparation, wealthTax, policing }: Dials) =>
+  tax + companyTax + wealthTax - policing - health - education - building - homes - industry - welfare - preparation - (integrity > 0 ? CLEAN_UP_COST : -FAVOURS_COST) * integrity;
 
 export type PolicyRules = {
   /** % of income lost in the end, as businesses invest less, for each 1% of GDP of extra company tax. */
   companyTaxDamage: number;
+  /** The same for each 1% of GDP of tax on inheritances and large fortunes. */
+  wealthTaxDamage: number;
   /** % of GDP lost by the second year, for each 1% of GDP of extra tax on people. */
   taxDamage: number;
   /** Share of that loss won back over the following four years. */
@@ -101,7 +106,7 @@ export const pulse = (changes: number[], size: number, fades: number): number =>
 /** Points of growth from people and businesses having more or less to spend. This part moves jobs. */
 export const demandGrowth = (changes: Dials[], rules: PolicyRules) =>
   pulse(changes.map((c) => c.tax), -rules.taxDamage, rules.taxRecovery)
-  + pulse(changes.map((c) => c.health + c.education + c.building + c.homes + c.industry + c.welfare + c.preparation), rules.spendingBoost, 1);
+  + pulse(changes.map((c) => c.health + c.education + c.building + c.homes + c.industry + c.welfare + c.preparation + c.policing), rules.spendingBoost, 1);
 
 /** Share of public buildings, roads and rail that wears out each year. */
 const WEAR = 0.045;

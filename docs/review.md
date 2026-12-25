@@ -13,3 +13,5 @@ Claude built these without asking, at your request, and they are all orange. The
 | 7 | Governments can lose elections, which ends the game. Safe above 43 approval, an even chance at 33 | Being unpopular should matter | 13 of 100 governments that change nothing are voted out within 50 years, 57 that cut health |
 | 8 | Floods and fires are a new event: 12% a year, rising as the climate warms | It was on your later list | About 8 beyond-ordinary disasters in 50 years |
 | 9 | Deep slumps cost jobs faster than mild ones | 23 countries' records show it | A slump like Greece's now reaches 24% unemployment, not 14% |
+| 10 | A new choice: tax on inheritances and large fortunes, up to 1% of GDP | The wealth gap needed something that moves it | It cuts debt and the gap, but 28 of 100 governments that try it lose office, against 19 that change nothing |
+| 11 | A new choice: more or less spending on police, courts and prisons | It was on your later list | 0.25% of GDP more cuts crime by about 3% |

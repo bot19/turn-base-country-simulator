@@ -15,6 +15,7 @@ Poverty, crime, politics and what holds the country together. Tags and confidenc
 | 1 point more unemployment adds 0.4 points of poverty | A judgement | ![Owner][owner] |
 | 1% of GDP of welfare removes 2 points | Rough size from 2020 | ![Owner][owner] |
 | The wealth gap starts at 0.61 and moves over decades | Official figure. 0 is equal, 1 is one household owning everything | ![Owner][owner] |
+| The wealth gap widens slowly by itself, and a tax on inheritances and large fortunes narrows it | It rose in most surveys since 2003 | ![Claude][claude] |
 
 **Known gap:** the wealth gap barely moves. Shares, inheritance and wealth taxes are missing.
 
@@ -30,6 +31,7 @@ Poverty, crime, politics and what holds the country together. Tags and confidenc
 | When poverty is 1% higher (12.5% to 12.6%), crime rises 0.3% | Keeps the total effect of unemployment near the research | ![Owner][owner] |
 | Refugees add to crime only while they have no work | Studies disagree, so the effect may be nothing | ![Owner][owner] |
 | Gangs grow only when state strength is below 60 | They need a weak state, and people with little to lose | ![Owner][owner] |
+| Spending on police, courts and prisons can go up or down by 0.5% of GDP. 1% more of it cuts crime by 0.3%, less in a corrupt state | US cities showed about 0.5% for officers alone | ![Claude][claude] |
 
 **Known gap:** policing, courts and youth sentencing are missing.
 

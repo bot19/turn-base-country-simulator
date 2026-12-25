@@ -1,3 +1,4 @@
+import { USUAL_STRENGTH } from "./strength.ts";
 /** Why people came. Where they lived before can change how each group does: see `source.ts`. */
 export const KINDS_OF_NEWCOMER = ["skilled", "family", "refugees"] as const;
 export type ByKind = Record<(typeof KINDS_OF_NEWCOMER)[number], number>;
@@ -35,7 +36,17 @@ export type CrimeRules = {
   refugeeCrime: number;
   /** % more crime when poverty is 1% higher (12.5% to 12.6%). Doubling poverty does less than twice as much. */
   povertyCrime: number;
+  /** % less crime for each 1% more spent on police, courts and prisons. */
+  policeHelp: number;
 };
+/** What Australia spends on police, courts and prisons, in % of GDP. Assumed. */
+const POLICE_SPENDING = 2;
+/** Share of the gap closed each year: officers take time to hire and train. */
+const POLICE_SPEED = 0.3;
+/** Extra police, courts and prisons that are working, in % of the usual, moving slowly to what the budget pays for. */
+export const nextPolicing = (policing: number, spending: number) => policing + POLICE_SPEED * (Math.log(1 + spending / POLICE_SPENDING) * 100 - policing);
+/** What they achieve. Police who take bribes catch fewer crooks. */
+export const policeWork = (policing: number, strength: number) => (policing * strength) / USUAL_STRENGTH;
 /** % more crime, a year later, when society has broken down completely. Assumed. */
 const LAWLESS = 50;
 
@@ -73,12 +84,13 @@ export const joblessFrom = (share: number) => (share * LOOKING) / WORKFORCE;
 export const budgetCostOf = (share: number) => share * BUDGET_COST;
 
 /** `damage` is from last year's breakdown score: 0 is none, 1 is collapse. `gangs` is the % more crime they add. */
-type CrimeCauses = { unemployment: number; refugeesWaiting: number; poverty: number; damage: number; gangs: number };
+type CrimeCauses = { unemployment: number; refugeesWaiting: number; poverty: number; damage: number; gangs: number; policing: number };
 /** Crime per person, where 1 is the starting level, moved by what changed since last year. */
 export const nextCrime = (crime: number, before: CrimeCauses, now: CrimeCauses, rules: CrimeRules) =>
   crime * Math.exp((rules.joblessCrime * (now.unemployment - before.unemployment)
     + rules.refugeeCrime * (now.refugeesWaiting - before.refugeesWaiting)
-    + rules.povertyCrime * Math.log(now.poverty / before.poverty) * 100 + LAWLESS * (now.damage - before.damage) + now.gangs - before.gangs) / 100);
+    + rules.povertyCrime * Math.log(now.poverty / before.poverty) * 100 + LAWLESS * (now.damage - before.damage) + now.gangs - before.gangs
+    - rules.policeHelp * (now.policing - before.policing)) / 100);
 
 /** Crime out of 100: 50 is the level at the start, 100 is twice that. */
 export const crimeScore = (crime: number) => Math.min(crime * 50, 100);

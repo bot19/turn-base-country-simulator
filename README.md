@@ -177,7 +177,7 @@ The term is a starting setting: `australiaIn(2023, undefined, 4)` gives four yea
 
 - **Poverty** starts at about one in eight people. It is measured against what a decent life costs, which rises slowly with incomes and does not fall in a recession.
 - **Welfare** is a choice, up or down by 3% of GDP. In calm years, 1% of GDP cuts poverty by about 2 points and crime by about 5%. It costs money every year.
-- **The wealth gap** starts at 0.61, where 0 is equal and 1 is one household owning everything. It moves over decades and does a little harm. Few choices shift it much.
+- **The wealth gap** starts at 0.61, where 0 is equal and 1 is one household owning everything. It widens slowly and does a little harm. A tax on large fortunes narrows it.
 - **Breakdown** runs from 0 (calm) to 100 (collapse). Joblessness, poverty, crime, lost trust and a broke government push it up, and several together push much harder. It rises fast and heals slowly. Above 30 it costs income, lives and safety, and keeps skilled migrants away.
 - **No single problem reaches 100,** but one can set off the others. In a slump the size of Greece's, about a quarter of income, the score peaks near 12 in Australia. That is with a state as strong as Australia's: see below.
 - **Going broke no longer ends the game.** Past 250% of GDP, lenders refuse for 8 years, half the debt goes unpaid and up to 8% of GDP of spending is cut by force. Any gap left is filled by printing money, so prices soar and poverty rises.
@@ -227,7 +227,7 @@ The direction comes from real collapses. Most sizes are assumed. See [docs/links
 
 ## Policies: tax, health, education, building, homes, welfare, corruption, industries and migration
 
-A government can change tax, company tax, health, education, building (roads, rail, public buildings), public homes, welfare, corruption, help for new industries, pandemic preparation, skilled, family and refugee migration, and help for refugees. Every choice
+A government can change tax, company tax, tax on large fortunes, policing, health, education, building (roads, rail, public buildings), public homes, welfare, corruption, help for new industries, pandemic preparation, skilled, family and refugee migration, and help for refugees. Every choice
 can be replayed against the same world events, so the difference comes from the choice and not from luck. Middle of 100 versions
 after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP unless noted. Happy years are averaged over all 50 years, not just the last. Lives saved is the average of the versions, against no change among the same people, and below zero is lives lost. The government keeps asking until all of it gets through, usually in one or two years:
 

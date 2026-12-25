@@ -223,6 +223,10 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Extra weight on each point of growth lost beyond 3 in a year, for jobs | 0 | 1 | 2 |
 | Share of the harm from floods and fires that being fully prepared avoids | 0 | 0.2 | 0.4 |
 | Growth in how common they are (a year) | 0.5% | 2.2% | 3% |
+| Rise in the wealth gap in the end if nothing changes | -0.02 | 0.04 | 0.12 |
+| Fall in the wealth gap in the end for each 1% of GDP of tax on fortunes | 0 | 0.03 | 0.08 |
+| Income lost in the end for each 1% of GDP of tax on fortunes (%) | 0 | 0.3 | 1 |
+| Less crime for each 1% more spent on police, courts and prisons (%) | 0 | 0.3 | 0.7 |
 | Extra tax every government raises for each 1% of GDP of debt above the usual 58% (% of GDP) | 0.02 | 0.04 | 0.05 |
 | Share of a year's extra building lost when it fails | 0.1 | 0.25 | 0.5 |
 | Average years until the rest of it is finished | 0.5 | 1.75 | 5 |
@@ -473,6 +477,14 @@ miss most youth crime.
 - **Trust:** a [review of 87 studies](https://www.annualreviews.org/doi/abs/10.1146/annurev-polisci-052918-020708) links diversity to modestly lower trust (summary only). We use a small loss of happiness while newcomers are still
   finding work. The size is assumed.
 
+### Policing
+
+`police, courts and prisons -> built up over about 3 years -> less crime`
+
+- **1% more spending cuts crime by 0.3%.** For US cities, 1% more *police officers* cut crime, weighted by harm, by [about 0.5%](https://eml.berkeley.edu/~jmccrary/chalfin_mccrary2013.pdf) (search summary only). Ours is lower because spending also goes on courts and prisons.
+- **Corrupt police do less,** in step with state strength. Assumed.
+- **Australia's usual spending is taken as 2% of GDP.** Assumed, not looked up.
+
 ## Housing
 
 `more adults than builders expected → homes get scarce → rents and prices rise → less happy`, then builders slowly catch up.
@@ -575,6 +587,11 @@ Only migration above or below the ordinary level counts. The ordinary budget is 
 - **Two missing pieces, found by a check:** cutting tax by 6% of GDP for 50 years left the score near 45. People had got used to riots, and a broke government could still borrow. Now they do not and it cannot. Since state strength was added, the same plan collapses in 3 of 6 typical futures.
 - **Deaths in a breakdown:** Russians' life expectancy fell [from 70 to 65](https://pubmed.ncbi.nlm.nih.gov/9508159/) in the early 1990s, partly from alcohol. Ours adds 10% to death rates at 100, on top of what poverty and health cuts add (30% before 0.35.3, which made going broke too deadly). Assumed.
 - **Grades** are set by our judgement: happy years from how much typical choices change them, and avoidable deaths, trust and what is left from sizes fixed before seeing any result. The sizes are in [game.md](decisions/game.md#goal-and-rating).
+
+### Fortunes
+
+- **The gap widens by itself:** it was [0.573 in 2003-04, 0.602 in 2009-10, 0.621 in 2017-18 and 0.611 in 2019-20](https://www.abs.gov.au/statistics/measuring-what-matters/measuring-what-matters-themes-and-indicators/prosperous/income-and-wealth-inequality) (search summary only). The survey changed along the way, so the early years may not compare. Ours goes from 0.61 to about 0.64 in 50 years.
+- **Tax on inheritances and large fortunes:** up to 1% of GDP. Australia has none today. Both its effects are assumed: we found no sound size for either.
 
 ## State strength
 
@@ -795,7 +812,7 @@ In 23 rich countries from 1996 to 2019, over three years, slumps that cost 6 to 
 - **Unpopular choices are slower, and can lose an election.** But approval recovers within about 10 years whatever the choice, so a government that survives the first two elections is usually safe.
 - **Company tax may look too good.** It cuts debt almost as well as tax on people, but profits may be moved overseas to avoid it. That is not modelled.
 - **Unemployment is still a little tame in a crisis,** and a long slump costs more income here than it did in Greece.
-- **The wealth gap barely moves.** It stays near 0.61 in most versions, because its links are small and slow. We have not modelled shares, inheritance or taxes on wealth.
+- **The wealth gap moves on a guess.** It drifts up by itself, and a tax on fortunes lowers it, but we do not model shares, savings or who inherits what.
 - **Soaring prices only raise poverty.** They do not yet wipe out savings or slow the economy.
 - **Going broke early can look like a fresh start,** because half the debt disappears. The rating now gives an E for what is left if a government goes broke more often than doing nothing would. If both go broke equally often, going earlier can still look better.
 - **Cutting welfare can look too good** for the same reason as cutting health: it saves the budget.

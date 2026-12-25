@@ -123,6 +123,10 @@ export const RANGES = {
   deepSlump: [0, 1, 2],
   disasterReady: [0, 0.2, 0.4],
   disasterGrowth: [0.005, 0.022, 0.03],
+  fortunesGrow: [-0.02, 0.04, 0.12],
+  fortunesTaxed: [0, 0.03, 0.08],
+  wealthTaxDamage: [0, 0.3, 1],
+  policeHelp: [0, 0.3, 0.7],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -143,7 +147,7 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   disasterReady: s.disasterReady,
   ageCost: s.ageCost, pensionFade: s.pensionFade, healthPriceRise: s.healthPriceRise, debtLeak: s.debtLeak, crisisSpending: s.crisisSpending,
   policies: {
-    companyTaxDamage: s.companyTaxDamage, taxDamage: s.taxDamage, taxRecovery: s.taxRecovery, spendingBoost: s.spendingBoost, buildingReturn: s.buildingReturn,
+    companyTaxDamage: s.companyTaxDamage, wealthTaxDamage: s.wealthTaxDamage, taxDamage: s.taxDamage, taxRecovery: s.taxRecovery, spendingBoost: s.spendingBoost, buildingReturn: s.buildingReturn,
     livesSaved: s.livesSaved, healthReturn: s.healthReturn, schoolYears: s.schoolYears, schoolReturn: s.schoolReturn, newcomerReturn: s.newcomerReturn, buildLoss: s.buildLoss, buildLate: s.buildLate,
   },
   repairEffort: s.repairEffort,
@@ -156,10 +160,10 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   housing: { scarcityPrice: s.scarcityPrice, builderSpeed: s.builderSpeed, publicKept: s.publicKept },
   industry: { newIndustries: s.newIndustries, industryGrowth: s.industryGrowth, miningShrink: s.miningShrink, resourceTaxShare: s.resourceTaxShare, industryLoss: s.industryLoss },
   approval: { reactionSize: s.reactionSize, resultSize: s.resultSize, campaignPower: s.campaignPower, strikeCost: s.strikeCost, neglectAnger: s.neglectAnger },
-  crime: { joblessCrime: s.joblessCrime, refugeeCrime: s.refugeeCrime, povertyCrime: s.povertyCrime },
+  crime: { joblessCrime: s.joblessCrime, refugeeCrime: s.refugeeCrime, povertyCrime: s.povertyCrime, policeHelp: s.policeHelp },
   society: {
     joblessPoverty: s.joblessPoverty, incomePoverty: s.incomePoverty, housingPoverty: s.housingPoverty, welfareHelp: s.welfareHelp, welfareIdle: s.welfareIdle,
-    payCurve: s.payCurve, houseGap: s.houseGap, ownerGap: s.ownerGap, povertyDeaths: s.povertyDeaths,
+    payCurve: s.payCurve, houseGap: s.houseGap, ownerGap: s.ownerGap, fortunesGrow: s.fortunesGrow, fortunesTaxed: s.fortunesTaxed, povertyDeaths: s.povertyDeaths,
     breakdownForce: s.breakdownForce, healSpeed: s.healSpeed, breakdownCost: s.breakdownCost, defaultCost: s.defaultCost,
   },
   strength: { creep: s.creep, cleanUp: s.cleanUp, favourHarm: s.favourHarm, crisisWear: s.crisisWear, corruptionCost: s.corruptionCost, taxLeak: s.taxLeak, gangCrime: s.gangCrime },

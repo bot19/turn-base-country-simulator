@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.41.0
+
+- The wealth gap now widens slowly by itself, from 0.61 to about 0.64 in 50 years.
+- A new choice, `wealthTax`: a tax on inheritances and large fortunes, up to 1% of GDP. It narrows the gap and helps the budget. Business owners hate it, and it slows investment a little.
+- A new choice, `policing`: police, courts and prisons, up or down by 0.5% of GDP. More of it cuts crime over a few years, less so in a corrupt state.
+- Four new uncertain numbers, so the 100 versions are drawn afresh and results shift slightly.
+
 ## 0.40.0
 
 - A new event: floods, fires and storms worse than an ordinary year's. They kill, destroy homes and cut income, and grow more common as the climate warms. A prepared country loses less. They have their own dice, so other events are unchanged.
