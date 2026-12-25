@@ -7,6 +7,8 @@ Each system is tested alone against real history before it is linked to others.
 budget, debt, health, education, ageing, housing, industries, crime, happiness, approval, poverty, the wealth gap, state strength and scandals. If enough goes wrong at once, society breaks down, and a corrupt state breaks far sooner. Random world events hit it. Tax, company tax, health, education, building, public homes, welfare, help for new industries, corruption and three types of migration can be changed.
 There is no AI governor yet.
 
+**Every aspect at a glance:** see [decisions](docs/decisions.md) for how each part works and who decided it.
+
 **Next:** see the [roadmap](docs/roadmap.md) for what is still to be done.
 
 **Goal:** a believable country where choices have sensible consequences. It is not a forecast.

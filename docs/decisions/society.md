@@ -1,0 +1,125 @@
+# Society
+
+Poverty, crime, politics and what holds the country together. Tags and confidence labels are explained in the [overview](../decisions.md).
+
+[Poverty and wealth gap](#poverty-and-wealth-gap) · [Crime](#crime) · [Approval](#approval) · [State strength](#state-strength) · [Scandals](#scandals) · [Ministers](#ministers) · [Breakdown](#breakdown)
+
+## Poverty and wealth gap
+
+`fewer jobs, lower pay, dearer housing -> poverty -> crime, deaths, unhappiness`
+
+| Decision | Why | Decided by |
+|---|---|---|
+| Poverty starts at 12.5% of people | About one in eight | ![Owner][owner] |
+| Measure it against the cost of a decent life, which does not fall in a recession | Being poor is not only being below average | ![Owner][owner] |
+| 1 point more unemployment adds 0.4 points of poverty | A judgement | ![Owner][owner] |
+| 1% of GDP of welfare removes 2 points | Rough size from 2020 | ![Owner][owner] |
+| The wealth gap starts at 0.61 and moves over decades | Official figure. 0 is equal, 1 is one household owning everything | ![Owner][owner] |
+
+**Known gap:** the wealth gap barely moves. Shares, inheritance and wealth taxes are missing.
+
+[↑ Back to overview](../decisions.md#at-a-glance)
+
+## Crime
+
+`poverty + joblessness + gangs + breakdown -> crime`
+
+| Decision | Why | Decided by |
+|---|---|---|
+| Most of the effect of unemployment goes through poverty | So that nothing is counted twice | ![Owner][owner] |
+| When poverty is 1% higher (12.5% to 12.6%), crime rises 0.3% | Keeps the total effect of unemployment near the research | ![Owner][owner] |
+| Refugees add to crime only while they have no work | Studies disagree, so the effect may be nothing | ![Owner][owner] |
+| Gangs grow only when state strength is below 60 | They need a weak state, and people with little to lose | ![Owner][owner] |
+
+**Known gap:** policing, courts and youth sentencing are missing.
+
+[↑ Back to overview](../decisions.md#at-a-glance)
+
+## Approval
+
+`choice -> what each group gains or loses -> approval -> how much can change next year`
+
+| Decision | Why | Decided by |
+|---|---|---|
+| Seven groups: low-income households, private workers, government workers, retirees, small business, big business bosses and non-citizens | They want different things. Non-citizens cannot vote but can protest | ![Owner][owner] |
+| Approval starts at 50, which lets two policies move by their full yearly limit | Popular governments get more done | ![Owner][owner] |
+| Half as much gets through in the last year before an election | Governments turn cautious | ![Owner][owner] |
+| Elections come every 3 years, but nobody can lose one yet | The term is a starting setting | ![Owner][owner] |
+| Good news counts for half as much as bad | People feel losses more | ![Owner][owner] |
+| People forget 35% of a reaction each year | Anger fades | ![Owner][owner] |
+| Angry bosses campaign, which lowers approval in every other group | Their power is money, not striking | ![Owner][owner] |
+| Strikes and protests start in any group below 30 | Patience runs out | ![Owner][owner] |
+
+[↑ Back to overview](../decisions.md#at-a-glance)
+
+## State strength
+
+`favours, crises, crime -> weaker courts and police -> gangs, lost tax, less investment`
+
+| Decision | Why | Decided by |
+|---|---|---|
+| Starts at 76 out of 100. Corruption is the rest | Australia's score in the 2025 Corruption Perceptions Index | ![Owner][owner] |
+| It slips 0.2 points a year and never heals by itself | Honest government takes work | ![Owner][owner] |
+| A step of fighting corruption wins 0.5 points in a year when it works | Few countries improve quickly | ![Owner][owner] |
+| A step of favours loses 0.8 points a year | Breaking is faster than building | ![Owner][owner] |
+| Losing 10 points costs 2% of income and 0.3% of GDP in tax | About a quarter of what studies suggest | ![Owner][owner] |
+| The same problems hit a weak state up to twice as hard | Explains why some countries bend and others collapse | ![Owner][owner] |
+
+[↑ Back to overview](../decisions.md#at-a-glance)
+
+## Scandals
+
+`favours x speaking up x honest watchdogs -> scandal -> lost approval, or thrown out`
+
+| Decision | Why | Decided by |
+|---|---|---|
+| "Speaking up" is a separate trait, starting at 75 | A country can be honest but quiet. From a press freedom score | ![Owner][owner] |
+| It follows state strength over decades | People get used to corruption and go quiet | ![Owner][owner] |
+| One step of favours has a 15% chance a year of coming out | They are meant to stay hidden | ![Owner][owner] |
+| A scandal costs 6 points of approval for each step | Studies find a few points of the vote | ![Owner][owner] |
+| A second scandal soon after is far more dangerous | British ministers followed a "two strikes" pattern | ![Owner][owner] |
+| The governor is blamed 1 time in 4 at first, otherwise a minister | Ministers take the fall, but not for ever | ![Owner][owner] |
+| About 3 in 10 of those forced out are jailed, if courts work fully | It teaches others, and strengthens the state a little | ![Owner][owner] |
+
+[↑ Back to overview](../decisions.md#at-a-glance)
+
+## Ministers
+
+| Decision | Why | Decided by |
+|---|---|---|
+| The team starts at 50 out of 100 | Neither good nor bad | ![Owner][owner] |
+| Poor ministers get less done and fail more often | They count towards approval's limit and the dice | ![Owner][owner] |
+| A replacement is worse 4 times in 5, by up to 25 points | The best people were usually picked first | ![Owner][owner] |
+| The team moves 15% of the way back to 50 each year | People learn | ![Owner][owner] |
+
+**Known gap:** ministers matter only when changing policy or fighting corruption.
+
+[↑ Back to overview](../decisions.md#at-a-glance)
+
+## Breakdown
+
+`joblessness + poverty + crime + distrust + a broke government -> breakdown -> fewer jobs, more crime`
+
+It runs from 0 (calm) to 100 (collapse).
+
+| Pressure | Starts at | Full at | Weight |
+|---|---|---|---|
+| Unemployment | 8% | 25% | 0.20 |
+| Poverty | 16% | 35% | 0.25 |
+| Crime above the start | 15% | 80% | 0.20 |
+| Low approval | 35 | 10 | 0.20 |
+| Debt (% of GDP) | 150 | 250, or no lenders | 0.25 |
+| Wealth gap | 0.62 | 0.80 | 0.05 |
+
+| Decision | Why | Decided by |
+|---|---|---|
+| No single problem reaches 100, but one can set off others | Real collapses have several causes | ![Owner][owner] |
+| It closes half the gap a year going up, a tenth coming down | Trust breaks faster than it heals | ![Owner][owner] |
+| Harm starts above 30 | Below that is ordinary grumbling | ![Owner][owner] |
+| Complete breakdown costs 20% of income, 30% more deaths and 50% more crime | A judgement | ![Owner][owner] |
+
+**Known gap:** nobody flees the country in a breakdown.
+
+[↑ Back to overview](../decisions.md#at-a-glance)
+
+[owner]: ../tags/owner.svg

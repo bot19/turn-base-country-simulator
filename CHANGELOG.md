@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.30.2
+
+- Added [decisions](docs/decisions.md): every aspect of the simulator at a glance, with a coloured tag for who decided it. Four linked pages hold the key decisions. It replaces the planned numbers document. No change to the simulator.
+
 ## 0.30.1
 
 - Added a [roadmap](docs/roadmap.md): what is still to be done, in order, with the pandemic design agreed so far. `AGENTS.md` and the README point to it. No change to the simulator.

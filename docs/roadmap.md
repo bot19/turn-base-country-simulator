@@ -1,14 +1,14 @@
 # What is still to be done
 
 Work from the top. **Agreed** means the owner said yes. **Proposed** means ask before building.
+Every aspect and who decided it is in [decisions.md](decisions.md).
 What is already built is in the [changelog](../CHANGELOG.md), and known weak spots are in [links.md](links.md#known-problems).
 
 | Order | Step | Status |
 |---|---|---|
 | 1 | Pandemic response | ▶ Design part agreed, nothing built |
 | 2 | Dice for building projects and help for new industries | Proposed |
-| 3 | Numbers document | Agreed, not started |
-| 4 | Later list | Ideas, not designed |
+| 3 | Later list | Ideas, not designed |
 
 ## 1. Pandemic response
 
@@ -75,15 +75,7 @@ Also not decided: Australia's starting value for the new trait and what moves it
 Both never fail or run late, so both may look too good. Use the agreed chance, `50 + experience/2 - corruption/2`, where experience is in that very job, and let `ministers` count.
 Not designed yet: what failure costs, and how late a project can run.
 
-## 3. Numbers document
-
-A short reference with tables and diagrams, because `links.md` is long:
-
-- the basic numbers, what each one directly affects, the reasoning and any evidence
-- the ratios, such as how much education moves income
-- how the 0-99 dice and outside events work
-
-## 4. Later list
+## 3. Later list
 
 - Floods and fires (proposed), a new kind of event
 - Other parts of culture, only when something needs them

@@ -9,6 +9,8 @@ Update it in the same commit whenever something is agreed, built or added.
 - Report failed backtests in the README as they are.
 - Before committing: `npm run typecheck && npm test`.
 - Label every new link tested, researched or assumed in docs/links.md.
+- Record every key decision on its page in `docs/decisions/`, in the same commit, and keep the overview in [docs/decisions.md](docs/decisions.md) in step: each aspect there shows every tag used in it. Tag it **Claude** (orange) if you decided it.
+  Only the owner can turn a tag to **Owner** (green). Use **Unknown** (grey) if nobody has decided yet.
 
 ## How to add a system
 
