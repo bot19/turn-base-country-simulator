@@ -201,7 +201,7 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Share of that lost when strict rules are used again at once | 0.25 | 0.5 | 0.9 |
 | Years until strict rules work fully again | 5 | 10 | 20 |
 | Extra income lost under strict rules, as a share of the pandemic's first-year loss | 0.1 | 0.3 | 1 |
-| Approval lost for each year of strict rules (points) | 0 | 3 | 8 |
+| Approval lost for each later year of strict rules (points) | 0 | 3 | 8 |
 | Looking out for each other lost, in the end, when the wealth gap widens by 0.01 (points) | 0 | 0.25 | 0.6 |
 | The same in a complete breakdown (points) | 0 | 20 | 40 |
 | Extra spending that lifts preparation to 100 in the end (% of GDP a year) | 0.1 | 0.15 | 0.2 |
@@ -212,6 +212,14 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Extra income lost while keeping it out, as a share of the pandemic's first-year loss | 0 | 0.15 | 0.5 |
 | Share of the avoided deaths that come the year after the illness ends | 0 | 0.2 | 0.5 |
 | Approval lost for each extra death a year per 1,000 people that a government's own choices caused (points) | 0 | 5 | 12 |
+| Approval lost in the first year of strict rules, if none were used lately (points) | -3 | 0 | 5 |
+| Approval gained when few die in a pandemic (points) | 0 | 4 | 7 |
+| Looking out for each other gained while few die in a pandemic (points) | 0 | 3 | 7 |
+| The same lost while many die (points) | 0 | 1 | 3 |
+| More people who follow the rules if they voted for them (points out of 100) | 0 | 2 | 8 |
+| Share of the approval cost avoided if people voted for it | 0 | 0.2 | 0.5 |
+| Approval lost by a government that asks and is refused (points) | 0 | 2 | 5 |
+| Happiness lost for each death per 1,000 people in a pandemic, while it lasts (points of 10) | 0 | 0.05 | 0.3 |
 | Extra tax every government raises for each 1% of GDP of debt above the usual 58% (% of GDP) | 0.02 | 0.04 | 0.05 |
 | Share of a year's extra building lost when it fails | 0.1 | 0.25 | 0.5 |
 | Average years until the rest of it is finished | 0.5 | 1.75 | 5 |
@@ -710,6 +718,15 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Kept apart on purpose:** pandemic deaths count in the population and in life expectancy, but not in the health link to income or in the migration need, because the illness passes. Deaths on reopening are treated the same way.
 - **What it does to people, in a COVID-sized pandemic met with advice:** life expectancy drops by about 1 year for two years. That takes 0.26 points off happiness out of 100, about a quarter of the first year's fall. It does not touch approval.
 - **Checked against Australia:** that it kept the illness out in 2020 and 2021 is supplied, like the pandemic itself. The model gave that a 42% chance in 2020 and 71% in 2021. It then has 2,700 and 2,800 extra deaths, and 10,100 on reopening in 2022, which we have no matching figure for. The [real figures](https://population.gov.au/sites/population.gov.au/files/2024-10/centre_for_population_-_submission_to_inquiry_into_excess_mortality.pdf) are 5,250 fewer than usual, then 2,751 more. Really 2020 had fewer deaths than usual, which the model cannot show. With strict rules it had 13,300 and 16,000.
+
+### Shared sacrifice
+
+`trust in government and each other + danger - cost -> yes vote -> it goes through in full`, or nothing does ([src/sacrifice.ts](../src/sacrifice.ts))
+
+- **How many say yes:** trust in government and in each other, plus 6 points in a COVID-sized pandemic, less 2.5 for each full yearly step asked for. Australia comes out at about 61% for pandemic rules. The Swiss, who really voted on their COVID law, gave it [60% and 62% in 2021 and 62% in 2023](https://www.swissinfo.ch/eng/politics/why-the-swiss-have-voted-three-times-on-the-covid-19-law/48602254) (search summary only). Each point above half adds 5 to the chance of winning. Assumed, apart from that check.
+- **What living through it does** (thanks for few deaths, togetherness, grief): sizes and evidence are in the [roadmap](roadmap.md#3-shared-sacrifice). Mostly assumed.
+- **Voting itself does not make people happier,** because nobody has shown that it does.
+- **It helps a little, not a lot.** Over 100 versions (seed 1), asking first turns strict rules from 4,000 lives lost on average to 1,000 saved, and 208 of 229 votes pass. People agree to dearer health care in 60 of 101.
 
 ## Known problems
 

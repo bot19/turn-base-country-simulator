@@ -8,7 +8,7 @@ What is already built is in the [changelog](../CHANGELOG.md), and known weak spo
 |---|---|---|
 | 1 | Pandemic response | ✅ Built. Keeping it out early came last, in 0.34.0 |
 | 2 | Dice for building projects and help for new industries | ✅ Built in 0.33.0 |
-| 3 | Shared sacrifice: people choose it together | ▶ Agreed that it belongs in the model. Design proposed, not built |
+| 3 | Shared sacrifice: people choose it together | ✅ Built in 0.38.0 |
 | 4 | Deaths change the living | ✅ Neglect built in 0.37.0. Killing on purpose left out |
 | 5 | Later list | Ideas, not designed, so ask before building |
 
@@ -162,7 +162,7 @@ Trust already decides how many people follow advice, so do not count it twice.
 
 **Settled:** what the score counts. Since 0.35.0 a government is [judged on four things](decisions/game.md#goal-and-rating): happy years, avoidable deaths, trust and what is left behind, and the worst limits the grade.
 
-**Still to settle:** how the vote works, what happens when it fails, and whether it covers more than pandemics.
+**Built** with the typical sizes above. How the vote works is in [society.md](decisions/society.md#shared-sacrifice).
 
 Common-sense tests: of two countries with the same rules, the one with few deaths is more popular a year later, and the gap is nearly gone after three; a vote with no danger and no cost earns nothing; a distrusted government can lose the vote, and then nothing is bought or taxed; with every new number set to no effect, results match today.
 

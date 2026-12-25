@@ -2,7 +2,7 @@
 
 Poverty, crime, politics and what holds the country together. Tags and confidence labels are explained in the [overview](../decisions.md).
 
-[Poverty and wealth gap](#poverty-and-wealth-gap) · [Crime](#crime) · [Approval](#approval) · [State strength](#state-strength) · [Scandals](#scandals) · [Ministers](#ministers) · [Breakdown](#breakdown) · [Pandemics](#pandemics)
+[Poverty and wealth gap](#poverty-and-wealth-gap) · [Crime](#crime) · [Approval](#approval) · [State strength](#state-strength) · [Scandals](#scandals) · [Ministers](#ministers) · [Breakdown](#breakdown) · [Pandemics](#pandemics) · [Shared sacrifice](#shared-sacrifice)
 
 ## Poverty and wealth gap
 
@@ -142,7 +142,7 @@ It runs from 0 (calm) to 100 (collapse).
 | Add a third choice: keep it out early | Preparation saved too few lives | ![Owner][owner] |
 | Preparation, state strength and trust decide how likely that is to work | Acting early needs plans, honest staff and people who go along | ![Owner][owner] |
 | It covers pandemics only | The rule is about behaviour while an illness spreads | ![Claude][claude] |
-| Strict rules cost about 30% more income than advice, and about 3 approval points a year | Studies of spending and movement in 2020 | ![Claude][claude] |
+| Strict rules cost about 30% more income than advice, and about 3 approval points a year from the second year. The first year is free, unless they were used lately | Studies of spending and movement in 2020 | ![Claude][claude] |
 | When preparation fails, advice is less than half as good. The usual dice decide | Plans and supplies are not always ready | ![Claude][claude] |
 | Australia starts at 48 out of 100 for looking out for each other. A wider wealth gap and breakdown lower it slowly | Surveys say 42 to 55, and move a few points a decade | ![Claude][claude] |
 | Welfare helps people stay home, because it lowers poverty | People in poverty cannot stop working | ![Claude][claude] |
@@ -164,6 +164,24 @@ It runs from 0 (calm) to 100 (collapse).
 | A fifth of the deaths it avoided come the year after the illness ends | Every country had deaths after 2021, and those that kept it out had somewhat more | ![Claude][claude] |
 
 **Known gap:** deaths are too mild where an illness gets in, and stop too soon. Avoidable deaths now count in the [rating](game.md#goal-and-rating), where about 25,000 lives move the grade.
+
+[↑ Back to overview](../decisions.md#at-a-glance)
+
+## Shared sacrifice
+
+`danger + trust - cost -> people vote -> everyone shares it, or nothing happens`
+
+| Decision | Why | Decided by |
+|---|---|---|
+| The model captures people choosing a cost together to protect each other | People who chose it appreciate it | ![Owner][owner] |
+| A government can put any of its changes to a vote, not only pandemic rules, except favours | A dam, dearer health care or a lockdown are all shared costs | ![Claude][claude] |
+| How many say yes depends on trust in the government and each other, the danger and the cost | So it depends on the country. Checked against three Swiss votes | ![Claude][claude] |
+| Yes: all of it goes through, 2 points more people follow the rules, and it costs a fifth less approval | They agreed to it | ![Claude][claude] |
+| No: nothing is taxed, bought or enforced, only advice is left for that whole pandemic, and it costs 2 points of approval | Otherwise asking would mean nothing | ![Claude][claude] |
+| People are asked at most once a term, but always when a pandemic arrives | Asking every year would wear thin | ![Claude][claude] |
+| Few deaths in a pandemic win up to 4 points of approval and 3 of looking out for each other. Many deaths lose 1 of the second. Both fade within a few years | Seen in 2020 surveys | ![Claude][claude] |
+| Each pandemic death per 1,000 people lowers happiness by 0.05 out of 10 while it lasts | Grief passes | ![Claude][claude] |
+| Voting does not raise happiness by itself | No study found that it does | ![Claude][claude] |
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

@@ -20,7 +20,7 @@ const run = (response: Response, from: CountryState = start, years = 5, events =
   for (let s = from; states.length < years; states.push(s)) s = playYear(s, events, typical, rules, { pandemic: response }, luck[states.length]);
   return states;
 };
-const rolls = (advice: number, keepOut = 50): Rolls => ({ cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice, building: 50, industry: 50, keepOut });
+const rolls = (advice: number, keepOut = 50): Rolls => ({ cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice, building: 50, industry: 50, keepOut, vote: 50 });
 const near = (a: number, b: number, by = 1e-9) => assert.ok(Math.abs(a - b) < by, `${a} is not ${b}`);
 const advised = run("advise"), strict = run("strict"), calm = run("advise", start, 5, []);
 
@@ -66,18 +66,20 @@ test("nobody under 15 dies of it, and deaths return to normal afterwards", () =>
   assert.ok(advised[0].lifeExpectancy < calm[0].lifeExpectancy - 0.5 && advised[1].pandemic && !advised[2].pandemic);
   near(advised[2].lifeExpectancy, calm[2].lifeExpectancy, 0.05);
 });
-test("the illness does not count as worse health care, and barely moves happiness by itself", () => {
+test("the illness does not count as worse health care, and moves happiness only a little", () => {
   const ill = { ...ORDINARY, shock: { ...CALM, illness: 1 } }, sick = stepCountry(start, ill, rules), well = stepCountry(start, { ...ORDINARY, shock: CALM }, rules);
   assert.equal(sick.extraYears, well.extraYears);
-  assert.ok(total(sick.population) < total(well.population) - 10_000 && sick.happiness < well.happiness && sick.happiness > well.happiness - 0.05);
+  assert.ok(total(sick.population) < total(well.population) - 10_000 && sick.happiness < well.happiness && sick.happiness > well.happiness - 0.15);
 });
-test("strict rules cost income, jobs, budget and approval while they last, and the income comes back", () => {
+test("strict rules cost income, jobs and budget while they last, the income comes back, and approval is only lost once people are tired of them", () => {
   const behind = (i: number) => (1 - strict[i].wealth / advised[i].wealth) * 100;
   near(strict[0].strictLoss, 0.78, 0.001);
   near(behind(0), 0.78, 0.1);
   near(behind(1), behind(0), 0.15); // a second year does not cost another fall
   assert.ok(behind(2) < 0.2 && strict[2].strictLoss === 0, `${behind(2)}`);
-  assert.ok(strict[0].unemployment > advised[0].unemployment && strict[0].balance < advised[0].balance && strict[0].politics.approval < advised[0].politics.approval - 2);
+  assert.ok(strict[0].unemployment > advised[0].unemployment && strict[0].balance < advised[0].balance && strict[0].politics.approval < advised[0].politics.approval);
+  const lost = (i: number) => advised[i].politics.approval - strict[i].politics.approval;
+  assert.ok(lost(0) < 2.5 && lost(1) > lost(0) + 1, `${lost(0)} ${lost(1)}`);
 });
 test("when plans turn out not to be ready, more people die", () => {
   const outcome = (roll: number) => outbreakIn(1, "advise", start, pandemic, rolls(roll))!;
@@ -185,11 +187,11 @@ test("a second year is easier to hold, halfway from the first chance to 100", ()
   near(second!.worked, (first!.worked * second!.chance) / 100); // average luck: never freer of it than the year before
   assert.ok(lucky[0].pandemic!.lost > kept[0].pandemic!.lost && lucky[0].pandemic!.lost < strict[0].pandemic!.lost);
 });
-test("while it is kept out few die, whatever the advice, and it costs less than strict rules, no approval and no patience", () => {
+test("while it is kept out few die, whatever the advice, and it costs less than strict rules, and people are grateful", () => {
   const share = (s: CountryState) => s.pandemic!.lost / s.pandemic!.without;
   near(share(kept[0]), 0.1); near(share(kept[1]), 0.1);
   near(run("keepOut", start, 1, covid, [rolls(99, 0)])[0].pandemic!.lost, kept[0].pandemic!.lost);
-  near(kept[0].politics.approval, told[0].politics.approval, 1); // only the lost income is felt
+  assert.ok(kept[0].politics.approval > told[0].politics.approval + 1 && kept[0].politics.approval < told[0].politics.approval + 6);
   assert.ok(kept[1].strictTired === 0 && kept[0].strictLoss < enforced[0].strictLoss);
   near(kept[0].strictLoss, 0.39, 0.001);
 });
@@ -239,5 +241,5 @@ test("the toll says how it went, and counts deaths on reopening", () => {
 });
 test("giving one roll leaves the rest at average luck", () => {
   const step = (rolls?: Partial<Rolls>) => stepCountry(start, { ...ORDINARY, shock: shockOn(VULNERABILITY.AUS, covid, 2024), rolls }, rules, { pandemic: "strict", integrity: 1, building: 0.5 });
-  assert.deepEqual(step({ keepOut: 0 }), step());
+  assert.deepEqual(step({ keepOut: 0, vote: 49 }), step());
 });

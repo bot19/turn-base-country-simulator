@@ -21,7 +21,7 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 |---|---|---|---|
 | **[The game](decisions/game.md)** | | | |
 | [Goal and rating](decisions/game.md#goal-and-rating) | Four grades: happy years, avoidable deaths, trust and what is left. The worst limits the rest | Assumed | ![Owner][owner] ![Claude][claude] |
-| [Turns and endings](decisions/game.md#turns-and-endings) | One turn is a year. Being forced out ends the game | Assumed | ![Owner][owner] |
+| [Turns and endings](decisions/game.md#turns-and-endings) | One turn is a year. Being forced out ends the game | Assumed | ![Owner][owner] ![Claude][claude] |
 | [Policies](decisions/game.md#policies) | 14 dials, each with a yearly and a total limit | Assumed | ![Owner][owner] ![Claude][claude] |
 | [Uncertainty](decisions/game.md#uncertainty) | Unsure numbers are ranges, played in 100 versions | Assumed | ![Owner][owner] |
 | [Dice](decisions/game.md#dice) | Hard things can fail. Everyone faces the same luck | Assumed | ![Owner][owner] ![Claude][claude] |
@@ -39,7 +39,7 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | [Growth](decisions/money.md#growth) | Recent growth, plus the share of working age | Assumed | ![Owner][owner] |
 | [Jobs and pay](decisions/money.md#jobs-and-pay) | Slow growth costs jobs, then they recover | Mostly researched | ![Owner][owner] |
 | [Tax and spending](decisions/money.md#tax-and-spending) | Tax hurts first; spending helps, then fades | Mostly researched | ![Owner][owner] ![Claude][claude] |
-| [Budget and debt](decisions/money.md#budget-and-debt) | Debt costs interest and slows income | Tested, costs less sure | ![Owner][owner] |
+| [Budget and debt](decisions/money.md#budget-and-debt) | Debt costs interest and slows income | Tested, costs less sure | ![Owner][owner] ![Claude][claude] |
 | [Going broke](decisions/money.md#going-broke) | Lenders refuse at 250% of GDP | Assumed | ![Owner][owner] |
 | [Industries and mining](decisions/money.md#industries-and-mining) | Mining brings booms and crashes | Mixed | ![Owner][owner] ![Claude][claude] |
 | [Housing](decisions/money.md#housing) | Dearer when adults outnumber new homes | Mostly researched | ![Owner][owner] |
@@ -47,12 +47,13 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | **[Society](decisions/society.md)** | | | |
 | [Poverty and wealth gap](decisions/society.md#poverty-and-wealth-gap) | Job losses and dear housing push people under | Mostly assumed | ![Owner][owner] |
 | [Crime](decisions/society.md#crime) | Grows with poverty, gangs and breakdown | Mostly assumed | ![Owner][owner] |
-| [Approval](decisions/society.md#approval) | Seven groups decide how much can change | Assumed | ![Owner][owner] |
+| [Approval](decisions/society.md#approval) | Seven groups decide how much can change | Assumed | ![Owner][owner] ![Claude][claude] |
 | [State strength](decisions/society.md#state-strength) | Honest courts and police hold it all together | Assumed | ![Owner][owner] |
 | [Scandals](decisions/society.md#scandals) | Favours can come out and end the game | Assumed | ![Owner][owner] |
 | [Ministers](decisions/society.md#ministers) | Replacements are usually worse, then learn | Assumed | ![Owner][owner] |
 | [Breakdown](decisions/society.md#breakdown) | Several problems at once can end in collapse | Assumed | ![Owner][owner] |
 | [Pandemics](decisions/society.md#pandemics) | Keep it out early, or rely on people who can and will follow advice | Mostly assumed | ![Owner][owner] ![Claude][claude] |
+| [Shared sacrifice](decisions/society.md#shared-sacrifice) | People can vote to share a cost, and trust decides if they will | Mostly assumed | ![Owner][owner] ![Claude][claude] |
 | **Not built yet** | | | |
 | [Open questions](#open-questions) | Choices nobody has made yet | | ![Unknown][unknown] |
 
@@ -81,8 +82,6 @@ flowchart LR
 
 | Question | Today | Decided by |
 |---|---|---|
-| [Shared sacrifice](roadmap.md#3-shared-sacrifice): how should a vote work, and what if it fails? | Agreed that it belongs in the model. Not built | ![Unknown][unknown] |
-| Should a governor be able to [kill people on purpose](roadmap.md#4-deaths-change-the-living)? | No. Claude suggests not yet | ![Unknown][unknown] |
 | Should a broke country keep playing for good? | It does | ![Unknown][unknown] |
 | How should refugees' own gains count? | They do not, so the score favours taking none | ![Unknown][unknown] |
 | How should happy years add up over 50 turns? | A governor jailed after 5 years can still get a C | ![Unknown][unknown] |

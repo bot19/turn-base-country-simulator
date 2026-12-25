@@ -7,3 +7,6 @@ Claude built these without asking, at your request, and they are all orange. The
 | 1 | Every government raises tax as debt climbs, by 0.04% of GDP for each 1% of GDP of debt above 58% | Real governments do. It softens your rule that the government never changes course by itself | 6 of 100 versions go broke within 50 years if nobody acts, down from 46 |
 | 2 | Deaths your own choices cause cost approval, 5 points a year for each extra death per 1,000 people. Bad luck costs nothing | You agreed on neglect; the size is Claude's | A 1% health cut costs about 4 approval points for as long as it lasts, and trust falls from a B to a C |
 | 3 | Killing people on purpose cannot be chosen | The game does not need it | Nothing |
+| 4 | Any change except favours can be put to a vote, at most once a term, and always when a pandemic arrives | You wanted people to choose a sacrifice together | 9 in 10 votes on strict pandemic rules pass, and 6 in 10 on dearer health care |
+| 5 | If the vote fails, nothing happens at all, and only advice is left for that whole pandemic | Otherwise asking would mean nothing | A distrusted government loses 2 more points of approval |
+| 6 | The first year of strict rules no longer costs approval, and few deaths win up to 4 points for a while | 2020 surveys | Protecting people is no longer punished |

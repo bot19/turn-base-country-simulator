@@ -12,7 +12,11 @@ import type { Shock } from "./world-events.ts";
 export const RESPONSES = ["advise", "strict", "keepOut"] as const;
 export type Response = (typeof RESPONSES)[number];
 /** Everything a governor decides for the coming year. `pandemic` is ignored when there is none, and left out means advise. */
-export type Plan = Choices & { pandemic?: Response };
+export type Plan = Choices & {
+  pandemic?: Response;
+  /** Puts this year's changes and pandemic response to a vote, as a cost to share. Without it the government just goes ahead. */
+  ask?: boolean;
+};
 export function checkResponse(response: unknown): Response {
   if (!RESPONSES.includes(response as Response)) throw new RangeError(`A pandemic response must be ${RESPONSES.join(" or ")}, not ${response}`);
   return response as Response;
@@ -114,13 +118,13 @@ export type Outbreak = {
 };
 type Before = { pandemic?: { keepOut?: Attempt }; politics: { approval: number }; strength: number; lookingOut: number; strictTired: number; poverty: number; ministers: number; preparation: number };
 /** How a year of pandemic is handled. `before` is last year's country. Nothing if nobody is ill.
- * An illness can only be kept out from its first year. Once it is spreading, trying means strict rules. */
-export function outbreakIn(illness: number, wanted: Response, before: Before, rules: PandemicRules, rolls?: Partial<Rolls>): Outbreak | undefined {
+ * `agreed` is points more people who follow the rules because they voted for them. An illness can only be kept out from its first year. Once it is spreading, trying means strict rules. */
+export function outbreakIn(illness: number, wanted: Response, before: Before, rules: PandemicRules, rolls?: Partial<Rolls>, agreed = 0): Outbreak | undefined {
   if (illness === 0) return undefined;
   const isNew = !before.pandemic, free = isNew ? 1 : (before.pandemic!.keepOut?.worked ?? 0), response = wanted === "keepOut" && free === 0 ? "strict" : wanted;
   const experience = USUAL_PREPARATION + rules.prepHelp * (before.preparation - USUAL_PREPARATION);
   const chance = chanceOf(experienceWith(experience, before.ministers), 100 - before.strength), ready = attempt(chance, rolls?.advice);
-  const sound = ready + (1 - ready) * rules.poorAdvice, willing = followShare({ ...before, approval: before.politics.approval }, rules);
+  const sound = ready + (1 - ready) * rules.poorAdvice, willing = Math.min(followShare({ ...before, approval: before.politics.approval }, rules) + agreed / 100, 1);
   const follow = response === "advise" ? willing : strictShare(willing, before.strictTired, rules), able = ableShare(before.poverty, rules), saved = sound * follow * able;
   if (response !== "keepOut") return { response, chance, ready, sound, follow, able, saved, strict: Number(response === "strict") };
   const first = keepOutChance(chance, before.preparation, willing, rules), odds = isNew ? first : (first + 100) / 2, worked = free * attempt(odds, rolls?.keepOut);

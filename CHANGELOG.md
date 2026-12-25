@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.38.0
+
+- A government can ask people to share a cost: `ask` puts this year's changes and pandemic response to a vote. Trust in the government and each other, and danger, win votes. Cost loses them.
+- If people say yes, all of it goes through, more people follow the rules and it costs less approval. If they say no, none of it happens, and only advice is left for that whole pandemic. They are asked at most once a term, and always when a pandemic arrives.
+- A pandemic with few deaths now wins approval and brings people together for a while. Many deaths push them apart and lower happiness while they last. The first year of strict rules no longer costs approval by itself.
+- Try it with `npm run sandbox -- 7 pandemic=strict ask=yes`. The report card shows each vote.
+- Eight new uncertain numbers and one new roll.
+
 ## 0.37.0
 
 - Neglect now costs approval: 5 points a year (0 to 12) for each extra death per 1,000 people that a government's own choices caused, more where people speak up. It fades by about a third a year.

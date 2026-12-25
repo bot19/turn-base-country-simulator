@@ -112,6 +112,14 @@ export const RANGES = {
   reopenDeaths: [0, 0.2, 0.5],
   repairEffort: [0.02, 0.04, 0.05],
   neglectAnger: [0, 5, 12],
+  strictFirst: [-3, 0, 5],
+  rallyApproval: [0, 4, 7],
+  togetherness: [0, 3, 7],
+  splitApart: [0, 1, 3],
+  voteFollow: [0, 2, 8],
+  voteEases: [0, 0.2, 0.5],
+  voteLost: [0, 2, 5],
+  griefPain: [0, 0.05, 0.3],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -136,7 +144,8 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   },
   repairEffort: s.repairEffort,
   debtCosts: { interestRate: s.interestRate, riskPremium: s.riskPremium, crowding: s.crowding },
-  happiness: { incomeJoy: s.incomeJoy, lifeJoy: s.lifeJoy, joblessPain: s.joblessPain, slumpPain: s.slumpPain, crimePain: s.crimePain, strainPain: s.strainPain, housingPain: s.housingPain, crowdPain: s.crowdPain, povertyPain: s.povertyPain, gapPain: s.gapPain },
+  happiness: { incomeJoy: s.incomeJoy, lifeJoy: s.lifeJoy, joblessPain: s.joblessPain, slumpPain: s.slumpPain, crimePain: s.crimePain, strainPain: s.strainPain, housingPain: s.housingPain, crowdPain: s.crowdPain, povertyPain: s.povertyPain, gapPain: s.gapPain, griefPain: s.griefPain },
+  sacrifice: { strictFirst: s.strictFirst, rallyApproval: s.rallyApproval, togetherness: s.togetherness, splitApart: s.splitApart, voteFollow: s.voteFollow, voteEases: s.voteEases, voteLost: s.voteLost },
   newcomers: { jobScarcity: s.jobScarcity, supportBoost: s.supportBoost },
   pull: { jobsPull: s.jobsPull, incomePull: s.incomePull, safetyPull: s.safetyPull },
   source: { schoolWork: s.schoolWork, schoolPay: s.schoolPay, warCrime: s.warCrime, youthCrime: s.youthCrime },

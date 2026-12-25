@@ -23,6 +23,8 @@ export type HappinessRules = {
   povertyPain: number;
   /** Points lost when the wealth gap widens by 0.01. */
   gapPain: number;
+  /** Points lost while a pandemic kills, for each death per 1,000 people. It passes when the deaths stop. */
+  griefPain: number;
 };
 /** Points lost when society breaks down completely, from fear and lost freedom. Assumed. Lost income, jobs and health count separately. */
 const BREAKDOWN_PAIN = 1.5;
@@ -47,6 +49,8 @@ export type LivingConditions = {
   wealthGap: number;
   /** 0 is calm, 100 is collapse. */
   breakdown: number;
+  /** Deaths in a pandemic this year, per 1,000 people. */
+  grief: number;
 };
 
 /** Happiness out of 10, moved by what changed since last year. */
@@ -61,6 +65,7 @@ export const nextHappiness = (happiness: number, before: LivingConditions, now: 
   + rules.crowdPain * ((now.works - before.works) / PUBLIC_WORKS) * 100
   - rules.povertyPain * (now.poverty - before.poverty)
   - rules.gapPain * (now.wealthGap - before.wealthGap) * 100
+  - rules.griefPain * (now.grief - before.grief)
   - BREAKDOWN_PAIN * (damageFrom(now.breakdown) - damageFrom(before.breakdown));
 
 export const happinessScore = (happiness: number) => Math.min(Math.max(happiness * 10, 0), 100);

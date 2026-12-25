@@ -3,6 +3,7 @@
 //        npm run sandbox -- 7 health=1 tax=-1   (also aims for these policies)
 //        npm run sandbox -- 7 pandemic=strict   (strict rules in every pandemic, instead of advice)
 //        npm run sandbox -- 7 pandemic=keepOut  (tries to keep every pandemic out, and falls back on strict rules if it gets in)
+//        npm run sandbox -- 7 pandemic=strict ask=yes  (asks people to vote on it first, once a term and in every pandemic)
 import { closeSync, openSync, readSync } from "node:fs";
 import { isatty } from "node:tty";
 import { workingAgePerOlder } from "../src/ageing.ts";
@@ -22,12 +23,13 @@ const seed = Number(process.argv[2] ?? 1);
 if (!Number.isInteger(seed)) throw new Error("The seed must be a whole number");
 const target: Plan = Object.fromEntries(process.argv.slice(3).map((arg) => {
   const [name, value] = arg.split("="), size = Number(value);
+  if (name === "ask") return [name, value === "yes"];
   if (name === "pandemic") return [name, checkResponse(value)];
-  if (!(DIALS as readonly string[]).includes(name) || !value || !Number.isFinite(size)) throw new Error(`Write policies like health=1, not ${arg}. Choose from: ${DIALS.join(", ")}, or pandemic=${RESPONSES.join(" or ")}`);
+  if (!(DIALS as readonly string[]).includes(name) || !value || !Number.isFinite(size)) throw new Error(`Write policies like health=1, not ${arg}. Choose from: ${DIALS.join(", ")}, or pandemic=${RESPONSES.join(" or ")}, or ask=yes`);
   return [name, size];
 }));
 const govern = aimFor(target);
-const { pandemic: _, ...firstYear } = govern({ dials: UNTOUCHED });
+const { pandemic: _, ask: __, ...firstYear } = govern({ dials: UNTOUCHED });
 checkChoices(UNTOUCHED, firstYear);
 const YEARS = 50;
 /** Pauses with a report. In a terminal, asks whether to go on; otherwise goes on, as an AI player would. */

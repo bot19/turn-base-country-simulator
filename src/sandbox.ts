@@ -22,9 +22,9 @@ export type Turn = { state: CountryState; events: WorldEvent[]; rolls?: Rolls };
 /** Whoever runs the country: sees it as it stands and the coming year's world events, such as a pandemic, then chooses. */
 export type Governor = (state: CountryState, events: WorldEvent[]) => Plan;
 export const doNothing: Governor = () => NO_CHANGE;
-const isNothing = ({ pandemic = "advise", ...choices }: Plan) => pandemic === "advise" && Object.values(choices).every((change) => !change);
-/** Keeps asking until every policy named is where it wants it, however long that takes. Meets every pandemic with the same response. */
-export const aimFor = (target: Plan) => ({ dials }: Pick<CountryState, "dials">): Plan => ({ ...(target.pandemic && { pandemic: target.pandemic }), ...Object.fromEntries(DIALS.filter((name) => name in target).map((name) => {
+const isNothing = ({ pandemic = "advise", ask: _, ...choices }: Plan) => pandemic === "advise" && Object.values(choices).every((change) => !change);
+/** Keeps asking until every policy named is where it wants it, however long that takes. Meets every pandemic with the same response. With `ask`, puts it to a vote whenever people can be asked. */
+export const aimFor = (target: Plan) => ({ dials }: Pick<CountryState, "dials">): Plan => ({ ...(target.pandemic && { pandemic: target.pandemic }), ...(target.ask && { ask: true }), ...Object.fromEntries(DIALS.filter((name) => name in target).map((name) => {
   const gap = target[name]! - dials[name], { perYear } = LIMITS[name];
   return [name, Math.abs(gap) < 1e-9 ? 0 : Math.min(Math.max(gap, -perYear), perYear)];
 })) });
