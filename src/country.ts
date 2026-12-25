@@ -32,7 +32,7 @@ import { withWar, type WarRefugees } from "./wars.ts";
 import type { Shock } from "./world-events.ts";
 
 /** % more deaths at every age, a year later, when society has broken down completely. Assumed. */
-const BREAKDOWN_DEATHS = 30;
+const BREAKDOWN_DEATHS = 10;
 
 /** Everything the simulator remembers about a country. Percentages unless noted. */
 export type CountryState = Housing & {

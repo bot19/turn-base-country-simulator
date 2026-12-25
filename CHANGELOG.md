@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.35.3
+
+- A complete breakdown of society now adds 10% more deaths, not 30%. Going broke was deadlier than real defaults: it now costs about 1.0 million lives over 16 years, not 1.5 million, and life expectancy falls by 1.6 years at worst, not 2.4.
+- Cutting health looks worse, as it should: it gets an A in 14 of 100 versions, down from 34, because the bankruptcy it avoids is less deadly. Preparing and keeping pandemics out saves 33,000 lives on average, up from 22,000.
+- How often the country goes broke is unchanged, and so are the `npm run australia` results. The README table and figures are updated.
+
 ## 0.35.2
 
 - The grade for deaths is stricter: about 25,000 lives over 70 years now move it, not 56,000. That is half of a COVID-sized pandemic with advice, as first intended. The other three grades are unchanged.

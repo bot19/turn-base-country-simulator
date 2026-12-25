@@ -91,7 +91,7 @@ test("a breakdown costs income, jobs, lives, safety and happiness, and drives sk
   const outside = { ...ORDINARY, shock: CALM, rivalIncome: 60_000 };
   const calm = stepCountry(start, outside, rules), broken = stepCountry({ ...start, breakdown: 90 }, outside, rules);
   assert.ok(broken.wealth < calm.wealth * 0.9 && broken.unemployment > calm.unemployment + 2);
-  assert.ok(broken.lifeExpectancy < calm.lifeExpectancy - 1 && broken.crime > calm.crime * 1.2 && broken.poverty > calm.poverty + 2);
+  assert.ok(broken.lifeExpectancy < calm.lifeExpectancy - 0.5 && broken.lifeExpectancy > calm.lifeExpectancy - 1.5 && broken.crime > calm.crime * 1.2 && broken.poverty > calm.poverty + 2);
   assert.ok(broken.placesFilled < 0.5);
 });
 

@@ -116,7 +116,7 @@ It runs from 0 (calm) to 100 (collapse).
 | No single problem reaches 100, but one can set off others | Real collapses have several causes | ![Owner][owner] |
 | It closes half the gap a year going up, a tenth coming down | Trust breaks faster than it heals | ![Owner][owner] |
 | Harm starts above 30 | Below that is ordinary grumbling | ![Owner][owner] |
-| Complete breakdown costs 20% of income, 30% more deaths and 50% more crime | A judgement | ![Owner][owner] |
+| Complete breakdown costs 20% of income, 10% more deaths and 50% more crime | A judgement. Deaths were 30% until 0.35.3, which made [going broke](../links.md#known-problems) deadlier than real defaults | ![Owner][owner] |
 
 **Known gap:** nobody flees the country in a breakdown.
 
