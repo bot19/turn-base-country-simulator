@@ -2,7 +2,7 @@ import { australiaIn, australiaRules } from "./australia.ts";
 import type { Attempt } from "./chance.ts";
 import type { CountryState } from "./country.ts";
 import { happyYears } from "./happiness.ts";
-import { mean } from "./history.ts";
+import { mean, sum } from "./history.ts";
 import { tollIn } from "./pandemic.ts";
 import { DIALS, LIMITS, NO_CHANGE, type Dials } from "./policies.ts";
 import { playYear, type Turn } from "./sandbox.ts";
@@ -78,10 +78,10 @@ export function whatLedHere(turns: Turn[], start = australiaIn(2023)): { year: n
   }
   return found;
 }
-/** What the pandemic that began in `year` did, over all the years it killed. */
+/** What the pandemic that began in `year` did, over all the years it killed, and on reopening. */
 const tollFrom = (turns: Turn[], year: number) => {
-  const years = turns.filter((t) => t.state.year >= year && t.events.some((e) => e.kind === "pandemic" && e.started === year)).flatMap((t) => t.state.pandemic ?? []);
-  return years.length ? `; ${tollIn(years)}` : "";
+  const states = turns.filter((t) => t.state.year >= year && t.events.some((e) => e.kind === "pandemic" && e.started === year)).map((t) => t.state), years = states.flatMap((s) => s.pandemic ?? []);
+  return years.length ? `; ${tollIn(years, sum(states.map((s) => s.reopened)))}` : "";
 };
 /** How often each hard thing worked. */
 const TRIES: Partial<Record<keyof Dials, { what: string; in: (s: CountryState) => Attempt | undefined }>> = {

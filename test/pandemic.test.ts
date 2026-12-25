@@ -4,7 +4,7 @@ import { australiaIn, australiaRules } from "../src/australia.ts";
 import type { Rolls } from "../src/chance.ts";
 import { stepCountry, type CountryState } from "../src/country.ts";
 import { total } from "../src/history.ts";
-import { USUAL_LOOKING_OUT, USUAL_PREPARATION, ableShare, followShare, livesLost, nextLookingOut, nextPreparation, nextTired, outbreakIn, strictShare, withIllness, type Plan, type Response } from "../src/pandemic.ts";
+import { USUAL_LOOKING_OUT, USUAL_PREPARATION, ableShare, followShare, keepOutChance, livesLost, nextLookingOut, nextPreparation, nextTired, outbreakIn, strictShare, tollIn, withIllness, type Plan, type Response } from "../src/pandemic.ts";
 import { UNTOUCHED, budgetEffect, demandGrowth, type Choices } from "../src/policies.ts";
 import { rate, whatLedHere } from "../src/report.ts";
 import { ORDINARY, aimFor, doNothing, play, playYear, type Governor } from "../src/sandbox.ts";
@@ -15,12 +15,12 @@ import { CALM, VULNERABILITY, dice, shockOn, type WorldEvent } from "../src/worl
 const start = australiaIn(2023, { balance: -1, debt: 49, debtBefore: 50 }), rules = australiaRules(typical, 2023), { pandemic } = rules;
 const covid: WorldEvent[] = [{ kind: "pandemic", severity: 100, started: 2024 }];
 /** Average luck, with a COVID-sized pandemic in the first two years. */
-const run = (response: Response, from: CountryState = start, years = 5, events = covid) => {
+const run = (response: Response, from: CountryState = start, years = 5, events = covid, luck: Rolls[] = []) => {
   const states: CountryState[] = [];
-  for (let s = from; states.length < years; states.push(s)) s = playYear(s, events, typical, rules, { pandemic: response });
+  for (let s = from; states.length < years; states.push(s)) s = playYear(s, events, typical, rules, { pandemic: response }, luck[states.length]);
   return states;
 };
-const rolls = (advice: number): Rolls => ({ cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice, building: 50, industry: 50 });
+const rolls = (advice: number, keepOut = 50): Rolls => ({ cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice, building: 50, industry: 50, keepOut });
 const near = (a: number, b: number, by = 1e-9) => assert.ok(Math.abs(a - b) < by, `${a} is not ${b}`);
 const advised = run("advise"), strict = run("strict"), calm = run("advise", start, 5, []);
 
@@ -47,11 +47,11 @@ test("good advice that nobody can afford to follow saves few, and strict rules d
 });
 test("if 60 in 100 would follow advice, strict rules get 80, then 70 the next year, and all 80 again ten years later", () => {
   near(strictShare(0.6, 0, pandemic), 0.8);
-  let tired = nextTired(0, true, pandemic);
+  let tired = nextTired(0, 1, pandemic);
   near(strictShare(0.6, tired, pandemic), 0.7);
-  for (let i = 0; i < 5; i++) tired = nextTired(tired, false, pandemic);
+  for (let i = 0; i < 5; i++) tired = nextTired(tired, 0, pandemic);
   near(strictShare(0.6, tired, pandemic), 0.75);
-  for (let i = 0; i < 6; i++) tired = nextTired(tired, false, pandemic);
+  for (let i = 0; i < 6; i++) tired = nextTired(tired, 0, pandemic);
   near(strictShare(0.6, tired, pandemic), 0.8);
 });
 test("strict rules save more lives than advice, but less the second time", () => {
@@ -155,4 +155,89 @@ test("if nobody touches it, preparation stays where it is and its settings chang
   const odd = { ...rules, pandemic: { ...pandemic, prepCost: 0.2, prepSpeed: 0.47, prepHelp: 0 } };
   assert.ok(advised.every((s) => s.preparation === USUAL_PREPARATION));
   assert.deepEqual(prepare(() => ({}), 5, covid, odd), advised);
+});
+
+/** Luck in the two years of illness: 0 works and 99 fails. Plans are ready either way. */
+const luck = (...keepOut: number[]) => keepOut.map((roll) => rolls(0, roll));
+const kept = run("keepOut", start, 5, covid, luck(0, 0)), gotIn = run("keepOut", start, 5, covid, luck(99, 0)), held = run("keepOut", start, 5, covid, luck(0, 99));
+const enforced = run("strict", start, 5, covid, luck(0, 0)), told = run("advise", start, 5, covid, luck(0, 0));
+const tollOf = (states: CountryState[]) => states.reduce((all, s) => all + (s.pandemic?.lost ?? 0) + s.reopened, 0);
+/** The same country, leaving out how its response is described. */
+const bare = (s: CountryState) => ({ ...s, pandemic: s.pandemic && { ...s.pandemic, response: "", keepOut: undefined } });
+test("Australia has about a 4 in 10 chance of keeping an illness out. Preparation, trust and an honest state raise it", () => {
+  const chance = (from: Partial<CountryState>) => outbreakIn(1, "keepOut", { ...start, ...from }, pandemic)!.keepOut!.chance;
+  near(chance({}), 43, 0.5);
+  near(chance({ preparation: 100 }), 78, 0.5); // 15 from being ready, 20 because it is no longer hard
+  near(chance({ preparation: 0 }), 8, 0.5);
+  assert.ok(chance({ lookingOut: 90 }) > 50 && chance({ politics: { ...start.politics, approval: 10 } }) < 40 && chance({ strength: 30 }) < 20);
+  assert.ok(keepOutChance(10, 0, 0, pandemic) === 0 && keepOutChance(100, 100, 1, pandemic) === 100);
+});
+test("a prepared country loses far fewer people on average by keeping it out, and so does a trusted one", () => {
+  const average = (from: Partial<CountryState>) => tollOf(run("keepOut", { ...start, ...from }));
+  assert.ok(average({ preparation: 100 }) < average({}) * 0.9 && average({}) < average({ preparation: 0 }));
+  assert.ok(average({ lookingOut: 80 }) < average({}) && average({}) < tollOf(strict) && tollOf(strict) < tollOf(advised));
+});
+test("a second year is easier to hold, halfway from the first chance to 100", () => {
+  const year = (state: CountryState) => { const { chance, preparation, follow } = { ...state, ...outbreakIn(1, "advise", state, pandemic)! }; return keepOutChance(chance, preparation, follow, pandemic); };
+  near(kept[1].pandemic!.keepOut!.chance, (year(kept[0]) + 100) / 2);
+  assert.ok(kept[1].pandemic!.keepOut!.chance > 70);
+  const lucky = run("keepOut"), [first, second] = lucky.map((s) => s.pandemic?.keepOut);
+  near(second!.worked, (first!.worked * second!.chance) / 100); // average luck: never freer of it than the year before
+  assert.ok(lucky[0].pandemic!.lost > kept[0].pandemic!.lost && lucky[0].pandemic!.lost < strict[0].pandemic!.lost);
+});
+test("while it is kept out few die, whatever the advice, and it costs less than strict rules, no approval and no patience", () => {
+  const share = (s: CountryState) => s.pandemic!.lost / s.pandemic!.without;
+  near(share(kept[0]), 0.1); near(share(kept[1]), 0.1);
+  near(run("keepOut", start, 1, covid, [rolls(99, 0)])[0].pandemic!.lost, kept[0].pandemic!.lost);
+  near(kept[0].politics.approval, told[0].politics.approval, 1); // only the lost income is felt
+  assert.ok(kept[1].strictTired === 0 && kept[0].strictLoss < enforced[0].strictLoss);
+  near(kept[0].strictLoss, 0.39, 0.001);
+});
+test("the income it costs comes back when it ends", () => {
+  const behind = (i: number) => (1 - kept[i].wealth / told[i].wealth) * 100;
+  near(behind(0), 0.39, 0.1); near(behind(1), behind(0), 0.15);
+  assert.ok(kept[2].strictLoss === 0 && Math.abs(behind(2)) < 0.2, `${behind(2)}`);
+});
+test("if it gets in, everything is exactly as under strict rules, and no luck later helps", () => {
+  assert.deepEqual(gotIn.map(bare), enforced.map(bare));
+  assert.equal(held[1].pandemic!.keepOut!.worked, 0);
+  assert.ok(held[1].pandemic!.lost > kept[1].pandemic!.lost * 3 && held[1].strictTired === 1);
+  near(held[1].strictLoss, enforced[1].strictLoss, 0.01);
+});
+test("choosing it in the second year is only strict rules, but dropping it does not undo the first", () => {
+  const after = (first: Response, second: Response) => [first, second].reduce((s, pandemic, i) => playYear(s, covid, typical, rules, { pandemic }, luck(0, 0)[i]), start);
+  assert.deepEqual(after("advise", "keepOut"), after("advise", "strict"));
+  assert.deepEqual(after("strict", "keepOut"), after("strict", "strict"));
+  near(after("keepOut", "advise").heldBack, pandemic.keptOut);
+});
+test("some of the deaths it avoided come once, the year after it ends, and then all is normal", () => {
+  assert.ok(kept[2].reopened > 5000 && !kept[2].pandemic && kept[2].lifeExpectancy < told[2].lifeExpectancy - 0.2);
+  assert.ok(kept[0].reopened === 0 && kept[1].reopened === 0 && kept[3].reopened === 0 && kept[3].heldBack === 0);
+  near(kept[3].lifeExpectancy, told[3].lifeExpectancy, 0.05);
+  near(kept[2].reopened / (kept[1].pandemic!.without * 1.8 * 0.2), 1, 0.05);
+  assert.ok([...enforced, ...told, ...gotIn].every((s) => s.reopened === 0 && s.heldBack === 0));
+  assert.ok(tollOf(kept) < tollOf(held) && tollOf(held) < tollOf(gotIn), "still worth it after reopening");
+  const back = { ...ORDINARY, shock: CALM }, some = stepCountry({ ...start, heldBack: 1.8 }, back, rules), none = stepCountry(start, back, rules);
+  assert.ok(some.extraYears === none.extraYears && total(some.population) < total(none.population));
+  near(some.migrationNeed, none.migrationNeed, 200);
+});
+test("a later pandemic is a new chance to keep it out", () => {
+  const again: WorldEvent[] = [...covid, { kind: "pandemic", severity: 200, started: 2027 }];
+  const states = run("keepOut", start, 7, again, [99, 0, 0, 0, 0, 0, 0].map((roll) => rolls(0, roll)));
+  assert.deepEqual(states.map((s) => s.pandemic?.keepOut?.worked), [0, undefined, undefined, 1, 1, undefined, undefined]);
+  near(states[4].heldBack, 3.6); // twice the size, for two years
+  assert.ok(states[5].reopened > kept[2].reopened * 1.7 && states[6].reopened === 0);
+});
+test("the toll says how it went, and counts deaths on reopening", () => {
+  const words = (states: CountryState[]) => tollIn(states.flatMap((s) => s.pandemic ?? []), states[2].reopened);
+  assert.match(words(kept), /^[\d,]+ lives lost \([\d,]+ on reopening\), \d+% saved: kept out$/);
+  assert.match(words(held), /on reopening\), \d+% saved: kept out, then got in, then strict rules$/);
+  assert.match(words(gotIn), /^[\d,]+ lives lost, \d+% saved: got in, then strict rules$/);
+  assert.match(words(told), /saved by advice$/);
+  const sure = { ...rules, pandemic: { ...pandemic, keptOut: 1 } }, s = playYear(start, covid, typical, sure, { pandemic: "keepOut" }, rolls(0, 0));
+  assert.match(tollIn([s.pandemic!]), /^0 lives lost, 100% saved: kept out$/);
+});
+test("giving one roll leaves the rest at average luck", () => {
+  const step = (rolls?: Partial<Rolls>) => stepCountry(start, { ...ORDINARY, shock: shockOn(VULNERABILITY.AUS, covid, 2024), rolls }, rules, { pandemic: "strict", integrity: 1, building: 0.5 });
+  assert.deepEqual(step({ keepOut: 0 }), step());
 });

@@ -101,6 +101,9 @@
 | Strict rules → more people follow, less each time | Assumed | See Pandemics |
 | Strict rules → lost income, for as long as they last | Assumed | See Pandemics. Direction and rough size from studies of spending and movement |
 | Strict rules → lost approval | Assumed | See Pandemics |
+| Preparation, state strength, trust → keeping an illness out | Assumed | See Pandemics. Sized to look believable beside ten countries |
+| Keeping it out → fewer deaths, then some on reopening | Assumed | See Pandemics. Direction from the same ten countries |
+| Keeping it out → lost income, for as long as it lasts | Assumed | See Pandemics |
 | Wealth gap → looking out for each other | Assumed | See Pandemics. **Studied for income, and an Australian study found no clear link** |
 | Breakdown → looking out for each other | Assumed | See Pandemics |
 | State strength → speaking up | Assumed | See Scandals and speaking up. Judged by eye from seven countries |
@@ -204,6 +207,10 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Extra spending that lifts preparation to 100 in the end (% of GDP a year) | 0.1 | 0.15 | 0.2 |
 | Share of the gap in preparation closed each year, up or down | 0.17 | 0.32 | 0.47 |
 | How much of each point of preparation above 50 counts | 0 | 0.6 | 1 |
+| Points off the chance of keeping an illness out, at 50 preparation | 0 | 20 | 40 |
+| Share of a year's pandemic deaths avoided while it is kept out | 0.7 | 0.9 | 1 |
+| Extra income lost while keeping it out, as a share of the pandemic's first-year loss | 0 | 0.15 | 0.5 |
+| Share of the avoided deaths that come the year after the illness ends | 0 | 0.2 | 0.5 |
 | Share of a year's extra building lost when it fails | 0.1 | 0.25 | 0.5 |
 | Average years until the rest of it is finished | 0.5 | 1.75 | 5 |
 | Share of a year's extra help for new industries lost when it fails | 0.3 | 0.6 | 1 |
@@ -666,12 +673,37 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Being able to:** [94% of Israelis said they would isolate if paid, and under 57% if not](https://doi.org/10.1377/hlthaff.2020.00382). Poverty lowers it, so welfare helps without being counted twice.
 - **Strict rules** win over half of those who would not follow, and half as many if used again at once. They recover over 10 years. If 60 in 100 would follow advice, strict rules get 80 the first time and 70 a year later. Assumed.
 - **What strict rules cost:** 30% more than the pandemic takes in its first year, for as long as they last, so a second year does not cost another fall. The range is from [Denmark and Sweden](https://arxiv.org/abs/2005.04630) and [128 countries](https://www.imf.org/-/media/files/publications/weo/2020/october/english/ch2.pdf), which measured spending and movement, not income. The 3 approval points a year are assumed.
+- **Keeping it out early** is the third choice. It only works from the first year of a pandemic. Chosen later, or once the illness has got in, it is strict rules.
+  - **Chance in the first year:** the chance of sound advice, less 20 points for how hard it is, plus or minus half of how far following advice is from Australia's usual 55 or so. The 20 points shrink to nothing as preparation goes from 50 to 100, and double as it goes to 0. That is 43% in Australia today and 78% at full preparation. The size of the loss is assumed.
+  - **Chance in the second year:** halfway from that to 100, so 71% and 88%.
+  - **While it holds:** 90% of that year's deaths are avoided, whatever the advice. It costs half as much income as strict rules, no approval and no patience.
+  - **If it gets in:** exactly strict rules from then on.
+  - **On reopening:** 20% of the deaths it avoided come the year after the illness ends, whatever the response was by then.
+  - **With average luck** the good and bad results are mixed by their chance. This gives about 2% fewer deaths than the true average, because tiredness is averaged too.
+  - **Evidence:** ten countries in the [roadmap](roadmap.md#keep-it-out-early). [Five rich countries that aimed for it](https://pmc.ncbi.nlm.nih.gov/articles/PMC8081398) had about 25 times fewer COVID deaths in the first year and lost no more income (search summary only, and critics called it unclear). Studies of [closing borders](https://www.nature.com/articles/s41598-022-05482-7) disagree. It seems to work only when it is early (search summary only).
+- **The three choices compared,** for a COVID-sized pandemic in 2034. Preparation is 50, or 99 after 10 years of paying 0.15% of GDP. Income and approval are in the first year, against no pandemic:
+
+| Preparation | Response | Lives lost | Of those, on reopening | Share saved | Income | Approval (points) |
+|---|---|---|---|---|---|---|
+| 50 | Advice | 48,800 | | 36% | -2.5% | -4.9 |
+| 50 | Strict rules | 40,500 | | 47% | -3.3% | -9.4 |
+| 50 | Keep it out, average luck | 33,200 | 5,000 | 57% | -3.2% | -7.9 |
+| 99 | Advice | 45,700 | | 40% | -2.5% | -4.9 |
+| 99 | Strict rules | 36,400 | | 52% | -3.3% | -9.4 |
+| 99 | Keep it out, average luck | 25,400 | 10,100 | 67% | -3.0% | -6.6 |
+| Either | Keep it out, works both years | 21,900 | 14,200 | 72% | -2.9% | -5.7 |
+| 50 | Keep it out, fails at once | 40,500 | | 47% | -3.3% | -9.4 |
+| 99 | Keep it out, fails at once | 36,400 | | 52% | -3.3% | -9.4 |
+
+- **Chance of it working in 2034:** 42% in the first year and 29% in both at 50 preparation, against 76% and 67% at 99.
+- **Over 50 years and 100 versions** (seed 1), preparing and keeping pandemics out saves lives in all 91 versions that had one: 104,000 die on average, against 163,000 with neither and 128,000 with preparation and strict rules. With seed 7 it saves lives in all 94.
+- **Beside the ten countries,** as a % of one usual year's deaths. A success costs 1.7, 1.7, then 6.4 on reopening: 10 in all. Of those that kept it out, New Zealand ended at 2, and Japan, Australia, South Korea and Singapore between 20 and 33. A failure costs 18, or 13 to 26 depending on whether plans were ready. Britain and the United States ended at 43 and 49, and had 25 and 35 by the end of 2021. **So success is about half as deadly as failure, as it really was, but both are too mild,** partly because our illness stops killing after two years, or three with reopening. We did not change anything to fit.
 - **Looking out for each other** starts at 48, between [surveys that say 42 to 55](https://ourworldindata.org/grapher/self-reported-trust-attitudes). It closes 3% of the gap each year, because surveys move only a few points a decade. The speed is assumed.
 - **Wealth gap to looking out for each other:** a [panel of up to 80 countries](https://mpra.ub.uni-muenchen.de/91651/1/MPRA_paper_91651.pdf) finds that 1 more point of *income* inequality goes with 0.21 to 0.24 fewer people in 100 who trust others, and is not sure of it. We use 0.25 for *wealth*, which is our assumption. A [study of Australian neighbourhoods](https://researchportalplus.anu.edu.au/en/publications/trust-inequality-and-ethnic-heterogeneity/) found no clear link (search summary only), so the range starts at nothing.
 - **Breakdown to looking out for each other:** 20 points in the end if society breaks down completely. Assumed.
-- **Kept apart on purpose:** pandemic deaths count in the population and in life expectancy, but not in the health link to income or in the migration need, because the illness passes.
+- **Kept apart on purpose:** pandemic deaths count in the population and in life expectancy, but not in the health link to income or in the migration need, because the illness passes. Deaths on reopening are treated the same way.
 - **What it does to people, in a COVID-sized pandemic met with advice:** life expectancy drops by about 1 year for two years. That takes 0.26 points off happiness out of 100, about a quarter of the first year's fall. It does not touch approval.
-- **Checked against Australia:** strict rules in 2020 and 2021 give 13,300 and 16,000 extra deaths. The [real figures](https://population.gov.au/sites/population.gov.au/files/2024-10/centre_for_population_-_submission_to_inquiry_into_excess_mortality.pdf) are 5,250 fewer than usual, then 2,751 more. **This fails badly.** Our three parts slow an illness that is already spreading. They cannot keep it out.
+- **Checked against Australia:** that it kept the illness out in 2020 and 2021 is supplied, like the pandemic itself. The model gave that a 42% chance in 2020 and 71% in 2021. It then has 2,700 and 2,800 extra deaths, and 10,100 on reopening in 2022, which we have no matching figure for. The [real figures](https://population.gov.au/sites/population.gov.au/files/2024-10/centre_for_population_-_submission_to_inquiry_into_excess_mortality.pdf) are 5,250 fewer than usual, then 2,751 more. Really 2020 had fewer deaths than usual, which the model cannot show. With strict rules it had 13,300 and 16,000.
 
 ## Known problems
 
@@ -696,13 +728,15 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **People do not work longer** as they live longer, and the pension age never changes. Both would soften ageing.
 - **Schooling stays at 12.9 years if nothing changes.** Really it is still rising as better-schooled young people replace older workers.
 - **Education only affects income.** It does not yet affect health, birth rates, unemployment or happiness.
-- **Pandemics kill far too many in Australia:** about 29,000 in 2020-21, against about 2,500 fewer than usual. Nobody can shut the border to keep an illness out, as Australia did.
-- **The score barely notices pandemic deaths.** Life expectancy dips for two years and then recovers, so strict rules earn no more happy years than advice. An AI told to maximise happy years would not bother with them.
-- **Preparation looks like a poor buy.** Over 50 years it saves about 5% of pandemic deaths on average, but the score barely notices them. Paid for by tax, happy years end lower in 92 of 100 versions, by a tiny amount. An AI told to maximise happy years would have little reason to prepare. Preparation only saves lives here, never income.
+- **Pandemics are still too mild where they get in, and too simple.** Really deaths went on for four years, and failure cost over twice what ours does. Keeping an illness out never lowers other deaths, though Australia had 5,250 fewer than usual in 2020.
+- **Keeping it out is one roll a year.** Really it depends on size, being an island and how soon a country acts. A crowded country with land borders gets the same chance as an island.
+- **It costs no freedom.** People stuck abroad or in quarantine do not mind, and the closed border has no cost of its own beyond the income.
+- **The score barely notices pandemic deaths.** Life expectancy dips for two years and then recovers, so saving lives barely counts, while the income and debt it costs do. Over 50 years, strict rules leave the middle version with 63.5 happy years, against 64.4 with advice. Preparing and keeping pandemics out leaves 63.6, and fewer than doing nothing in 66 of 100 versions. An AI told to maximise happy years would not bother with either.
+- **Preparation looks like a poor buy in the score.** With advice alone, over 50 years it saves about 5% of pandemic deaths on average. It saves far more if pandemics are kept out. But the score barely notices them. Paid for by tax, happy years end lower in 92 of 100 versions, by a tiny amount. An AI told to maximise happy years would have little reason to prepare. Preparation only saves lives here, never income.
 - **Preparation is small money but a big ask.** Its full yearly step, 0.1% of GDP, uses up as much of what a government can get done as 1% of GDP of health.
 - **Pandemic deaths save money.** Most who die are older, so pensions and care cost less. The effect is small.
 - **Nobody blames the government for pandemic deaths.** Approval falls for lost income and strict rules only.
-- **Strict rules may cost income twice in Australia.** The size of the pandemic shock was set by looking at 2020, when strict rules were already in force, and their cost now comes on top.
+- **Strict rules and keeping it out may cost income twice in Australia.** The size of the pandemic shock was set by looking at 2020, when Australia did both, and their cost now comes on top.
 - **Big business bosses do not mind strict rules,** because they share the approval link used for scandals, which skips them. They are 0.5% of adults.
 - **Projects fail one year at a time,** each on its own. Really a big project goes wrong over many years at once. Public homes, health and education never fail, and neither does the building that today's budget already pays for.
 - **Debt in 2011-2023 is too low** (36% in 2023, really 49%), because deficits and the leak were both bigger than before 2011.

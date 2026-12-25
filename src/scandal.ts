@@ -53,7 +53,7 @@ export type Scandal = {
   forcedOut: number; jailed: number;
 };
 /** What this year's favours lead to. Everything after the first step needs people who object and courts that work, so in a corrupt state often nothing happens. */
-export function scandalFrom(favours: number, now: { speakingUp: number; strength: number; recentScandals: number }, rules: ScandalRules, rolls?: Rolls): Scandal & { recentScandals: number; watched: number } {
+export function scandalFrom(favours: number, now: { speakingUp: number; strength: number; recentScandals: number }, rules: ScandalRules, rolls?: Partial<Rolls>): Scandal & { recentScandals: number; watched: number } {
   const chance = exposureChance(favours, now, rules), exposed = attempt(chance, rolls?.scandal), recentScandals = now.recentScandals * (1 - FORGETTING) + exposed;
   const justice = chanceOf(now.speakingUp, 100 - now.strength);
   const forcedOut = exposed * attempt(Math.min(rules.forceOut * recentScandals ** 2 * justice, 100), rolls?.forcedOut);

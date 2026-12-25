@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.34.0
+
+- A third choice when a pandemic hits: keep it out early, with `npm run sandbox -- 7 pandemic=keepOut`. Preparation, state strength and trust set the chance: 43% in Australia today and 78% when fully prepared, then 71% and 88% of holding it a second year.
+- While it holds, 90% of deaths are avoided, at half the income cost of strict rules and with no lost approval. If the illness gets in, or it is tried late, it is strict rules. A fifth of the deaths avoided come the year after the illness ends.
+- In a COVID-sized pandemic in 2034, with average luck, it loses 33,200 lives, against 40,500 with strict rules and 48,800 with advice. After 10 years of preparation it loses 25,400. The score still barely notices.
+- `npm run australia` is now told that Australia kept the illness out in 2020-21. Extra deaths go from 13,300 and 16,000 to 2,700 and 2,800, against 5,250 fewer and 2,751 more really. The five average misses grow slightly (debt from 9.80 to 10.00), because keeping it out costs less than strict rules and the model was already too rosy.
+- Four new uncertain numbers and one new roll. The report card and sandbox say whether it was kept out or got in, and how many died on reopening. `npm run policies` has a row for it.
+- With advice or strict rules, single futures and the old rows of `npm run policies` are unchanged. The sandbox's 100 versions differ for the same seed, because the new uncertain numbers use up dice rolls.
+- Corrected a rounding slip in the README: strict rules save 47%, not 48%.
+
 ## 0.33.1
 
 - Agreed a third choice when a pandemic hits, keeping the illness out early. Its design, and how ten countries really did, are in the [roadmap](docs/roadmap.md#keep-it-out-early). No change to the simulator.

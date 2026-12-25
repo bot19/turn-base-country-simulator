@@ -1,5 +1,5 @@
 // Runs all linked systems for Australia from 2010. Real history supplies migration, price rises,
-// and the fact that a COVID-sized pandemic began in 2020.
+// and the facts that a COVID-sized pandemic began in 2020 and that Australia kept it out until it reopened.
 import { LEAK_TO_2010, australiaIn, australiaRules, real } from "../src/australia.ts";
 import { stepCountry, type CountryState } from "../src/country.ts";
 import { CALM, VULNERABILITY, shockOn } from "../src/world-events.ts";
@@ -13,10 +13,10 @@ const covid = [{ kind: "pandemic", severity: 100, started: 2020 }] as const;
 const states: CountryState[] = [];
 for (let state = start; state.year < 2023; states.push(state)) {
   const year = state.year + 1;
-  // Australia really used strict rules. The plan is ignored in years without a pandemic.
+  // Australia really kept it out in 2020 and 2021, so the roll is one that works. Everything else has average luck. Both are ignored in years without a pandemic.
   // Real migration already includes the border closures.
   const shock = { ...shockOn(VULNERABILITY.AUS, [...covid], year), migration: CALM.migration };
-  state = stepCountry(state, { netMigration: yearOf(history, year).netMigration, prices: real("prices", year), shock }, rules, { pandemic: "strict" });
+  state = stepCountry(state, { netMigration: yearOf(history, year).netMigration, prices: real("prices", year), shock, rolls: { keepOut: 0 } }, rules, { pandemic: "keepOut" });
 }
 
 const actual = (y: number) => ({
@@ -45,7 +45,8 @@ console.table(Object.fromEntries(Object.entries(names).map(([key, label]) => {
 
 /** Deaths above usual, or below if negative. ABS, in Treasury's submission to the excess deaths inquiry. */
 const REAL_EXTRA_DEATHS: Record<number, number> = { 2020: -5250, 2021: 2751 };
-console.log("Extra deaths in the pandemic, with strict rules. The model saves a share of lives but cannot keep the illness out, as Australia did by closing its border");
-console.table(Object.fromEntries(states.filter((s) => s.pandemic).map(({ year, pandemic }) => [year, {
-  model: Math.round(pandemic!.lost), real: REAL_EXTRA_DEATHS[year], "saved (%)": (pandemic!.saved * 100).toFixed(0),
+const ill = states.filter((s) => s.pandemic);
+console.log(`Extra deaths in the pandemic. That Australia kept it out in 2020 and 2021 is supplied by history, not predicted: the model gave it a ${ill.map((s) => `${s.pandemic!.keepOut!.chance.toFixed(0)}%`).join(" chance, then ")}`);
+console.table(Object.fromEntries(states.filter((s) => s.pandemic || s.reopened).map(({ year, pandemic, reopened }) => [year, {
+  model: Math.round(pandemic?.lost ?? reopened), real: REAL_EXTRA_DEATHS[year] ?? "no figure here", how: pandemic ? "kept out" : "reopening, model only",
 }])));

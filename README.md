@@ -31,6 +31,7 @@ npm run australia        # all systems linked, 2010-2023, against real history
 npm run sandbox -- 7     # 50 years with random world events; change 7 for a different future
 npm run sandbox -- 7 health=1 tax=1   # the same, aiming for these policies, with a report card
 npm run sandbox -- 7 pandemic=strict  # strict rules in every pandemic, instead of advice
+npm run sandbox -- 7 pandemic=keepOut # tries to keep every pandemic out, then strict rules if it gets in
 npm run policies -- 7    # tax and spending choices compared in the same futures
 npm run data:australia   # download the source data again (also: data:birth-rate, data:economy)
 ```
@@ -90,19 +91,19 @@ and it still misses the recent drop: it predicts 1.79 births per woman in 2023, 
 ## Everything linked: Australia from 2010
 
 One turn is one year (`stepCountry` in [src/country.ts](src/country.ts)). Real history supplies migration, price rises,
-and the facts that a pandemic began in 2020 and that Australia met it with strict rules.
+and the facts that a pandemic began in 2020 and that Australia kept it out in 2020 and 2021.
 
 | Average miss, 2011-2023 | Model | Guess: nothing changes after 2010 |
 |---|---|---|
-| People | **0.12m** | 2.48m |
-| GDP per person | **$470** | $4,140 |
-| Unemployment | 0.61 points | **0.60** |
-| Budget balance | **1.03 points of GDP** | 2.40 |
-| Debt | **9.80 points of GDP** | 20.82 |
+| People | **0.13m** | 2.48m |
+| GDP per person | **$500** | $4,140 |
+| Unemployment | 0.62 points | **0.60** |
+| Budget balance | **1.07 points of GDP** | 2.40 |
+| Debt | **10.00 points of GDP** | 20.82 |
 
-**Deaths are wildly off, as expected.** The model has about 13,300 extra deaths in 2020 and 16,000 in 2021. Really there were
-5,250 fewer than usual, then 2,751 more. Australia shut its border and kept the illness out, and the model cannot do that yet. We did not change anything to fit.
-The other misses shrank a little when strict rules were added, because their cost lands in two years where the model was too rosy. That is not a sign they are right.
+**Deaths are closer, because we told it so.** That Australia kept the illness out is supplied, not predicted. The model gave it a 42% chance in 2020 and 71% in 2021.
+It then has about 2,700 extra deaths in 2020 and 2,800 in 2021. Really there were 5,250 fewer than usual, then 2,751 more. It also has 10,100 on reopening in 2022, with no real figure here to compare.
+With strict rules, as before 0.34.0, it had 13,300 and 16,000. The other misses grew a little: keeping it out costs less income and fewer lives than strict rules, and the model was already too rosy in those years. We did not change anything to fit.
 
 This is a check that nothing is wildly off, not proof of accuracy. It is one country, and the size of the pandemic
 shock was set by looking at 2020. Version 0.9.0 missed debt by only 2.03, but partly by luck: it assumed debt grows
@@ -115,27 +116,34 @@ Because many numbers are uncertain, the sandbox also plays 100 versions of Austr
 
 Every link is labelled tested, researched or assumed in [docs/links.md](docs/links.md), with known problems.
 
-## Pandemics: advice or strict rules
+## Pandemics: advice, strict rules or keeping it out
 
 `sound advice x people follow it x people are able to = lives saved`
 
 A pandemic costs lives as well as income. One the size of COVID-19 that nobody does anything about kills about 120 in every 100,000 people a year for two years, mostly older people.
 
 - **The three parts multiply,** so one weak part ruins the rest. Sound advice needs ready plans, good ministers and some luck. Following it needs trust in government and in each other. Being able to needs enough money to stay home.
-- **The governor sees that a pandemic has hit, then picks** advice or strict rules. Strict rules win over half of those who would not follow, but tire people: used again the next year, they work half as well.
+- **The governor sees that a pandemic has hit, then picks** advice, strict rules or keeping it out early. Strict rules win over half of those who would not follow, but tire people: used again the next year, they work half as well.
 - **What it costs, for a pandemic the size of COVID-19 in 2024 with average luck:**
 
 | | Lives lost over two years | Share saved | Income per person in the first year | Approval in the first year |
 |---|---|---|---|---|
 | Advice | 40,100 | 37% | 2.6% lower | 5 points lower |
-| Strict rules | 33,300 | 48% | 3.3% lower | 9.5 points lower |
+| Strict rules | 33,300 | 47% | 3.3% lower | 9.5 points lower |
+| Keep it out, average luck | 27,100 | 57% | 3.2% lower | 7.9 points lower |
+| Keep it out, works both years | 18,000 | 72% | 3.0% lower | 5.8 points lower |
+| Keep it out, fails at once | 33,300 | 47% | 3.3% lower | 9.5 points lower |
 
-- **Income comes back** when the rules end, but about 1.6% of GDP of extra debt stays.
+- **Keeping it out is a gamble.** Australia has a 43% chance in the first year, then 71% of holding it for a second. Preparation, an honest state and trust raise that, and full preparation makes it 78% and 88%. Tried late, or once the illness is in, it is only strict rules.
+- **Reopening costs lives too.** A fifth of the deaths it avoided come the year after the illness ends. They are counted in the table.
+
+- **Income comes back** when the rules or closed borders end, but about 1.6% of GDP of extra debt stays.
 - **"Looking out for each other"** is a second part of culture, from 0 to 100. Australia starts at 48. It falls slowly as the wealth gap widens or society breaks down.
 - **Preparation is a policy.** It starts at 50 out of 100. Spending 0.15% of GDP a year more lifts it towards 100, with about 85% of the way done in 5 years. It wears out as fast when the money stops, so it must be paid for in calm years.
-- **What preparation buys:** if a pandemic the size of COVID-19 comes in 2034, after 10 years of paying, it saves about 3,100 of 48,800 lives with advice, or 4,100 of 40,500 with strict rules. That is with average luck. Paying only once it has come saves almost nobody.
-- **It is insurance, so it often pays nothing.** Over 50 years it saves about 8,000 of 163,000 lives on average across 100 versions (seed 1), but almost none in the middle version, because it only matters when it turns a failed roll into a good one. The studies disagree on whether it helps at all, so the range includes "not at all".
-- **The score barely notices the dead.** Life expectancy dips for two years, then recovers, so strict rules save about 6,800 lives and earn no more happy years. Preparation earns very slightly fewer, because of the tax that pays for it.
+- **What preparation buys:** if a pandemic the size of COVID-19 comes in 2034, after 10 years of paying, it saves about 3,100 of 48,800 lives with advice, 4,100 of 40,500 with strict rules, or 7,800 of 33,200 if it is kept out early. That is with average luck. Paying only once it has come saves almost nobody.
+- **It works best with keeping it out.** Over 50 years, doing both cuts deaths from 163,000 to 104,000 on average across 100 versions (seed 1), and saves lives in all 91 that had a pandemic.
+- **With advice alone, it is insurance that often pays nothing.** Over 50 years it saves about 8,000 of 163,000 lives on average across 100 versions (seed 1), but almost none in the middle version, because it only matters when it turns a failed roll into a good one. The studies disagree on whether it helps at all, so the range includes "not at all".
+- **The score barely notices the dead.** Life expectancy dips for two years, then recovers, so strict rules or keeping it out save thousands of lives and earn no more happy years. Over 50 years they earn slightly fewer, because of the income and debt they cost. Preparation earns very slightly fewer, because of the tax that pays for it.
 
 Sizes are partly from studies and partly assumed. See [docs/links.md](docs/links.md#pandemics).
 
@@ -245,6 +253,7 @@ after 50 years (`npm run policies`, seed 1), for one lasting change of 1% of GDP
 | 20,000 more refugees a year, with help | 89.5 | 85.9 | $121,600 | 12.7% | 53.7 | 62 | 8 | 88 | 71.9 | 64.3 | 45 | 0 |
 | No refugees | 89.6 | 86.0 | $122,800 | 12.5% | 50.9 | 62 | 9 | 88 | 72.5 | 64.6 | 46 | 0 |
 | Pandemic preparation of 0.15%, paid by tax | 89.5 | 86.0 | $122,000 | 12.7% | 52.7 | 62 | 10 | 88 | 72.0 | 64.4 | 46 | 0 |
+| The same, and keep pandemics out | 89.5 | 86.0 | $118,700 | 13.3% | 54.2 | 62 | 12 | 88 | 71.4 | 63.6 | 50 | 0 |
 
 - **Doing nothing is no longer safe.** An older population costs more in pensions, health and aged care, and health care itself keeps getting dearer, so 46 of 100 versions go broke within 50 years.
   Raising tax by 1% of GDP cuts that to 5, and by 2% to none. Raising company tax by 1% cuts it to 7.

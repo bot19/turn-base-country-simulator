@@ -52,9 +52,8 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | [Scandals](decisions/society.md#scandals) | Favours can come out and end the game | Assumed | ![Owner][owner] |
 | [Ministers](decisions/society.md#ministers) | Replacements are usually worse, then learn | Assumed | ![Owner][owner] |
 | [Breakdown](decisions/society.md#breakdown) | Several problems at once can end in collapse | Assumed | ![Owner][owner] |
-| [Pandemics](decisions/society.md#pandemics) | Advice only works if people can and will follow it | Mostly assumed | ![Owner][owner] ![Claude][claude] |
+| [Pandemics](decisions/society.md#pandemics) | Keep it out early, or rely on people who can and will follow advice | Mostly assumed | ![Owner][owner] ![Claude][claude] |
 | **Not built yet** | | | |
-| [Keep a pandemic out early](roadmap.md#keep-it-out-early) | Preparation makes it likelier to work | Mostly assumed | ![Owner][owner] ![Claude][claude] |
 | [Open questions](#open-questions) | Choices nobody has made yet | | ![Unknown][unknown] |
 
 ## How it fits together
@@ -85,7 +84,7 @@ flowchart LR
 | Should a broke country keep playing for good? | It does | ![Unknown][unknown] |
 | How should refugees' own gains count? | They do not, so the score favours taking none | ![Unknown][unknown] |
 | How should happy years add up over 50 turns? | A governor jailed after 5 years can still get a C | ![Unknown][unknown] |
-| Should pandemic deaths count for more in the score? | They barely move it, so strict rules and preparation earn nothing | ![Unknown][unknown] |
+| Should pandemic deaths count for more in the score? | They barely move it, so strict rules, preparation and keeping it out earn nothing | ![Unknown][unknown] |
 
 [↑ Back to overview](#at-a-glance)
 

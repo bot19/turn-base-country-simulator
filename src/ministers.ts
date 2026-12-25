@@ -13,7 +13,7 @@ export type MinisterRules = {
 const SETTLING = 0.15;
 
 /** `fell` is 1 if a minister was forced out this year. One roll decides whether the replacement is better, another by how much. */
-export function nextMinisters(now: number, fell: number, rules: MinisterRules = { betterChance: 0, worstPick: 0 }, rolls?: Rolls): number {
+export function nextMinisters(now: number, fell: number, rules: MinisterRules = { betterChance: 0, worstPick: 0 }, rolls?: Partial<Rolls>): number {
   const settled = now + SETTLING * (USUAL_MINISTERS - now), better = attempt(rules.betterChance, rolls?.better), size = ((rolls?.howMuch ?? 49.5) + 0.5) / 100;
   return Math.min(Math.max(settled + fell * size * rules.worstPick * (better / 2 - (1 - better)), 0), 100);
 }

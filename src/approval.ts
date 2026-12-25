@@ -97,7 +97,7 @@ export type Politics = {
 };
 
 /** Approval of a government nobody has strong feelings about yet. Assumed. */
-const NEUTRAL = 50;
+export const NEUTRAL = 50;
 /** Share of a reaction forgotten each year, and of the way people get used to a new normal. Assumed. */
 const FORGIVING = 0.35, GETTING_USED = 0.25;
 /** Points every group gains for each step of favours, for as long as they last: donors pay for campaigns and friendly media. Assumed. */

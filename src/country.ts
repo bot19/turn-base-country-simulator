@@ -15,7 +15,7 @@ import { applyRule, type LinearRule } from "./least-squares.ts";
 import {
   MIX, addKinds, budgetCostOf, byKind, helpFrom, jobDemand, joblessFrom, joinWaiting, nextCrime, nextWaiting, payEffect, shareOf, stillWaiting, type ByKind, type CrimeRules, type NewcomerRules,
 } from "./newcomers.ts";
-import { checkResponse, livesLost, nextLookingOut, nextPreparation, nextTired, outbreakIn, strictLossFrom, withIllness, type Outbreak, type PandemicRules, type Plan } from "./pandemic.ts";
+import { checkResponse, livesLost, nextHeldBack, nextLookingOut, nextPreparation, nextTired, outbreakIn, strictLossFrom, withIllness, type PandemicRules, type Plan, type Toll } from "./pandemic.ts";
 import { lifeExpectancy, stepPopulation } from "./population.ts";
 import { finishLate, nextJobSkill, splitWorks, tryJob, worth } from "./projects.ts";
 import { skilledArrivals, type PullRules } from "./pull.ts";
@@ -110,10 +110,14 @@ export type CountryState = Housing & {
   /** How ready the country is for a pandemic, out of 100: plans, staff and supplies. It builds up over years of paying for it, and wears out as fast when the money stops. */
   preparation: number;
   /** How this year's pandemic was handled and how many people died of it, if there was one. */
-  pandemic?: Outbreak & { lost: number };
+  pandemic?: Toll;
+  /** Illness kept out so far in this pandemic, where 1 is a full year of COVID-19. Some of its deaths come the year after it ends. */
+  heldBack: number;
+  /** People who died this year because borders reopened after an illness was kept out. */
+  reopened: number;
   /** How tired people are of strict rules: 1 the year after they were used, 0 once they have got over it. */
   strictTired: number;
-  /** % of income strict rules are costing this year. It comes back when they end. */
+  /** % of income strict rules, or keeping an illness out, are costing this year. It comes back when they end. */
   strictLoss: number;
   /** Scandals people still hold against the government. They fade. */
   recentScandals: number;
@@ -187,9 +191,9 @@ export type CountryState = Housing & {
 /**
  * What the world does to the country this year. `rivalIncome` is GDP per person in a typical rich country, which competes for skilled migrants.
  * Leave it out when replaying history: real migration already shows how many came. `sources` is who comes this year, if not the usual groups. `wars` is who comes because of wars.
- * `rolls` decides whether hard things work. Leave it out for average luck.
+ * `rolls` decides whether hard things work. Leave it, or any one roll, out for average luck.
  */
-export type Outside = { netMigration: number; prices: number; shock: Shock; rivalIncome?: number; sources?: Partial<Sources>; wars?: WarRefugees; rolls?: Rolls };
+export type Outside = { netMigration: number; prices: number; shock: Shock; rivalIncome?: number; sources?: Partial<Sources>; wars?: WarRefugees; rolls?: Partial<Rolls> };
 
 export type CountryRules = {
   population: PopulationRules;
@@ -261,7 +265,11 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const mortality = { female: deathRates(usualMortality.female), male: deathRates(usualMortality.male) };
   // A pandemic passes, so it is left out of `extraYears`, which lasting income depends on, and of the migration need.
   const extraYears = lifeExpectancy(mortality) - lifeExpectancy(usualMortality);
-  const deadlier = outbreak ? withIllness(mortality, outside.shock.illness, outbreak.saved, rules.pandemic) : mortality;
+  const { illness } = outside.shock, withPandemic = (size: number, saved = 0) => withIllness(mortality, size, saved, rules.pandemic);
+  // Once borders reopen, some of those who were protected die of it after all.
+  const returning = outbreak ? 0 : rules.pandemic.reopenDeaths * state.heldBack;
+  const deadlier = outbreak ? withPandemic(illness, outbreak.saved) : returning ? withPandemic(returning) : mortality;
+  const lost = deadlier === mortality ? 0 : livesLost(state.population, mortality, deadlier);
 
   const birthRate = nextBirthRate(rules.birthRate, state.birthRates, { wealth: state.wealth });
   const level = birthRate / sum(rules.population.fertility);
@@ -364,14 +372,15 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const politics = nextPolitics(state.politics, changes,
     { unemployment, incomeGrowth: personGrowth, care: care - state.crowding / 100, housingCost: housing.housingCost, crime, poverty, pay, wealthGap, breakdown, strength }, rules.approval, favours,
     scandal.exposed * scandalSize(favours, state.speakingUp, rules.scandal) - worked * prideIn(Math.max(dials.integrity, 0), state.speakingUp, rules.scandal)
-    + (outbreak?.response === "strict" ? rules.pandemic.strictAnger : 0));
+    + (outbreak?.strict ?? 0) * rules.pandemic.strictAnger);
   return {
     ...now, ...housing, politics, investment, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, growth, balance, crisisCost, dials: chosen, dialChanges, debtBefore: debt,
     pay, decentIncome, strength, cleanUpSkill: nextSkill(state.cleanUpSkill, dials.integrity), cleanUp: dials.integrity > 0 ? { chance, worked } : undefined,
     speakingUp: nextSpeakingUp(state.speakingUp, strength, rules.scandal), scandal: favours > 0 ? scandal : undefined, recentScandals, ministers: nextMinisters(state.ministers, scandal.forcedOut * (1 - scandal.governor), rules.ministers, outside.rolls), watched: Math.max(watched, state.watched - 1, 0), usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
-    lookingOut: nextLookingOut(state.lookingOut, { wealthGap, breakdown }, rules.pandemic), preparation: nextPreparation(state.preparation, dials.preparation, rules.pandemic), strictTired: nextTired(state.strictTired, outbreak?.response === "strict", rules.pandemic), strictLoss,
-    pandemic: outbreak && { ...outbreak, lost: livesLost(state.population, mortality, deadlier) },
+    lookingOut: nextLookingOut(state.lookingOut, { wealthGap, breakdown }, rules.pandemic), preparation: nextPreparation(state.preparation, dials.preparation, rules.pandemic), strictTired: nextTired(state.strictTired, outbreak?.strict ?? 0, rules.pandemic), strictLoss,
+    pandemic: outbreak && { ...outbreak, lost, without: outbreak.saved < 1 ? lost / (1 - outbreak.saved) : livesLost(state.population, mortality, withPandemic(illness)) },
+    heldBack: nextHeldBack(state.heldBack, illness, outbreak, rules.pandemic), reopened: outbreak ? 0 : lost,
     crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works, lateWorks,
     buildSkill: nextJobSkill("building", state.buildSkill, dials.building), industrySkill: nextJobSkill("industry", state.industrySkill, dials.industry), buildTry, industryTry,
     industries, usualMining: state.usualMining, mining: miningShare(state.usualMining, industries, rules.industry), resourceTax,

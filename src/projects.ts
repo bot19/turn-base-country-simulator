@@ -8,7 +8,7 @@ const STEP = { building: 1, industry: 0.5 };
 type Job = keyof typeof STEP;
 
 /** This year's attempt, or nothing if no extra money is spent. */
-export function tryJob(job: Job, spending: number, skill: number, now: { ministers: number; strength: number }, rolls?: Rolls): Attempt | undefined {
+export function tryJob(job: Job, spending: number, skill: number, now: { ministers: number; strength: number }, rolls?: Partial<Rolls>): Attempt | undefined {
   if (spending <= 0) return undefined;
   const chance = chanceOf(experienceWith(skill, now.ministers), 100 - now.strength);
   return { chance, worked: attempt(chance, rolls?.[job]) };

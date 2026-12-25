@@ -2,6 +2,7 @@
 // Usage: npm run sandbox -- 7   (any whole number picks a different future)
 //        npm run sandbox -- 7 health=1 tax=-1   (also aims for these policies)
 //        npm run sandbox -- 7 pandemic=strict   (strict rules in every pandemic, instead of advice)
+//        npm run sandbox -- 7 pandemic=keepOut  (tries to keep every pandemic out, and falls back on strict rules if it gets in)
 import { closeSync, openSync, readSync } from "node:fs";
 import { isatty } from "node:tty";
 import { workingAgePerOlder } from "../src/ageing.ts";
@@ -12,7 +13,7 @@ import { aimFor, doNothing, hasCollapsed, play, wasForcedOut, wentBroke, type On
 import { BROKE } from "../src/society.ts";
 import { reportCard } from "../src/report.ts";
 import { DIALS, checkChoices, UNTOUCHED } from "../src/policies.ts";
-import { checkResponse, tollIn, type Plan } from "../src/pandemic.ts";
+import { RESPONSES, checkResponse, reopeningIn, tollIn, type Plan } from "../src/pandemic.ts";
 import { crimeScore } from "../src/newcomers.ts";
 import { drawSettings, typical } from "../src/versions.ts";
 import { dice } from "../src/world-events.ts";
@@ -22,7 +23,7 @@ if (!Number.isInteger(seed)) throw new Error("The seed must be a whole number");
 const target: Plan = Object.fromEntries(process.argv.slice(3).map((arg) => {
   const [name, value] = arg.split("="), size = Number(value);
   if (name === "pandemic") return [name, checkResponse(value)];
-  if (!(DIALS as readonly string[]).includes(name) || !value || !Number.isFinite(size)) throw new Error(`Write policies like health=1, not ${arg}. Choose from: ${DIALS.join(", ")}, or pandemic=advise or strict`);
+  if (!(DIALS as readonly string[]).includes(name) || !value || !Number.isFinite(size)) throw new Error(`Write policies like health=1, not ${arg}. Choose from: ${DIALS.join(", ")}, or pandemic=${RESPONSES.join(" or ")}`);
   return [name, size];
 }));
 const govern = aimFor(target);
@@ -42,9 +43,10 @@ const pause: OnCollapse = (turns) => {
 const tried = (t?: Attempt) => (t ? `${t.worked ? "worked" : "failed"} (${t.chance.toFixed(0)}%)` : "");
 const turns = play(YEARS, typical, dice(seed), govern, undefined, pause);
 console.log(`One future (seed ${seed}): years when something started or a pandemic killed, and every tenth year`);
-console.table(Object.fromEntries(turns.filter((t) => t.state.year % 10 === 0 || t.events.some((e) => e.started === t.state.year) || t.state.scandal?.forcedOut || t.state.pandemic).map(({ state: s, events }) => [s.year, {
+console.table(Object.fromEntries(turns.filter((t) => t.state.year % 10 === 0 || t.events.some((e) => e.started === t.state.year) || t.state.scandal?.forcedOut || t.state.pandemic || t.state.reopened).map(({ state: s, events }) => [s.year, {
   "new events (severity)": events.filter((e) => e.started === s.year).map((e) => `${e.near ? "nearby " : ""}${e.kind} ${e.severity}`).join(", "),
-  ...(turns.some((t) => t.state.pandemic) ? { "pandemic": s.pandemic ? tollIn([s.pandemic]) : "" } : {}),
+  ...(turns.some((t) => t.state.pandemic) ? { "pandemic": s.pandemic ? tollIn([s.pandemic]) : s.reopened ? reopeningIn(s.reopened) : "" } : {}),
+  ...(turns.some((t) => t.state.pandemic?.keepOut) ? { "keeping it out (chance)": tried(s.pandemic?.keepOut) } : {}),
   growth: s.growth.toFixed(1), unemployment: s.unemployment.toFixed(1), balance: s.balance.toFixed(1), debt: s.debt.toFixed(0), "approval /100": s.politics.approval.toFixed(0), "happiness /100": happinessScore(s.happiness).toFixed(1), "crime /100": crimeScore(s.crime).toFixed(1), "poverty (%)": s.poverty.toFixed(1), "wealth gap": s.wealthGap.toFixed(3), "state strength /100": s.strength.toFixed(0), "breakdown /100": s.breakdown.toFixed(0),
   ...(target.integrity! > 0 ? { "corruption fight (chance)": tried(s.cleanUp) } : {}),
   ...(target.building! > 0 ? { "building (chance)": tried(s.buildTry) } : {}),

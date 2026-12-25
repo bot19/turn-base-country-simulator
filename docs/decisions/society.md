@@ -134,6 +134,8 @@ It runs from 0 (calm) to 100 (collapse).
 | Add a second culture trait, "looking out for each other" | It is separate from trust in government | ![Owner][owner] |
 | The governor picks advice or strict rules | Advice is cheaper, but needs trust | ![Owner][owner] |
 | Strict rules win over half of those who would not follow, and work half as well if used again soon | A guess, with a wide range | ![Owner][owner] |
+| Add a third choice: keep it out early | Preparation saved too few lives | ![Owner][owner] |
+| Preparation, state strength and trust decide how likely that is to work | Acting early needs plans, honest staff and people who go along | ![Owner][owner] |
 | It covers pandemics only | The rule is about behaviour while an illness spreads | ![Claude][claude] |
 | Strict rules cost about 30% more income than advice, and about 3 approval points a year | Studies of spending and movement in 2020 | ![Claude][claude] |
 | When preparation fails, advice is less than half as good. The usual dice decide | Plans and supplies are not always ready | ![Claude][claude] |
@@ -148,8 +150,15 @@ It runs from 0 (calm) to 100 (collapse).
 | Only preparation built before the pandemic year counts | Plans and supplies cannot be made overnight | ![Claude][claude] |
 | Voters do not care about preparation either way | Few notice it until it is needed | ![Claude][claude] |
 | Lenders' forced cuts leave it alone | Treated like public homes and help for industries | ![Claude][claude] |
+| The chance of keeping it out is the usual one less 20 points, which preparation can remove. Trust adds or takes half a point for each point | A guess: hard even for a ready country. It is 43% in Australia today | ![Claude][claude] |
+| Holding it a second year is easier: halfway from that chance to 100 | The system is already running | ![Claude][claude] |
+| It only works from the first year. Chosen late, or once it has failed, it is strict rules | The illness is already spreading | ![Claude][claude] |
+| While it holds, 90% of deaths are avoided, with no lost approval and no tiredness | Daily life goes on inside the border | ![Claude][claude] |
+| It costs half as much income as strict rules, and the income comes back | Shops stay open | ![Claude][claude] |
+| No extra cut to migration | The pandemic's own cut was modelled on Australia's closed border | ![Claude][claude] |
+| A fifth of the deaths it avoided come the year after the illness ends | Every country had deaths after 2021, and those that kept it out had somewhat more | ![Claude][claude] |
 
-**Known gap:** nobody can shut the border to keep an illness out, so Australia's real 2020 looks far better than ours. The score barely notices the deaths, so preparing rarely pays off in it.
+**Known gap:** deaths are too mild where an illness gets in, and stop too soon. The score barely notices them, so neither preparing nor keeping it out pays off in it.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

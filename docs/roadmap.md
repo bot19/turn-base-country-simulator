@@ -6,13 +6,13 @@ What is already built is in the [changelog](../CHANGELOG.md), and known weak spo
 
 | Order | Step | Status |
 |---|---|---|
-| 1 | Pandemic response | ▶ Built, except a third choice: keep it out early |
+| 1 | Pandemic response | ✅ Built. Keeping it out early came last, in 0.34.0 |
 | 2 | Dice for building projects and help for new industries | ✅ Built in 0.33.0 |
 | 3 | Later list | Ideas, not designed, so ask before building |
 
 ## 1. Pandemic response
 
-Built: deaths, the three parts, advice or strict rules, looking out for each other, and preparation. How it works is in [links.md](links.md#pandemics).
+Built: deaths, the three parts, advice, strict rules or keeping it out early, looking out for each other, and preparation. How it works is in [links.md](links.md#pandemics).
 
 ### Agreed
 
@@ -74,7 +74,7 @@ The owner can change any of these. Ranges are low / typical / high. **Assumed** 
 - They cost trust: Australia's [COVID inquiry](https://pmc.gov.au/sites/default/files/resource/download/covid-response-inquiry-summary.pdf) says the public may not comply with similar restrictions next time.
 - [Distancing slipped during 2020 while mask wearing rose](https://www.doi.org/10.1038/s41562-021-01181-x), in 14 countries (search summary only).
 - Supplies wear out: Australia's stockpile must [throw out what expires](https://www.anao.gov.au/work/performance-audit/management-the-national-medical-stockpile). No source gives a speed for overall preparation.
-- Australia's real extra deaths in 2020-21 were [close to zero](https://population.gov.au/sites/population.gov.au/files/2024-10/centre_for_population_-_submission_to_inquiry_into_excess_mortality.pdf): 5,250 fewer than usual in 2020 and 2,751 more in 2021. The model shows about 13,300 and 16,000 more. Report that as it is, and do not bend the rule to fit.
+- Australia's real extra deaths in 2020-21 were [close to zero](https://population.gov.au/sites/population.gov.au/files/2024-10/centre_for_population_-_submission_to_inquiry_into_excess_mortality.pdf): 5,250 fewer than usual in 2020 and 2,751 more in 2021. The model shows about 13,300 and 16,000 more with strict rules, and 2,700 and 2,800 more if told that it was kept out. Report that as it is, and do not bend the rule to fit.
 
 ### When building
 
@@ -90,6 +90,8 @@ Build in this order, one commit each:
 - Common-sense tests: a trusted government that advises loses fewer people than a distrusted one; good advice that nobody can afford to follow saves few; strict rules used twice work less well.
 
 ### Keep it out early
+
+✅ Built in 0.34.0. How it works, its sizes and what it saves are in [links.md](links.md#pandemics).
 
 **Agreed.** The owner found that preparation saved too few lives, and asked for a third choice beside advice and strict rules.
 Preparation, state strength and trust decide how likely it is to work. If it works, most deaths are avoided. If it fails, the illness spreads. Some deaths come later, when borders reopen.
@@ -113,23 +115,7 @@ Laos (43) and Myanmar (43) are left out, because their deaths are rough model gu
 
 - Those who kept it out for two years did far better in 2020-21. The lead shrank after they reopened, but did not vanish.
 - The preparedness score does not explain it: the US came first. So preparation helps here by making it likelier that acting early works, not by itself.
-- [Five rich countries that aimed to keep it out](https://pmc.ncbi.nlm.nih.gov/articles/PMC8081398) had about 25 times fewer COVID deaths in the first year, and lost no more income (search summary only, and critics called it unclear).
-- Studies of [closing borders](https://www.nature.com/articles/s41598-022-05482-7) disagree. It seems to work only when it is early (search summary only).
-
-**Settled by Claude.** Ranges are low / typical / high. Assumed, but sized to be believable beside the table.
-
-| Question | Answer |
-|---|---|
-| When | A third response, chosen in the year the pandemic hits. Chosen later, or after it has failed, it is only strict rules, because the illness is already spreading |
-| Chance in the first year | The usual one, `50 + experience/2 - corruption/2`, then less 0 / 20 / 40 points for how hard it is. That loss falls to nothing as preparation goes from 50 to 100, and doubles as it goes to 0. Half a point more or less for each point that following advice is above or below Australia's usual |
-| Holding it a second year | Halfway from that chance to 100, because the system is running. If it fails, the illness spreads from then on |
-| If it works | 70 / 90 / 100% of that year's deaths are avoided. No approval is lost, and people do not tire |
-| If it fails | The same as strict rules that year: lives saved, income, approval and tiredness |
-| Income | 0 / 15 / 50% more lost than with advice, for as long as it lasts, against 10 / 30 / 100% for strict rules |
-| Migration | No extra cut. The pandemic's own cut was modelled on Australia's closed border |
-| Reopening | 0 / 20 / 50% of the deaths it avoided come the year after the illness ends. Every country had deaths after 2021, and those that kept it out had somewhat more |
-
-Common-sense tests: a prepared country keeps it out more often than an unprepared one, and loses far fewer people on average; so does a trusted one; failing is no better than strict rules; choosing it late does not work; some deaths come back.
+- **The model beside this table:** a success ends at 10 and a failure at 18 (13 to 26). The gap between them is about right, but both are too mild.
 
 ## 2. Dice for building projects and help for new industries
 
@@ -157,5 +143,5 @@ How it works is in [links.md](links.md#spending), and who decided what is in [mo
 - Should experience help building and new industries this much? Over 50 years it lifts their chance from 63% to over 80%, so they look a little better than before they could fail.
 - Should a broke country keep playing? It does now.
 - How should refugees' own gains count? Happy years currently favour taking none.
-- Should pandemic deaths count for more in the score? Strict rules save about 6,800 lives in a COVID-sized pandemic, but earn no more happy years than advice. Preparation earns very slightly fewer.
+- Should pandemic deaths count for more in the score? Strict rules save about 6,800 lives in a COVID-sized pandemic, and keeping it out up to 22,000, but neither earns more happy years than advice. Preparation earns very slightly fewer.
 - How should happy years add up over 50 turns? A governor jailed after 5 years can still get a C.
