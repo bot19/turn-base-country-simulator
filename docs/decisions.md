@@ -57,7 +57,7 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | [Pandemics](decisions/society.md#pandemics) | Keep it out early, or rely on people who can and will follow advice | Mostly assumed | ![Owner][owner] ![Claude][claude] |
 | [Shared sacrifice](decisions/society.md#shared-sacrifice) | People can vote to share a cost, and trust decides if they will | Mostly assumed | ![Owner][owner] ![Claude][claude] |
 | **Not built yet** | | | |
-| [Open questions](#open-questions) | Choices nobody has made yet | | ![Unknown][unknown] |
+| [Open questions](#open-questions) | None now. [Decisions to review](review.md) | | |
 
 ## How it fits together
 
@@ -82,11 +82,7 @@ flowchart LR
 
 ## Open questions
 
-| Question | Today | Decided by |
-|---|---|---|
-| Should a broke country keep playing for good? | It does | ![Unknown][unknown] |
-| How should refugees' own gains count? | They do not, so the score favours taking none | ![Unknown][unknown] |
-| How should happy years add up over 50 turns? | A governor jailed after 5 years can still get a C | ![Unknown][unknown] |
+None now. Claude answered the last four in 0.44.0, so they are orange. They are rows 16 to 19 of the [review list](review.md).
 
 [↑ Back to overview](#at-a-glance)
 

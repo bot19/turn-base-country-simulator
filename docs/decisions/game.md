@@ -28,6 +28,8 @@ What the governor can do, how luck works and how the game is scored. Tags and co
 | Trust is the average of voters' approval and looking out for each other, in the same years. A is 4 points up, B 1, C about the same, D up to 4 down | One is trust in government, the other in people | ![Claude][claude] |
 | What is left behind is the average of debt (10% of GDP counts as 1), state strength (5 points) and breakdown (5 points), on the last day. A is 2, B 0.5, C about the same, D down to -2 | Three things the next government cannot quickly fix | ![Claude][claude] |
 | Going broke more often than changing nothing is an E for what is left. Debt over 250% on the last day counts as broke | A default halves the debt, which must not look like a success | ![Claude][claude] |
+| A governor forced out over a scandal gets a D at best | Little harm shows in a few years, so one jailed early could still get a C | ![Claude][claude] |
+| Refugees given safety are shown beside the grades, not in them | Adding their gains would compare different people | ![Claude][claude] |
 | Babies who die in their first year are left out of the deaths | Few, and the simplest to leave out | ![Claude][claude] |
 
 **Correction:** 0.35.0 needed 0.25%, about 56,000 lives, because one COVID-sized pandemic was first guessed to be 0.5% of all deaths over 50 years and 20 more. It is 0.34% if nobody does anything, and 0.21% with advice, which is what changing nothing means.
@@ -43,6 +45,7 @@ What the governor can do, how luck works and how the game is scored. Tags and co
 | Losing an election ends the game too | Being unpopular should matter, not only slow things down | ![Claude][claude] |
 | Collapse pauses with a report card, then can go on | A country does not stop existing | ![Owner][owner] |
 | Going broke does not end the game | People live through it, and it hurts | ![Owner][owner] |
+| A broke country keeps playing for good | It follows from the line above | ![Claude][claude] |
 | The government never changes course by itself | The governor's choices should be the only difference | ![Owner][owner] |
 | One exception: every government raises tax as debt climbs. See [Budget and debt](money.md#budget-and-debt) | It treats every governor alike, so choices are still the only difference | ![Claude][claude] |
 

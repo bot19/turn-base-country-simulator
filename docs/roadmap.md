@@ -203,7 +203,4 @@ Common-sense tests: of two countries with equal deaths, only the one that cut he
 
 ## Questions for the owner
 
-- Should experience help building and new industries this much? Over 50 years it lifts their chance from 63% to over 80%, so they look a little better than before they could fail.
-- Should a broke country keep playing? It does now.
-- How should refugees' own gains count? Happy years currently favour taking none.
-- How should happy years add up over 50 turns? A governor jailed after 5 years can still get a C, even with four grades: all 22 cases checked in typical futures did (6 with one step of favours, 16 with two). Most with two steps got a D for trust.
+None are open. Claude's answers are waiting for review in [review.md](review.md).

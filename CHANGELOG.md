@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.44.0
+
+- A governor forced out over a scandal now gets a D at best. One jailed after 5 years could still get a C.
+- The report card says how many refugees were given safety. It does not move the grade.
+- The README policy table is measured again, with new rows for taxing fortunes, policing and doing everything at once, and a "Voted out" column. Every figure quoted around it is updated.
+- The old history tests give exactly the same results as in 0.34.0.
+- The four open questions are answered for now, in orange. All decisions to review are in `docs/review.md`.
+
 ## 0.43.0
 
 - An AI can now govern: `npm run ai -- 7 10 "claude -p"` plays 10 years of future 7 with any command that reads a briefing and prints its choices. It is graded like a person, beside three simple governments in the same future.

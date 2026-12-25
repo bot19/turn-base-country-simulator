@@ -81,7 +81,7 @@ Who lives here, how long and how well. Tags and confidence labels are explained 
 | Longer wars mean more people who grew up in one | That raises their risk of crime while they have no work | ![Owner][owner] |
 | Help can get refugees into work sooner | One Finnish study. It may do nothing | ![Owner][owner] |
 
-**Known gap:** what refugees themselves gain is not counted. See [Open questions](../decisions.md#open-questions).
+**Known gap:** what refugees themselves gain is shown on the report card, but not graded.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

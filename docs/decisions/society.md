@@ -17,7 +17,7 @@ Poverty, crime, politics and what holds the country together. Tags and confidenc
 | The wealth gap starts at 0.61 and moves over decades | Official figure. 0 is equal, 1 is one household owning everything | ![Owner][owner] |
 | The wealth gap widens slowly by itself, and a tax on inheritances and large fortunes narrows it | It rose in most surveys since 2003 | ![Claude][claude] |
 
-**Known gap:** the wealth gap barely moves. Shares, inheritance and wealth taxes are missing.
+**Known gap:** the wealth gap ignores swings in share prices.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 
@@ -33,7 +33,7 @@ Poverty, crime, politics and what holds the country together. Tags and confidenc
 | Gangs grow only when state strength is below 60 | They need a weak state, and people with little to lose | ![Owner][owner] |
 | Spending on police, courts and prisons can go up or down by 0.5% of GDP. 1% more of it cuts crime by 0.3%, less in a corrupt state | US cities showed about 0.5% for officers alone | ![Claude][claude] |
 
-**Known gap:** policing, courts and youth sentencing are missing.
+**Known gap:** policing, courts and prisons are one dial, and youth sentencing is missing.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

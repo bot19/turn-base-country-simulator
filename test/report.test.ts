@@ -86,3 +86,15 @@ test("the report card has a line for each dimension and says which one held the 
   for (const part of [/Your rating: D/, /Happy years +[A-E] /, /Avoidable deaths +E +about [\d,]+ lives lost/, /Trust +[A-E] /, /What is left behind +[A-E] /, /Held down by avoidable deaths/]) assert.match(card, part);
   assert.ok(!reportCard(govern(doNothing, 5), typical, start).includes("Held down"));
 });
+test("a governor forced out over a scandal gets a D at best, and one who only loses office does not", () => {
+  let seen = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const turns = play(10, typical, dice(seed), aimFor({ integrity: -2 })), { grade, disgraced } = rate(turns), out = turns.at(-1)!.state.scandal?.forcedOut === 1 && turns.at(-1)!.state.scandal!.governor === 1;
+    if (out) { seen++; assert.ok(grade === "D" || grade === "E"); } else assert.equal(disgraced, false);
+  }
+  assert.ok(seen > 3, `${seen}`);
+});
+test("the report card says how many refugees were given safety, without grading it", () => {
+  assert.match(reportCard(play(5, typical, dice(7), aimFor({ refugees: 20 }))), /safety for about \d+,000 more refugees/);
+  assert.doesNotMatch(reportCard(play(5, typical, dice(7), doNothing)), /refugees than/);
+});

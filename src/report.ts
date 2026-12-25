@@ -42,6 +42,9 @@ export function overall(grades: Record<Dimension, Grade>): { grade: Grade; avera
   return { grade: GRADES[Math.min(average, most)], average: GRADES[average], heldBy: average > most ? NAMES.filter((name) => worth(name) === worst) : [] };
 }
 
+/** The best overall grade for a governor who was forced out over a scandal, however well the rest went. */
+const DISGRACED = "D";
+
 export type Rating = {
   /** Overall. */
   grade: Grade;
@@ -58,6 +61,8 @@ export type Rating = {
   gain: number;
   happyYears: number;
   ifNothingChanged: number;
+  /** Whether being forced out over a scandal lowered the overall grade. */
+  disgraced: boolean;
 };
 
 /** The years so far and the calm years that follow. */
@@ -96,7 +101,8 @@ export function rate(turns: Turn[], settings: Settings = typical, start = austra
   // Going broke halves the debt, which must not look like a success.
   const grades = Object.fromEntries(NAMES.map((name) => [name, name === "left" && left.broke > 0 ? "E" : gradeOf(changes[name], name)])) as Record<Dimension, Grade>;
   const parts = Object.fromEntries(NAMES.map((name) => [name, { grade: grades[name], change: changes[name] }])) as Rating["parts"];
-  return { ...overall(grades), parts, livesSaved: avoided, left, gain, happyYears: happy, ifNothingChanged };
+  const all = overall(grades), disgraced = governorOut(end) && GRADES.indexOf(all.grade) > GRADES.indexOf(DISGRACED);
+  return { ...all, grade: disgraced ? DISGRACED : all.grade, disgraced, parts, livesSaved: avoided, left, gain, happyYears: happy, ifNothingChanged };
 }
 
 const WORRIES: Record<keyof Pressures, (s: CountryState) => string> = {
@@ -177,9 +183,16 @@ function ratingLines(rating: Rating): string[] {
   return [
     `Your rating: ${grade}, compared with changing nothing and having the same luck`,
     ...NAMES.map((name) => `  ${DIMENSIONS[name].name.padEnd(wide)}  ${parts[name].grade}  ${why[name]}`),
-    ...(held ? [`Held down by ${held}: the four average ${average}, but the overall grade is at most one above the worst.`] : []),
+    ...(rating.disgraced ? [`You were forced out over a scandal, so the overall grade is ${DISGRACED} at best.`] : []),
+    ...(held && !rating.disgraced ? [`Held down by ${held}: the four average ${average}, but the overall grade is at most one above the worst.`] : []),
     `The first three count the ${LEGACY} years you leave behind. The last is your final day.`,
   ];
+}
+
+/** What the grades miss: people from elsewhere who were given safety, or not, because of the governor. */
+function refuge(turns: Turn[]): string[] {
+  const people = Math.round(sum(turns.map(({ state }) => state.dials.refugees))) * 1000;
+  return people ? [`Not in the grades: safety for about ${Math.abs(people).toLocaleString("en-AU")} ${people > 0 ? "more" : "fewer"} refugees than if nothing had changed.`] : [];
 }
 
 /** The report card shown when society collapses, the governor is forced out, or the game ends. */
@@ -188,6 +201,6 @@ export function reportCard(turns: Turn[], settings: Settings = typical, start = 
   return [
     `${governorOut(state) ? "GAME OVER, YOU WERE FORCED OUT" : lostElection(state) ? "GAME OVER, YOU LOST THE ELECTION" : down ? "SOCIETY HAS COLLAPSED" : "HOW YOU GOVERNED"}: ${state.year}, year ${turns.length}`, "",
     "What led here", ...whatLedHere(turns, start).map(({ year, what }) => `  ${year}  ${what}`), "",
-    ...ratingLines(rate(turns, settings, start)),
+    ...ratingLines(rate(turns, settings, start)), ...refuge(turns),
   ].join("\n");
 }
