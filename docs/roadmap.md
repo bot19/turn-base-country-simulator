@@ -9,7 +9,8 @@ What is already built is in the [changelog](../CHANGELOG.md), and known weak spo
 | 1 | Pandemic response | ✅ Built. Keeping it out early came last, in 0.34.0 |
 | 2 | Dice for building projects and help for new industries | ✅ Built in 0.33.0 |
 | 3 | Shared sacrifice: people choose it together | ▶ Agreed that it belongs in the model. Design proposed, not built |
-| 4 | Later list | Ideas, not designed, so ask before building |
+| 4 | Deaths change the living | ▶ Agreed. Design proposed, not built |
+| 5 | Later list | Ideas, not designed, so ask before building |
 
 ## 1. Pandemic response
 
@@ -165,7 +166,31 @@ Trust already decides how many people follow advice, so do not count it twice.
 
 Common-sense tests: of two countries with the same rules, the one with few deaths is more popular a year later, and the gap is nearly gone after three; a vote with no danger and no cost earns nothing; a distrusted government can lose the vote, and then nothing is bought or taxed; with every new number set to no effect, results match today.
 
-## 4. Later list
+## 4. Deaths change the living
+
+**Agreed:** if a government lets people die, or kills them, those left alive are affected even if they keep their own health and wealth.
+
+**What the evidence says,** gathered in December 2026. What changes is mostly trust, and the cause matters:
+
+| Cause | Finding | Strength |
+|---|---|---|
+| Bad luck | Little or no blame. China's 2008 earthquake [did not cut trust](https://oliversundehua.com/files/Attribution_Safety_Crises.pdf) | Fair |
+| Neglect | A 2011 train crash with 40 deaths did, in the same study. But Turkey's 2023 earthquake, with about 54,000, had [no significant effect](https://ideas.repec.org/a/kap/pubcho/v204y2025i3d10.1007_s11127-025-01260-x.html) on the ruling party's vote (abstract only) | Mixed |
+| Deliberate killing | Less trust 40 to 80 years later, even in people born since, as near [Soviet camps](https://docs.iza.org/dp12326.pdf) and in [Cambodia](https://conference.nber.org/conf_papers/f119846/f119846.pdf). These compare areas within a country, not whole countries | Good on direction |
+| Killing people approve of | In 2017, [78% of Filipinos](https://newsinfo.inquirer.net/890041/satisfaction-with-govt-war-on-drugs-falls-by-11-points-sws) were satisfied with a drug war that 73% feared would kill them or someone they knew | One survey |
+
+No solid evidence was found that killing alone lowers a whole country's happiness for long. That is one more reason to grade deaths by themselves.
+
+**Proposed by Claude: build neglect first.**
+
+- **Bad luck** is deaths that a government that changed nothing would also have had. No blame.
+- **Neglect** is deaths above that. It costs 0 / 5 / 12 points of approval for each extra death per 1,000 people, more where people speak up, fading by about a third a year. The size is partly a guess: the study measured trust, not approval.
+- **A missed chance** is deaths that only a prepared government would have avoided. Show it, with no cost in approval.
+- **Deliberate killing** never gets guessed from a death count. It would have to be a choice, and is left out unless the owner wants it.
+
+Common-sense tests: of two countries with equal deaths, only the one that cut health loses extra approval; the same neglect costs more where people speak up; no killing ever improves the overall grade; with every new number at zero, results match today.
+
+## 5. Later list
 
 - Floods and fires (proposed), a new kind of event
 - Other parts of culture, only when something needs them

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.35.1
+
+- Agreed that deaths a government causes should change those left alive. The evidence, a proposed design and its sizes are in the [roadmap](docs/roadmap.md#4-deaths-change-the-living). Nothing is built yet.
+
 ## 0.35.0
 
 - A government is now judged on four things, not happy years alone: happy years, avoidable deaths, trust and what is left behind. Each gets a grade against changing nothing with the same luck, and the overall grade is at most one above the worst. So wealth cannot pay for deaths.
