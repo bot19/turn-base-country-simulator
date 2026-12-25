@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.32.1
+
+- Settled the design of dice for building projects and help for new industries in the [roadmap](docs/roadmap.md), with evidence.
+- Explained why Indonesia recovers from a pandemic too fast, and why it is left alone. No change to the simulator.
+
 ## 0.32.0
 
 - Pandemic preparation is now a policy, the 14th dial: `npm run sandbox -- 7 preparation=0.1`. Spending up to 0.2% of GDP a year more lifts it from 50 towards 100 over years, and it wears out as fast when the money stops.

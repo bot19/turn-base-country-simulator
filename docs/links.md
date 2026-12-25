@@ -666,7 +666,8 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Shocks are too mild at home.** The worst unemployment in 50 years is typically 6.5%, yet Australia passed 10% in the early 1990s.
   There are no home-grown shocks yet, such as a housing crash.
 - **Saudi Arabia in 2009 is too mild** because an oil crash hit at the same time. The dice can combine them; the table does not.
-- **Indonesia recovers from a pandemic too fast.**
+- **Every country gets back about three quarters of what a pandemic takes,** so Indonesia recovers too fast. Really, among about 140 other countries that lost more than 2% in 2020, the middle one had got back 41% by 2023: 53% in the richest third and about none in the poorest.
+  These shares change a lot with the years used as the trend, and 2022 also brought war and price rises. Left as it is, because only Australia can be played and its result is close: 0.6% below trend in 2023, against 0.2% to 2.1% really.
 - **A resource crash hits output too hard and income too softly.** See Industries and mining.
 - **Help for new industries may look too good.** It never fails yet: paid for by tax, it leaves nobody poorer after 50 years in any of 100 versions. Dice for this come with the disaster-protection step.
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.

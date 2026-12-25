@@ -84,7 +84,7 @@ flowchart LR
 | Should a broke country keep playing for good? | It does | ![Unknown][unknown] |
 | How should refugees' own gains count? | They do not, so the score favours taking none | ![Unknown][unknown] |
 | How should happy years add up over 50 turns? | A governor jailed after 5 years can still get a C | ![Unknown][unknown] |
-| What does it cost when building or new industries fail? | They never fail | ![Unknown][unknown] |
+| Should pandemic deaths count for more in the score? | They barely move it, so strict rules and preparation earn nothing | ![Unknown][unknown] |
 
 [↑ Back to overview](#at-a-glance)
 
