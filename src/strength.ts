@@ -34,11 +34,11 @@ export const startingSkill = (strength: number) => Math.min((50 * strength) / US
 const LEARNING = 0.05;
 export const nextSkill = (skill: number, integrity: number) => skill + LEARNING * (integrity > 0 ? integrity * (100 - skill) : integrity * skill);
 
-/** `integrity` is the choice: above zero fights corruption, below zero is favours for donors. `worked` is 1 if this year's fight worked and 0 if it failed. Nothing heals by itself. The last points are the hardest to win, and a state with little left has less to lose. */
-export function nextStrength(strength: number, now: { integrity: number; worked: number; damage: number; forcedCuts: number; crime: number }, rules: StrengthRules): number {
+/** `integrity` is the choice: above zero fights corruption, below zero is favours for donors. `worked` is 1 if this year's fight worked and 0 if it failed. Nothing heals by itself. The last points are the hardest to win, and a state with little left has less to lose. A state that has long been weak, at its `usual`, is holding steady, so only weakness beyond that rots it. */
+export function nextStrength(strength: number, now: { integrity: number; worked: number; damage: number; forcedCuts: number; crime: number }, rules: StrengthRules, usual = USUAL_STRENGTH): number {
   const won = rules.cleanUp * Math.max(now.integrity, 0) * now.worked * Math.min((100 - strength) / (100 - USUAL_STRENGTH), 1);
   const worn = WEAR.damage * now.damage + WEAR.forcedCuts * now.forcedCuts + WEAR.crime * Math.min(Math.max(now.crime - 1, 0), 2);
-  const lost = rules.creep + rules.favourHarm * Math.max(-now.integrity, 0) + rules.crisisWear * worn + ROT * gripLost(strength);
+  const lost = rules.creep + rules.favourHarm * Math.max(-now.integrity, 0) + rules.crisisWear * worn + ROT * Math.max(gripLost(strength) - gripLost(usual), 0);
   return Math.min(Math.max(strength + won - lost * Math.min(strength / USUAL_STRENGTH, 1), 0), 100);
 }
 /** Where strength would be if nothing but the usual creep had happened. Past growth and debt already include that much, so only the difference is charged. */

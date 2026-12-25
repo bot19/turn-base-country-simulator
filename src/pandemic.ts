@@ -73,14 +73,14 @@ export type PandemicRules = {
 
 /** Share of the gap closed each year. Surveys move only a few points a decade. Assumed. */
 const SPEED = 0.03;
-export function nextLookingOut(now: number, { wealthGap, breakdown }: { wealthGap: number; breakdown: number }, rules: PandemicRules): number {
-  const settled = USUAL_LOOKING_OUT - rules.gapMistrust * (wealthGap - USUAL_WEALTH_GAP) * 100 - rules.fearMistrust * damageFrom(breakdown);
+export function nextLookingOut(now: number, { wealthGap, breakdown }: { wealthGap: number; breakdown: number }, rules: PandemicRules, usual = USUAL_LOOKING_OUT): number {
+  const settled = usual - rules.gapMistrust * (wealthGap - USUAL_WEALTH_GAP) * 100 - rules.fearMistrust * damageFrom(breakdown);
   return now + SPEED * (Math.min(Math.max(settled, 0), 100) - now);
 }
 
 /** Plans, staff and supplies take years to build up. They wear out as fast when the money stops, because supplies expire and people forget. */
-export function nextPreparation(now: number, spending: number, rules: PandemicRules): number {
-  const paidFor = USUAL_PREPARATION + (100 - USUAL_PREPARATION) * Math.min(spending / rules.prepCost, 1);
+export function nextPreparation(now: number, spending: number, rules: PandemicRules, usual = USUAL_PREPARATION): number {
+  const paidFor = usual + (100 - usual) * Math.min(spending / rules.prepCost, 1);
   return now + rules.prepSpeed * (paidFor - now);
 }
 

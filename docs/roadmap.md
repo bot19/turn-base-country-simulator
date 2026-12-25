@@ -84,7 +84,7 @@ Build in this order, one commit each:
 
 1. ✅ Done in 0.31.0: deaths, the three parts, advise or strict, and the new trait. Preparation stays at 50.
 2. ✅ Done in 0.32.0: preparation as a policy that builds up and wears out.
-3. ✅ Looked at in 0.32.1: Indonesia recovers too fast because every country gets the same share back. Left as it is until a second country can be played. See [known problems](links.md#known-problems).
+3. ✅ Looked at in 0.32.1: Indonesia recovers too fast because every country gets the same share back. Fixed in 0.42.0.
 
 - Add new uncertain numbers at the end of `RANGES` (`src/versions.ts`) and new dice at the end of `Rolls` (`src/chance.ts`).
 - Keep policy costs outside `underlying`, because the budget rule drifts back to its usual balance.
@@ -198,7 +198,7 @@ Common-sense tests: of two countries with equal deaths, only the one that cut he
 - A wealth gap that moves: built in 0.41.0
 - Elections: built in 0.39.0
 - Policing and justice: built in 0.41.0
-- A second country, which needs its own population data and culture values. How much of a pandemic's cost it gets back should depend on how rich it is
+- A second country: Indonesia, built in 0.42.0
 - An AI governor, scored on the four-part rating. Hide names and dates if it plays real countries
 
 ## Questions for the owner

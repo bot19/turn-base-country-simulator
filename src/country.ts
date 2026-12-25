@@ -1,3 +1,4 @@
+import type { Code } from "./countries.ts";
 import { allowed, howItWent, nextRally, strictCostIn, thanks, voteOn, type Mandate, type SacrificeRules, type Vote } from "./sacrifice.ts";
 import { electionIn, getThrough, sizeOf, nextInvestment, neglectCost, nextPolitics, type ApprovalRules, type Politics } from "./approval.ts";
 import { ageSpending, dearerHealth, migrationNeed } from "./ageing.ts";
@@ -37,6 +38,9 @@ const BREAKDOWN_DEATHS = 10;
 
 /** Everything the simulator remembers about a country. Percentages unless noted. */
 export type CountryState = Housing & {
+  code: Code;
+  /** Where looking out for each other and readiness for a pandemic sit in this country if nothing changes. */
+  usual: { lookingOut: number; preparation: number };
   year: number;
   population: BySex;
   /** Births per woman, last 6 years, oldest first. */
@@ -301,7 +305,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
 
   const chance = chanceOf(experienceWith(state.cleanUpSkill, state.ministers), 100 - state.strength), worked = attempt(chance, outside.rolls?.cleanUp);
   const favours = Math.max(-dials.integrity, 0), { recentScandals, watched, ...scandal } = scandalFrom(favours, state, rules.scandal, outside.rolls);
-  const strength = nextStrength(Math.min(state.strength + rules.scandal.jailLesson * scandal.jailed, 100), { integrity: dials.integrity, worked, damage, forcedCuts, crime: state.crime }, rules.strength), usualStrength = nextUsualStrength(state.usualStrength, rules.strength);
+  const strength = nextStrength(Math.min(state.strength + rules.scandal.jailLesson * scandal.jailed, 100), { integrity: dials.integrity, worked, damage, forcedCuts, crime: state.crime }, rules.strength, state.usualStrength), usualStrength = nextUsualStrength(state.usualStrength, rules.strength);
 
   const care = nextCare(state.care, dials.health);
   const usualMortality = rules.population.mortalityIn(year);
@@ -431,11 +435,11 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     + strictCostIn(outbreak?.strict ?? 0, state.strictTired, isNew, mandate, rules.pandemic.strictAnger, rules.sacrifice) - thanks(went, isNew, rules.sacrifice)
     + (vote && !vote.worked ? rules.sacrifice.voteLost : 0) + neglectCost(blamed, total(state.population), state.speakingUp, rules.approval), vote?.worked ? rules.sacrifice.voteEases : 0);
   return {
-    ...now, ...housing, politics, investment, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
+    code: state.code, usual: state.usual, ...now, ...housing, politics, investment, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
     year, population, mortality: deadliest, disasterLost, policing, growth, balance, crisisCost, dials: chosen, dialChanges, debtBefore: debt,
     pay, decentIncome, strength, cleanUpSkill: nextSkill(state.cleanUpSkill, dials.integrity), cleanUp: dials.integrity > 0 ? { chance, worked } : undefined,
     speakingUp: nextSpeakingUp(state.speakingUp, strength, rules.scandal), scandal: favours > 0 ? scandal : undefined, recentScandals, ministers: nextMinisters(state.ministers, scandal.forcedOut * (1 - scandal.governor), rules.ministers, outside.rolls), watched: Math.max(watched, state.watched - 1, 0), usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
-    lookingOut: nextLookingOut(state.lookingOut - state.rally, { wealthGap, breakdown }, rules.pandemic) + rally, rally, election: electionIn(politics, outside.rolls?.election), vote, voteWait: vote ? state.politics.term - 1 : Math.max(state.voteWait - 1, 0), mandate, preparation: nextPreparation(state.preparation, dials.preparation, rules.pandemic), strictTired: nextTired(state.strictTired, outbreak?.strict ?? 0, rules.pandemic), strictLoss,
+    lookingOut: nextLookingOut(state.lookingOut - state.rally, { wealthGap, breakdown }, rules.pandemic, state.usual.lookingOut) + rally, rally, election: electionIn(politics, outside.rolls?.election), vote, voteWait: vote ? state.politics.term - 1 : Math.max(state.voteWait - 1, 0), mandate, preparation: nextPreparation(state.preparation, dials.preparation, rules.pandemic, state.usual.preparation), strictTired: nextTired(state.strictTired, outbreak?.strict ?? 0, rules.pandemic), strictLoss,
     pandemic: outbreak && { ...outbreak, lost, without: outbreak.saved < 1 ? lost / (1 - outbreak.saved) : livesLost(state.population, mortality, withPandemic(illness)) },
     heldBack: nextHeldBack(state.heldBack, illness, outbreak, rules.pandemic), reopened: outbreak ? 0 : lost, blamed,
     crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works, lateWorks,

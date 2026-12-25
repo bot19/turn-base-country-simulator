@@ -26,12 +26,18 @@ const births = loadPanel();
 const economy = loadEconomy();
 const learning = Object.keys(births.countries).filter((c) => groupOf(c) === "learning");
 
-/** Real figure for Australia. Throws if missing. */
-export function real(name: EconomySeries, year: number): number {
-  const value = figure(economy, "AUS", name, year);
-  if (value === undefined) throw new Error(`No ${name} for Australia in ${year}. Try: npm run data:budget`);
+/** Real figures for a country. Throws if one is missing. */
+export const realIn = (code: string) => (name: EconomySeries, year: number): number => {
+  const value = figure(economy, code, name, year);
+  if (value === undefined) throw new Error(`No ${name} for ${code} in ${year}. Try: npm run data:budget`);
   return value;
-}
+};
+export const real = realIn("AUS");
+/** Births per woman, if recorded. */
+export const birthsIn = (code: string, year: number): number | undefined => births.countries[code].birthRate[year - births.firstYear] ?? undefined;
+export const recentBirths = (code: string, year: number) => recentRates(births, code, year);
+/** Growth per person over the last five years. */
+export const growthOf = (code: string, year: number) => pastOf(economy, code, KINDS.growth, year)!;
 
 /**
  * Births, deaths and migrant ages are learned from 1990 up to `knownTo`, the year the run starts from.
@@ -94,6 +100,7 @@ const societyIn = (year: number) => {
 
 /** Australia as it really was in `year`, with a new government. The budget figures need the IMF download. `term` is the years between elections. */
 export const australiaIn = (year: number, budget = { balance: real("balance", year), debt: real("debt", year), debtBefore: real("debt", year - 1) }, term = TERM): CountryState => ({
+  code: "AUS", usual: { lookingOut: USUAL_LOOKING_OUT, preparation: USUAL_PREPARATION },
   year, population: yearOf(loadHistory("australia"), year).population, mortality: yearOf(loadHistory("australia"), year).mortality,
   birthRates: recentRates(births, "AUS", year), personGrowth: pastOf(economy, "AUS", KINDS.growth, year)!,
   growth: real("growth", year), wealth: real("wealth", year), unemployment: real("unemployment", year),

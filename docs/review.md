@@ -15,3 +15,6 @@ Claude built these without asking, at your request, and they are all orange. The
 | 9 | Deep slumps cost jobs faster than mild ones | 23 countries' records show it | A slump like Greece's now reaches 24% unemployment, not 14% |
 | 10 | A new choice: tax on inheritances and large fortunes, up to 1% of GDP | The wealth gap needed something that moves it | It cuts debt and the gap, but 28 of 100 governments that try it lose office, against 19 that change nothing |
 | 11 | A new choice: more or less spending on police, courts and prisons | It was on your later list | 0.25% of GDP more cuts crime by about 3% |
+| 12 | Indonesia is the second country, using Australia's rules with its own people, income, debt and state | It differs most from Australia among the countries we had data for | Voters still have Australian tastes, and there is no history test for it |
+| 13 | Poorer countries win back less income after a pandemic | They were still behind in 2023 | Indonesia wins back about 44% of what Australia would |
+| 14 | A state that was always weak no longer rots by itself | Indonesia's strength fell in nearly every future, which its record does not show | Softens your state strength rule, but nothing changes for Australia |

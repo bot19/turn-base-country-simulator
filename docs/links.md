@@ -685,7 +685,7 @@ Points of growth lost or gained, against each country's own earlier average (Wor
 |---|---|---|---|
 | Financial crisis, 2009 | -1.9 / -1.5 | -1.6 / -0.8 | **-2.7 / -6.8** |
 | Pandemic, 2020 | -2.6 / -2.5 | -7.3 / -7.1 | -3.9 / -6.3 |
-| Pandemic, 2021 | 1.4 / -0.5 | **3.9 / -1.3** | 2.1 / 4.0 |
+| Pandemic, 2021 | 1.4 / -0.5 | 1.7 / -1.3 | 2.1 / 4.0 |
 | Oil crash, 2016 | 0.0 / 0.0 | -0.6 / -0.8 | -4.3 / -4.2 |
 
 Resource price booms and crashes are in Industries and mining, above.
@@ -705,6 +705,19 @@ Exposure and resilience were set by looking at these same events, so a match her
 ### Deep slumps and jobs
 
 In 23 rich countries from 1996 to 2019, over three years, slumps that cost 6 to 15 points of growth raised unemployment by about 0.26 for each point. Those above 20 points raised it by 0.43 (only 6 cases, mostly Greece). So growth lost beyond 3 points in a year counts double. Mild slumps are unchanged.
+
+## Indonesia
+
+`Australia's rules + Indonesia's people, income, state and exposure`
+
+- **Ages are worked out, not counted.** We start in 1950, use the [UN's birth rates](https://en.wikipedia.org/wiki/List_of_countries_by_past_fertility_rate) until 1984 and our own data after, with life expectancy of [40 in 1950](https://georank.org/life-expectancy/indonesia), [47 in 1960](https://www.indexmundi.com/facts/indonesia/life-expectancy-at-birth) and [71 in 2023](https://ourworldindata.org/profile/population-demography/indonesia) (search summaries only; the years between are assumed). **Check:** 67.7% are aged 15 to 64, against a real 68.0%, and 14.8 babies in 1,000 die, against 15.7.
+- **Growth:** the shared rule fell 1.18 points a year short in 2001-19. We add back about half of that, because fast growers usually slow down. It then grows about 2 to 3% a person a year, below its recent 3.7%.
+- **State strength 34** is its corruption score for [2023](https://indonesiabusinesspost.com/3665/financial-crimes/indonesia-scores-37-in-2024-cpi-signaling-persistent-challenges). **Happiness 5.56** is from the [2024 report](https://www.thejakartapost.com/indonesia/2024/03/20/indonesia-among-the-unhappiest-countries-in-southeast-asia-study). Search summaries only.
+- **Debt:** the law [caps deficits at 3% of GDP](https://www.bloomberg.com/news/articles/2026-01-08/indonesia-fiscal-deficit-soars-to-2-92-of-gdp-near-legal-limit), so governments mend the budget twice as hard. The size is assumed.
+- **Health money goes further,** because Indonesia spends only [2.7% of GDP](https://geofactbook.com/countries/indonesia/health-expenditure-of-gdp) on it.
+- **Assumed, with nothing looked up:** years of schooling (8.7), readiness for a pandemic (35 of 100), looking out for each other (48, as in Australia), mining (10%), homes, school spending and age costs.
+- **Known gaps:** its groups of voters have Australian sizes and tastes. Poverty means about one in eight by its own standards, not the world's. Working outside the formal economy is not modelled. There is no history test for it.
+- **100 versions that change nothing, over 50 years (seed 1):** income a person roughly triples, 3 go broke, 2 collapse and 50 are voted out.
 
 ## Pandemics
 
@@ -768,7 +781,7 @@ In 23 rich countries from 1996 to 2019, over three years, slumps that cost 6 to 
 - **Shocks are too mild at home.** The worst unemployment in 50 years is typically 6.5%, yet Australia passed 10% in the early 1990s.
   There are no home-grown shocks yet, such as a housing crash.
 - **Saudi Arabia in 2009 is too mild** because an oil crash hit at the same time. The dice can combine them; the table does not.
-- **Every country gets back about three quarters of what a pandemic takes,** so Indonesia recovers too fast. Really, among about 140 other countries that lost more than 2% in 2020, the middle one had got back 41% by 2023: 53% in the richest third and about none in the poorest.
+- **Poorer countries win back less after a pandemic.** Below $6,000 a person they win back none of what rich countries do, above $40,000 all of it, and Indonesia about 44%. Set from what really happened: among about 140 other countries that lost more than 2% in 2020, the middle one had got back 41% by 2023: 53% in the richest third and about none in the poorest.
   These shares change a lot with the years used as the trend, and 2022 also brought war and price rises. Left as it is, because only Australia can be played and its result is close: 0.6% below trend in 2023, against 0.2% to 2.1% really.
 - **A resource crash hits output too hard and income too softly.** See Industries and mining.
 - **Help for new industries may still look too good.** It can fail now, but paid for by tax it still leaves nobody poorer after 50 years in any of 100 versions (1 with seed 7). It even looks a little better than before the dice: average luck in Australia was set to change nothing at the start, and then experience lifts the chance from 63% to about 83%. With average luck, the gain in income after 50 years goes from 3.5% to 4.0%.

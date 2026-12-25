@@ -1,4 +1,5 @@
-import { australiaIn, australiaRules } from "./australia.ts";
+import { australiaIn } from "./australia.ts";
+import { COUNTRIES } from "./countries.ts";
 import type { Attempt } from "./chance.ts";
 import type { CountryState } from "./country.ts";
 import { happyYears } from "./happiness.ts";
@@ -11,7 +12,6 @@ import { nextMinisters } from "./ministers.ts";
 import { governorOut } from "./scandal.ts";
 import { BROKE, COLLAPSE, PRESSURES, YEARS_REFUSED, pressuresOn, type Pressures } from "./society.ts";
 import { typical, type Settings } from "./versions.ts";
-import { VULNERABILITY } from "./world-events.ts";
 
 /** Years of calm after the report in which nobody changes anything. They show what a government leaves behind, so living well on borrowed money does not look good. */
 const LEGACY = 20;
@@ -62,7 +62,7 @@ export type Rating = {
 
 /** The years so far and the calm years that follow. */
 function withLegacy(states: CountryState[], settings: Settings, start: CountryState) {
-  const rules = australiaRules(settings, start.year), after: CountryState[] = [];
+  const rules = COUNTRIES[start.code].rules(settings, start.year), after: CountryState[] = [];
   for (let state = states.at(-1)!; after.length < LEGACY; after.push(state)) state = playYear(state, [], settings, rules, NO_CHANGE);
   return [...states, ...after];
 }
@@ -80,7 +80,7 @@ const trust = (s: CountryState) => (s.politics.approval + s.lookingOut) / 2;
 
 /** Compares a government with one that changes nothing and meets the same world events. */
 export function rate(turns: Turn[], settings: Settings = typical, start = australiaIn(2023)): Rating {
-  const rules = australiaRules(settings, start.year), nothing: CountryState[] = [];
+  const rules = COUNTRIES[start.code].rules(settings, start.year), nothing: CountryState[] = [];
   let state = start;
   for (const { events, rolls } of turns) nothing.push(state = playYear(state, events, settings, rules, NO_CHANGE, rolls));
   const ours = withLegacy(turns.map((t) => t.state), settings, start), theirs = withLegacy(nothing, settings, start);
@@ -113,6 +113,8 @@ const STRONG = 0.4;
 const SEVERE = 50;
 /** Below this, the state is losing its grip, which is worth reporting. */
 const WEAK = 50;
+/** Points a state that was already weak must lose before it is news. Assumed. */
+const LOST = 5;
 const pressures = (s: CountryState) => pressuresOn({ ...s, approval: s.politics.approval });
 
 /** What happened along the way, in order: big choices, world shocks, each problem as it turned serious, and going broke. */
@@ -124,14 +126,14 @@ export function whatLedHere(turns: Turn[], start = australiaIn(2023)): { year: n
   for (const { state, events } of turns) {
     const { year } = state;
     for (const name of DIALS) if (Math.abs(state.dials[name]) >= LIMITS[name].perYear / 2 - 1e-9) note(name, year, describe(name, turns.at(-1)!.state.dials) + triesIn(turns, name));
-    for (const e of events) if (e.started === year && VULNERABILITY.AUS.exposure[e.kind] > 0 && e.kind !== "resourceBoom" && e.severity >= SEVERE) note(`${e.kind}${year}`, year, `world event: ${e.kind.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`)}, severity ${e.severity}${e.kind === "pandemic" ? tollFrom(turns, year) : e.kind === "disaster" ? `; ${Math.round(state.disasterLost).toLocaleString("en-AU")} people died, smoke included` : ""}`);
+    for (const e of events) if (e.started === year && COUNTRIES[state.code].vulnerability.exposure[e.kind] > 0 && e.kind !== "resourceBoom" && e.severity >= SEVERE) note(`${e.kind}${year}`, year, `world event: ${e.kind.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`)}, severity ${e.severity}${e.kind === "pandemic" ? tollFrom(turns, year) : e.kind === "disaster" ? `; ${Math.round(state.disasterLost).toLocaleString("en-AU")} people died, smoke included` : ""}`);
     if (lostElection(state)) note(`election${year}`, year, `election lost: approval ${state.politics.approval.toFixed(0)}, with a ${state.election!.chance.toFixed(0)}% chance of winning`);
     if (state.vote) note(`vote${year}`, year, `people vote ${state.vote.worked ? "to share the cost" : "no, so nothing changes"}: ${voteShare(state)}% yes`);
     if (state.lockedOut === YEARS_REFUSED) note(`default${year}`, year, "broke: lenders refuse, debts go unpaid, spending is cut by force");
     if (state.scandal?.exposed === 1) note("scandal", year, `scandal: favours for donors come out, ${scandals === 1 ? "the only time" : `the first of ${scandals} times`}`);
     if (state.scandal?.forcedOut === 1) note(`out${year}`, year, `${governorOut(state) ? "you are" : "a minister is"} forced out over the scandal${state.scandal.jailed === 1 ? " and jailed" : ""}${governorOut(state) ? "" : `; the replacement is ${state.ministers > nextMinisters(ministers, 0) ? "better" : "worse"}`}`);
     ministers = state.ministers;
-    if (state.strength < WEAK) note("weak", year, `the state loses its grip: strength ${state.strength.toFixed(0)}, down from ${start.strength.toFixed(0)}`);
+    if (state.strength < Math.min(WEAK, start.strength - LOST)) note("weak", year, `the state loses its grip: strength ${state.strength.toFixed(0)}, down from ${start.strength.toFixed(0)}`);
     for (const name of Object.keys(PRESSURES) as (keyof Pressures)[]) if (pressures(state)[name] >= STRONG) note(`worry ${name}`, year, WORRIES[name](state));
   }
   return found;

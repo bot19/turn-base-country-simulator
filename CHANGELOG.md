@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.42.0
+
+- Indonesia can now be played: `npm run sandbox -- 7 country=indonesia`. It has its own people, income, debt, state strength, death rates and exposure to shocks, and otherwise uses Australia's rules.
+- Its ages are worked out from past birth and death rates, because this project has no count. They match the real share of working age within half a point.
+- Poorer countries now win back less income after a pandemic. Australia is unchanged.
+- A state that has long been weak now holds steady. It rots only if it gets weaker than its usual. Australia is unchanged.
+- The report card only says a state is losing its grip if it was not that weak to begin with.
+
 ## 0.41.0
 
 - The wealth gap now widens slowly by itself, from 0.61 to about 0.64 in 50 years.

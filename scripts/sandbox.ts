@@ -3,12 +3,14 @@
 //        npm run sandbox -- 7 health=1 tax=-1   (also aims for these policies)
 //        npm run sandbox -- 7 pandemic=strict   (strict rules in every pandemic, instead of advice)
 //        npm run sandbox -- 7 pandemic=keepOut  (tries to keep every pandemic out, and falls back on strict rules if it gets in)
+//        npm run sandbox -- 7 country=indonesia  (plays Indonesia instead of Australia)
 //        npm run sandbox -- 7 pandemic=strict ask=yes  (asks people to vote on it first, once a term and in every pandemic)
 import { closeSync, openSync, readSync } from "node:fs";
 import { isatty } from "node:tty";
 import { workingAgePerOlder } from "../src/ageing.ts";
 import type { Attempt } from "../src/chance.ts";
 import { happinessScore } from "../src/happiness.ts";
+import { COUNTRIES } from "../src/countries.ts";
 import { range, total } from "../src/history.ts";
 import { aimFor, doNothing, hasCollapsed, play, wasForcedOut, wasVotedOut, wentBroke, type OnCollapse } from "../src/sandbox.ts";
 import { BROKE } from "../src/society.ts";
@@ -21,7 +23,11 @@ import { dice } from "../src/world-events.ts";
 
 const seed = Number(process.argv[2] ?? 1);
 if (!Number.isInteger(seed)) throw new Error("The seed must be a whole number");
-const target: Plan = Object.fromEntries(process.argv.slice(3).map((arg) => {
+const wanted = process.argv.slice(3), named = wanted.find((arg) => arg.startsWith("country="))?.slice(8).toLowerCase() ?? "australia";
+const country = Object.values(COUNTRIES).find(({ name }) => name.toLowerCase() === named);
+if (!country) throw new Error(`There is no country called ${named}. Choose from: ${Object.values(COUNTRIES).map(({ name }) => name).join(", ")}`);
+const start = country.start(2023);
+const target: Plan = Object.fromEntries(wanted.filter((arg) => !arg.startsWith("country=")).map((arg) => {
   const [name, value] = arg.split("="), size = Number(value);
   if (name === "ask") return [name, value === "yes"];
   if (name === "pandemic") return [name, checkResponse(value)];
@@ -34,7 +40,7 @@ checkChoices(UNTOUCHED, firstYear);
 const YEARS = 50;
 /** Pauses with a report. In a terminal, asks whether to go on; otherwise goes on, as an AI player would. */
 const pause: OnCollapse = (turns) => {
-  console.log(`\n${reportCard(turns)}\n`);
+  console.log(`\n${reportCard(turns, typical, start)}\n`);
   if (!isatty(0)) return "continue";
   process.stdout.write("Continue and rebuild? (y/n) ");
   const keyboard = openSync("/dev/tty", "r"), typed = Buffer.alloc(100);
@@ -43,8 +49,8 @@ const pause: OnCollapse = (turns) => {
   return answer.startsWith("n") ? "end" : "continue";
 };
 const tried = (t?: Attempt) => (t ? `${t.worked ? "worked" : "failed"} (${t.chance.toFixed(0)}%)` : "");
-const turns = play(YEARS, typical, dice(seed), govern, undefined, pause);
-console.log(`One future (seed ${seed}): years when something started or a pandemic killed, and every tenth year`);
+const turns = play(YEARS, typical, dice(seed), govern, start, pause);
+console.log(`${country.name}: one future (seed ${seed}): years when something started or a pandemic killed, and every tenth year`);
 console.table(Object.fromEntries(turns.filter((t) => t.state.year % 10 === 0 || t.events.some((e) => e.started === t.state.year) || t.state.scandal?.forcedOut || t.state.pandemic || t.state.reopened).map(({ state: s, events }) => [s.year, {
   "new events (severity)": events.filter((e) => e.started === s.year).map((e) => `${e.near ? "nearby " : ""}${e.kind} ${e.severity}`).join(", "),
   ...(turns.some((t) => t.state.pandemic) ? { "pandemic": s.pandemic ? tollIn([s.pandemic]) : s.reopened ? reopeningIn(s.reopened) : "" } : {}),
@@ -59,9 +65,9 @@ console.table(Object.fromEntries(turns.filter((t) => t.state.year % 10 === 0 || 
   "people (m)": (total(s.population) / 1e6).toFixed(1), "working-age people per person over 65": workingAgePerOlder(s.population).toFixed(1),
   "migrants needed (000)": (s.migrationNeed / 1000).toFixed(0), "refugees from wars, unplanned (000)": (s.unplanned / 1000).toFixed(1), "skilled places filled (%)": (s.placesFilled * 100).toFixed(0),
 }])));
-if (!hasCollapsed(turns) || wasForcedOut(turns) || wasVotedOut(turns)) console.log(`\n${reportCard(turns)}\n`);
+if (!hasCollapsed(turns) || wasForcedOut(turns) || wasVotedOut(turns)) console.log(`\n${reportCard(turns, typical, start)}\n`);
 
-const versions = range(1, 100).map((i) => { const random = dice(seed * 1000 + i); return play(YEARS, drawSettings(random), random, govern, undefined, undefined, doNothing); });
+const versions = range(1, 100).map((i) => { const random = dice(seed * 1000 + i); return play(YEARS, drawSettings(random), random, govern, start, undefined, doNothing); });
 const spread = (pick: (v: (typeof versions)[number]) => number, digits: number) => {
   const sorted = versions.map(pick).sort((a, b) => a - b);
   return { "low (1 in 10)": sorted[9].toFixed(digits), middle: sorted[49].toFixed(digits), "high (1 in 10)": sorted[90].toFixed(digits) };

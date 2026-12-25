@@ -1,4 +1,5 @@
-import { USUAL_MIGRATION, australiaIn, australiaRules, ordinaryMigration } from "./australia.ts";
+import { USUAL_MIGRATION, australiaIn } from "./australia.ts";
+import { COUNTRIES } from "./countries.ts";
 import { rollsAfter, type Rolls } from "./chance.ts";
 import { stepCountry, type CountryRules, type CountryState } from "./country.ts";
 import { governorOut } from "./scandal.ts";
@@ -8,7 +9,7 @@ import { DIALS, LIMITS, NO_CHANGE } from "./policies.ts";
 import type { Settings } from "./versions.ts";
 import type { BySex } from "./history.ts";
 import { warRefugees } from "./wars.ts";
-import { VULNERABILITY, dice, rollDisaster, rollEvents, shockOn, withMining, type WorldEvent } from "./world-events.ts";
+import { dice, rollDisaster, rollEvents, shareRegained, shockOn, withMining, type WorldEvent } from "./world-events.ts";
 
 /** Migration and price rises in an ordinary year, in the long run. The price rise is assumed. */
 export const ORDINARY = { netMigration: USUAL_MIGRATION, prices: 2.5 };
@@ -47,8 +48,9 @@ export const hasCollapsed = (turns: Turn[]) => collapsesIn(turns).length > 0;
 
 /** Plays one year with the world events given, and average luck unless `rolls` are given too. `usualMortality` is the year's death rates had the government changed nothing. */
 export function playYear(state: CountryState, events: WorldEvent[], settings: Settings, rules: CountryRules, plan: Plan, rolls?: Rolls, usualMortality?: BySex): CountryState {
-  const year = state.year + 1, shock = shockOn(withMining(VULNERABILITY.AUS, state.mining), events, year, settings.shockStrength);
-  return stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year), wars: warRefugees(events, year, settings), rolls, usualMortality }, rules, plan);
+  const year = state.year + 1, { vulnerability, migration, takesRefugees } = COUNTRIES[state.code];
+  const shock = shockOn(withMining(vulnerability, state.mining), events, year, settings.shockStrength, shareRegained(state.wealth));
+  return stepCountry(state, { netMigration: migration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year), wars: takesRefugees ? warRefugees(events, year, settings) : undefined, rolls, usualMortality }, rules, plan);
 }
 
 /** Whether the governor was forced out over a scandal. */
@@ -62,12 +64,12 @@ export const wasVotedOut = (turns: Turn[]) => turns.some((t) => lostElection(t.s
 /** Whoever watches the game decides what happens when society collapses. */
 export type OnCollapse = (turns: Turn[]) => "continue" | "end";
 
-/** Plays Australia forward from 2023. `random` is for world events, which also settle each year's luck, so every governor can face the same future. The game pauses for `onCollapse` when society collapses.
+/** Plays a country forward, Australia from 2023 unless `start` says otherwise. `random` is for world events, which also settle each year's luck, so every governor can face the same future. The game pauses for `onCollapse` when society collapses.
  * It ends when a scandal forces the governor out or an election is lost, unless there is a `successor` to play on. */
 export function play(
   years: number, settings: Settings, random: () => number, govern: Governor = doNothing, start = australiaIn(2023), onCollapse: OnCollapse = () => "continue", successor?: Governor,
 ): Turn[] {
-  const rules = australiaRules(settings, start.year);
+  const rules = COUNTRIES[start.code].rules(settings, start.year);
   const turns: Turn[] = [];
   let state = start, governor = govern, events: WorldEvent[] = [], last = 0;
   // The same country and luck, had this government changed nothing. Only needed once it changes something.

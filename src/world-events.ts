@@ -62,13 +62,18 @@ export const VULNERABILITY: Record<"AUS" | "IDN" | "SAU", Vulnerability> = {
 export type Shock = { growth: number; budget: number; migration: number; resources: number; illness: number; illnessLoss: number; disaster: number; disasterGrowth: number };
 export const CALM: Shock = { growth: 0, budget: 0, migration: 1, resources: 0, illness: 0, illnessLoss: 0, disaster: 0, disasterGrowth: 0 };
 
-/** Damage = severity x exposure x (1 - resilience), spread over the years of each event. */
-export function shockOn(country: Vulnerability, events: WorldEvent[], year: number, strength = 1): Shock {
+/** Income per person below which a country got nothing back after 2020, and above which it got back what rich countries did. */
+const POOR = 6_000, RICH = 40_000;
+/** Share of the income rich countries win back after a pandemic that this one does. */
+export const shareRegained = (wealth: number) => Math.min(Math.max(Math.log(wealth / POOR) / Math.log(RICH / POOR), 0), 1);
+
+/** Damage = severity x exposure x (1 - resilience), spread over the years of each event. `comesBack` is from `shareRegained`. */
+export function shockOn(country: Vulnerability, events: WorldEvent[], year: number, strength = 1, comesBack = 1): Shock {
   const shock = { ...CALM };
   for (const event of events) {
     const rules = EVENTS[event.kind], age = year - event.started;
     const size = (event.severity / 100) * strength * country.exposure[event.kind] * (1 - country.resilience);
-    const growth = (rules.growth[age] ?? 0) * size;
+    const yearly = rules.growth[age] ?? 0, growth = yearly * size * (event.kind === "pandemic" && yearly > 0 ? comesBack : 1);
     if (event.kind === "resourceBoom" || event.kind === "resourceCrash") shock.resources += sum(rules.growth.slice(0, age + 1)) * size;
     // How many die depends on how people respond, not on how exposed the economy is: see pandemic.ts.
     if (rules.deaths?.[age]) {

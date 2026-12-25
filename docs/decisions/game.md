@@ -2,7 +2,7 @@
 
 What the governor can do, how luck works and how the game is scored. Tags and confidence labels are explained in the [overview](../decisions.md).
 
-[Goal and rating](#goal-and-rating) · [Turns and endings](#turns-and-endings) · [Policies](#policies) · [Uncertainty](#uncertainty) · [Dice](#dice) · [World events](#world-events)
+[Goal and rating](#goal-and-rating) · [Turns and endings](#turns-and-endings) · [Policies](#policies) · [Uncertainty](#uncertainty) · [Dice](#dice) · [World events](#world-events) · [Countries](#countries)
 
 ## Goal and rating
 
@@ -130,6 +130,17 @@ The game rolls 0 to 99. It works if the roll is below the chance.
 | Australia absorbs half of any shock | Set by looking at 2009 and 2020 | ![Owner][owner] |
 
 **Known gap:** there are no home-grown shocks yet, such as a housing crash, so bad years are too mild.
+
+[↑ Back to overview](../decisions.md#at-a-glance)
+
+## Countries
+
+| Decision | Why | Decided by |
+|---|---|---|
+| Australia is the main country. Indonesia can be played too | It is young, poorer and has a weaker state, so it tests whether the model holds elsewhere | ![Claude][claude] |
+| Indonesia uses Australia's rules, with its own people, income, debt, state strength and exposure to shocks | Only what we have evidence for should differ | ![Claude][claude] |
+| How much income comes back after a pandemic depends on how rich the country is | Poor countries were still behind in 2023 | ![Claude][claude] |
+| A state that has long been weak holds steady, and rots only if it gets weaker still | Indonesia's score has not been sliding for decades. Australia is unchanged | ![Claude][claude] |
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 
