@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.1
+
+- Agreed a third choice when a pandemic hits, keeping the illness out early. Its design, and how ten countries really did, are in the [roadmap](docs/roadmap.md#keep-it-out-early). No change to the simulator.
+
 ## 0.33.0
 
 - Extra building and help for new industries can now fail. Each year of either gets a roll with the usual chance, 63% in Australia today, with experience of its own that grows by trying. The money is spent either way.

@@ -6,9 +6,9 @@ What is already built is in the [changelog](../CHANGELOG.md), and known weak spo
 
 | Order | Step | Status |
 |---|---|---|
-| 1 | Pandemic response | ✅ Built. One question for the owner below |
+| 1 | Pandemic response | ▶ Built, except a third choice: keep it out early |
 | 2 | Dice for building projects and help for new industries | ✅ Built in 0.33.0 |
-| 3 | Later list | ▶ Next. Ideas, not designed, so ask before building |
+| 3 | Later list | Ideas, not designed, so ask before building |
 
 ## 1. Pandemic response
 
@@ -89,6 +89,48 @@ Build in this order, one commit each:
 - Pandemic deaths must not count in `extraYears`, or a passing illness would cost income as if health care had got worse.
 - Common-sense tests: a trusted government that advises loses fewer people than a distrusted one; good advice that nobody can afford to follow saves few; strict rules used twice work less well.
 
+### Keep it out early
+
+**Agreed.** The owner found that preparation saved too few lives, and asked for a third choice beside advice and strict rules.
+Preparation, state strength and trust decide how likely it is to work. If it works, most deaths are avoided. If it fails, the illness spreads. Some deaths come later, when borders reopen.
+
+**What really happened.** Extra deaths as a % of one usual year ([The Economist](https://ourworldindata.org/grapher/excess-deaths-cumulative-per-100k-economist), against [usual deaths in 2019](https://ourworldindata.org/grapher/crude-death-rate)), beside the [2019 preparedness score](https://www.nti.org/wp-content/uploads/2019/10/GHS_Index.pdf):
+
+| Country | Preparedness | 2020 | 2021 | 2022 | 2023 | Total |
+|---|---|---|---|---|---|---|
+| New Zealand | 54 | -6 | -1 | 7 | 3 | 2 |
+| Japan | 60 | -1 | 2 | 10 | 9 | 20 |
+| Australia | 76 | -2 | 3 | 13 | 7 | 21 |
+| Malaysia | 62 | -8 | 24 | 10 | 0 | 24 |
+| South Korea | 70 | 0 | 2 | 18 | 7 | 28 |
+| Singapore | 59 | -1 | 7 | 15 | 13 | 33 |
+| Thailand | 73 | 0 | 11 | 16 | 9 | 36 |
+| Britain | 78 | 14 | 11 | 9 | 10 | 43 |
+| Philippines | 48 | -1 | 36 | 5 | 4 | 44 |
+| United States | 84 | 16 | 19 | 11 | 3 | 49 |
+
+Laos (43) and Myanmar (43) are left out, because their deaths are rough model guesses.
+
+- Those who kept it out for two years did far better in 2020-21. The lead shrank after they reopened, but did not vanish.
+- The preparedness score does not explain it: the US came first. So preparation helps here by making it likelier that acting early works, not by itself.
+- [Five rich countries that aimed to keep it out](https://pmc.ncbi.nlm.nih.gov/articles/PMC8081398) had about 25 times fewer COVID deaths in the first year, and lost no more income (search summary only, and critics called it unclear).
+- Studies of [closing borders](https://www.nature.com/articles/s41598-022-05482-7) disagree. It seems to work only when it is early (search summary only).
+
+**Settled by Claude.** Ranges are low / typical / high. Assumed, but sized to be believable beside the table.
+
+| Question | Answer |
+|---|---|
+| When | A third response, chosen in the year the pandemic hits. Chosen later, or after it has failed, it is only strict rules, because the illness is already spreading |
+| Chance in the first year | The usual one, `50 + experience/2 - corruption/2`, then less 0 / 20 / 40 points for how hard it is. That loss falls to nothing as preparation goes from 50 to 100, and doubles as it goes to 0. Half a point more or less for each point that following advice is above or below Australia's usual |
+| Holding it a second year | Halfway from that chance to 100, because the system is running. If it fails, the illness spreads from then on |
+| If it works | 70 / 90 / 100% of that year's deaths are avoided. No approval is lost, and people do not tire |
+| If it fails | The same as strict rules that year: lives saved, income, approval and tiredness |
+| Income | 0 / 15 / 50% more lost than with advice, for as long as it lasts, against 10 / 30 / 100% for strict rules |
+| Migration | No extra cut. The pandemic's own cut was modelled on Australia's closed border |
+| Reopening | 0 / 20 / 50% of the deaths it avoided come the year after the illness ends. Every country had deaths after 2021, and those that kept it out had somewhat more |
+
+Common-sense tests: a prepared country keeps it out more often than an unprepared one, and loses far fewer people on average; so does a trusted one; failing is no better than strict rules; choosing it late does not work; some deaths come back.
+
 ## 2. Dice for building projects and help for new industries
 
 Built: each year of extra building or help for new industries gets a roll with the agreed chance, `50 + experience/2 - corruption/2`. Experience is in that very job, and ministers count.
@@ -102,7 +144,6 @@ How it works is in [links.md](links.md#spending), and who decided what is in [mo
 ## 3. Later list
 
 - Floods and fires (proposed), a new kind of event
-- Shutting the border to keep an illness out, as Australia did in 2020 (proposed). Without it, pandemics kill far too many in Australia
 - Other parts of culture, only when something needs them
 - Tougher unemployment in a crisis
 - A wealth gap that moves

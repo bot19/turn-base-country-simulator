@@ -54,6 +54,7 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | [Breakdown](decisions/society.md#breakdown) | Several problems at once can end in collapse | Assumed | ![Owner][owner] |
 | [Pandemics](decisions/society.md#pandemics) | Advice only works if people can and will follow it | Mostly assumed | ![Owner][owner] ![Claude][claude] |
 | **Not built yet** | | | |
+| [Keep a pandemic out early](roadmap.md#keep-it-out-early) | Preparation makes it likelier to work | Mostly assumed | ![Owner][owner] ![Claude][claude] |
 | [Open questions](#open-questions) | Choices nobody has made yet | | ![Unknown][unknown] |
 
 ## How it fits together
