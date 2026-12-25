@@ -81,6 +81,7 @@ flowchart LR
 
 | Question | Today | Decided by |
 |---|---|---|
+| [Shared sacrifice](roadmap.md#3-shared-sacrifice): how should a vote work, and what if it fails? | Agreed that it belongs in the model. Not built | ![Unknown][unknown] |
 | Should a broke country keep playing for good? | It does | ![Unknown][unknown] |
 | How should refugees' own gains count? | They do not, so the score favours taking none | ![Unknown][unknown] |
 | How should happy years add up over 50 turns? | A governor jailed after 5 years can still get a C | ![Unknown][unknown] |

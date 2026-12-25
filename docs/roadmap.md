@@ -8,7 +8,8 @@ What is already built is in the [changelog](../CHANGELOG.md), and known weak spo
 |---|---|---|
 | 1 | Pandemic response | ✅ Built. Keeping it out early came last, in 0.34.0 |
 | 2 | Dice for building projects and help for new industries | ✅ Built in 0.33.0 |
-| 3 | Later list | Ideas, not designed, so ask before building |
+| 3 | Shared sacrifice: people choose it together | ▶ Agreed that it belongs in the model. Design proposed, not built |
+| 4 | Later list | Ideas, not designed, so ask before building |
 
 ## 1. Pandemic response
 
@@ -127,7 +128,42 @@ How it works is in [links.md](links.md#spending), and who decided what is in [mo
 - **Weak support for one agreed rule:** a US study found that [competent offices had 29% smaller overruns](https://ftp.zew.de/pub/zew-docs/dp/dp19057.pdf), but experience made no clear difference. Another found no learning in 70 years. Kept as a choice for the game.
 - **Because of that rule,** both policies end up slightly better than before the dice after 50 years, not worse. See [known problems](links.md#known-problems) and the question below.
 
-## 3. Later list
+## 3. Shared sacrifice
+
+**Agreed:** the model must capture this. A government says "this protects people, and costs X, paid for like this". People vote on it, and if they choose it, they go through it together. How that turns out should depend on the country.
+
+**What the evidence says,** gathered in December 2026:
+
+| Question | Finding | Strength |
+|---|---|---|
+| Does choosing a sacrifice make people happier? | Nobody seems to have tested it. No reliable effect of voting on life satisfaction was found | None |
+| Does protecting people win approval? | Yes, for a while. In [35 countries in 2020](https://www.kielinstitut.de/fileadmin/Dateiverwaltung/IfW-Publications/fis-import/b5b45079-c1ec-44c8-acf1-45dea0b58889-KWP_2165.pdf), governments with few cases were still about 7 points up at week 13, and those with many were back to the start | Mixed |
+| Do strict rules always cost approval, as in our model? | Probably not the first time. In the same study, rising cases hurt only governments with loose rules | Mixed |
+| Does it bring people together? | At first. Australia's index of trust, fairness and helpfulness went [from 5.53 to 6.19 out of 10, then 5.84](https://polis.cass.anu.edu.au/files/docs/2025/6/Tracking_paper_-_August_2022.pdf) by April 2022. [Norway](https://doi.org/10.3389/fpsyg.2021.698519) saw no change (abstract only) | Mixed |
+| Do many deaths lower happiness beyond shorter lives? | [Yes, but it passes](https://pmc.ncbi.nlm.nih.gov/articles/PMC10175845). A [smaller study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8661917) found no clear effect | Mixed |
+| What if a chosen sacrifice fails? | Unknown | None |
+
+Trust already decides how many people follow advice, so do not count it twice.
+
+**Proposed by Claude.** Ranges are low / typical / high. Most typical values are guesses.
+
+| Part | Size |
+|---|---|
+| First year of strict rules: approval lost (now 0 / 3 / 8) | -3 / 0 / 5 |
+| Strict rules again soon after: approval lost | 0 / 3 / 8 |
+| Few deaths, or kept out: approval gained, about half gone in a year | 0 / 4 / 7 |
+| It works: looking out for each other rises, about half gone in 18 months | 0 / 3 / 7 |
+| It spreads widely: looking out for each other falls | 0 / 1 / 3 |
+| People voted yes: more follow the rules, briefly | 0 / 2 / 8 |
+| People voted yes: share of the approval cost avoided | 0 / 0.2 / 0.5 |
+| People voted yes: happiness, in points of 10 | 0 / 0 / 0.05 |
+| Deaths: happiness lost while they last, in points of 10, for each extra death per 1,000 people | 0 / 0.05 / 0.3 |
+
+**Still to settle:** what the score counts, how the vote works, what happens when it fails, and whether it covers more than pandemics.
+
+Common-sense tests: of two countries with the same rules, the one with few deaths is more popular a year later, and the gap is nearly gone after three; a vote with no danger and no cost earns nothing; a distrusted government can lose the vote, and then nothing is bought or taxed; with every new number set to no effect, results match today.
+
+## 4. Later list
 
 - Floods and fires (proposed), a new kind of event
 - Other parts of culture, only when something needs them
@@ -143,5 +179,5 @@ How it works is in [links.md](links.md#spending), and who decided what is in [mo
 - Should experience help building and new industries this much? Over 50 years it lifts their chance from 63% to over 80%, so they look a little better than before they could fail.
 - Should a broke country keep playing? It does now.
 - How should refugees' own gains count? Happy years currently favour taking none.
-- Should pandemic deaths count for more in the score? Strict rules save about 6,800 lives in a COVID-sized pandemic, and keeping it out up to 22,000, but neither earns more happy years than advice. Preparation earns very slightly fewer.
+- Should pandemic deaths count for more in the score? Strict rules save about 6,800 lives in a COVID-sized pandemic, and keeping it out up to 22,000, but neither earns more happy years than advice. Preparation earns very slightly fewer. Evidence on [shared sacrifice](#3-shared-sacrifice) suggests happiness alone will not fix this, so Claude suggests counting lives lost beside happy years.
 - How should happy years add up over 50 turns? A governor jailed after 5 years can still get a C.

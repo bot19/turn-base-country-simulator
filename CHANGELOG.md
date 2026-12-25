@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.34.1
+
+- Agreed that the model should capture shared sacrifice: people choosing a cost together to protect each other. The evidence, proposed sizes and open questions are in the [roadmap](docs/roadmap.md#3-shared-sacrifice). Nothing is built yet.
+- New known problem: the policy comparison reads only the 50th year. Averaged over all 50, preparing and keeping pandemics out costs about 0.1 happy years, not 0.5 to 0.9.
+
 ## 0.34.0
 
 - A third choice when a pandemic hits: keep it out early, with `npm run sandbox -- 7 pandemic=keepOut`. Preparation, state strength and trust set the chance: 43% in Australia today and 78% when fully prepared, then 71% and 88% of holding it a second year.
