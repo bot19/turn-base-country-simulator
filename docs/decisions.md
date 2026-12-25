@@ -83,7 +83,7 @@ flowchart LR
 |---|---|---|
 | [Shared sacrifice](roadmap.md#3-shared-sacrifice): how should a vote work, and what if it fails? | Agreed that it belongs in the model. Not built | ![Unknown][unknown] |
 | Should a governor be able to [kill people on purpose](roadmap.md#4-deaths-change-the-living)? | No. Claude suggests not yet | ![Unknown][unknown] |
-| How many lives should move the [deaths grade](decisions/game.md#goal-and-rating)? | About 56,000 over 70 years, more than one COVID-sized pandemic | ![Unknown][unknown] |
+| Should [going broke](links.md#known-problems) kill this many people? | About 1.5 million over 16 years. Claude suggests cutting the deaths from breakdown from 30% to 10% | ![Unknown][unknown] |
 | Should a broke country keep playing for good? | It does | ![Unknown][unknown] |
 | How should refugees' own gains count? | They do not, so the score favours taking none | ![Unknown][unknown] |
 | How should happy years add up over 50 turns? | A governor jailed after 5 years can still get a C | ![Unknown][unknown] |

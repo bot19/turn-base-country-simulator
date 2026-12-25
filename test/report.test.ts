@@ -28,7 +28,7 @@ test("changing nothing is exactly average in all four, in any future and after a
 test("each dimension runs from A to E at its own sizes, and just reaching a size earns the better grade", () => {
   const grades = (dimension: Dimension, ...changes: number[]) => changes.map((change) => gradeOf(change, dimension)).join("");
   assert.equal(grades("happyYears", 2, 1.9, 0.5, 0.4, -0.5, -0.6, -2, -2.1), "ABBCCDDE");
-  assert.equal(grades("deaths", 1, 0.9, 0.25, 0.2, -0.25, -0.3, -1, -1.1), "ABBCCDDE");
+  assert.equal(grades("deaths", 0.44, 0.4, 0.11, 0.1, -0.11, -0.12, -0.44, -0.5), "ABBCCDDE");
   assert.equal(grades("trust", 4, 3.9, 1, 0.9, -1, -1.1, -4, -4.1), "ABBCCDDE");
   assert.equal(grades("left", 2, 1.9, 0.5, 0.4, -0.5, -0.6, -2, -2.1), "ABBCCDDE");
 });

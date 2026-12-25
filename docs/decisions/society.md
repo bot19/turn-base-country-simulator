@@ -158,7 +158,7 @@ It runs from 0 (calm) to 100 (collapse).
 | No extra cut to migration | The pandemic's own cut was modelled on Australia's closed border | ![Claude][claude] |
 | A fifth of the deaths it avoided come the year after the illness ends | Every country had deaths after 2021, and those that kept it out had somewhat more | ![Claude][claude] |
 
-**Known gap:** deaths are too mild where an illness gets in, and stop too soon. Avoidable deaths now count in the [rating](game.md#goal-and-rating), but one pandemic rarely moves it.
+**Known gap:** deaths are too mild where an illness gets in, and stop too soon. Avoidable deaths now count in the [rating](game.md#goal-and-rating), where about 25,000 lives move the grade.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

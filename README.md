@@ -144,7 +144,7 @@ A pandemic costs lives as well as income. One the size of COVID-19 that nobody d
 - **It works best with keeping it out.** Over 50 years, doing both cuts deaths from 163,000 to 104,000 on average across 100 versions (seed 1), and saves lives in all 91 that had a pandemic.
 - **With advice alone, it is insurance that often pays nothing.** Over 50 years it saves about 8,000 of 163,000 lives on average across 100 versions (seed 1), but almost none in the middle version, because it only matters when it turns a failed roll into a good one. The studies disagree on whether it helps at all, so the range includes "not at all".
 - **Happy years barely notice the dead,** so the rating now counts [avoidable deaths](#the-rating-four-grades-and-the-worst-one-limits-them) beside them. Life expectancy dips for two years, then recovers, so strict rules, preparation or keeping it out earn no more happy years, and slightly fewer over 50 years.
-- **One pandemic still rarely moves the grade.** One the size of COVID-19, met with advice, is about 0.2% of all deaths over 70 years. Going broke kills far more, so what a response does to the budget often outweighs the lives it saves. Preparing and keeping pandemics out saves about 59,000 lives from illness on average, but only 22,000 in all.
+- **About 25,000 lives move the grade for deaths,** or half of what a COVID-sized pandemic costs with advice. But going broke kills far more, so what a response does to the budget can outweigh the lives it saves. Preparing and keeping pandemics out gets a B or better for deaths in 34 of 100 versions, a C in 42 and worse in 24. See [known problems](docs/links.md#known-problems).
 
 Sizes are partly from studies and partly assumed. See [docs/links.md](docs/links.md#pandemics).
 
@@ -193,7 +193,7 @@ A government is compared with one that changed nothing and had the same luck, wh
 | Judged on | A | B | C | D | Otherwise |
 |---|---|---|---|---|---|
 | **Happy years**: % more | 2 | 0.5 | -0.5 | -2 | E |
-| **Avoidable deaths**, from any cause: % fewer among the same people | 1 | 0.25 | -0.25 | -1 | E |
+| **Avoidable deaths**, from any cause: % fewer among the same people | 0.44 | 0.11 | -0.11 | -0.44 | E |
 | **Trust**: points more, in the government and in each other | 4 | 1 | -1 | -4 | E |
 | **What is left behind** on the last day: debt, state strength and breakdown | 2 | 0.5 | -0.5 | -2 | E |
 

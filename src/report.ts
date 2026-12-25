@@ -23,7 +23,7 @@ export const DIMENSIONS = {
   /** % more happy years. */
   happyYears: { name: "Happy years", least: [2, 0.5, -0.5, -2] },
   /** % fewer deaths among the same people. */
-  deaths: { name: "Avoidable deaths", least: [1, 0.25, -0.25, -1] },
+  deaths: { name: "Avoidable deaths", least: [0.44, 0.11, -0.11, -0.44] },
   /** Points out of 100. */
   trust: { name: "Trust", least: [4, 1, -1, -4] },
   /** Average of debt, state strength and breakdown on the last day, each counted in `STEP`s. */

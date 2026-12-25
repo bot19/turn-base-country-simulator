@@ -23,13 +23,14 @@ What the governor can do, how luck works and how the game is scored. Tags and co
 | Overall is the average, halves rounded down, and at most one grade above the worst. An E anywhere means D at best | A simple limit that still rewards doing well elsewhere | ![Claude][claude] |
 | Deaths from every cause count, in the same years as happy years | A health cut or deep poverty kills too | ![Claude][claude] |
 | Each year, both governments' death rates meet the same people: those in the country that changed nothing | Raw counts would blame a government for migration and ageing | ![Claude][claude] |
-| Deaths: A is 1% fewer or better, B 0.25%, C about the same, D up to 1% more, E worse | Meant to let half a COVID-sized pandemic move the grade. It does not: see below | ![Claude][claude] |
+| About 25,000 lives over 70 years move the grade for deaths | Half of a COVID-sized pandemic with advice. A whole one must not still be a C | ![Owner][owner] |
+| Deaths: so B is 0.11% fewer or better, C about the same, and D up to 0.44% more. A is four times B, about 100,000 lives | The same steps as for happy years | ![Claude][claude] |
 | Trust is the average of voters' approval and looking out for each other, in the same years. A is 4 points up, B 1, C about the same, D up to 4 down | One is trust in government, the other in people | ![Claude][claude] |
 | What is left behind is the average of debt (10% of GDP counts as 1), state strength (5 points) and breakdown (5 points), on the last day. A is 2, B 0.5, C about the same, D down to -2 | Three things the next government cannot quickly fix | ![Claude][claude] |
 | Going broke more often than changing nothing is an E for what is left. Debt over 250% on the last day counts as broke | A default halves the debt, which must not look like a success | ![Claude][claude] |
 | Babies who die in their first year are left out of the deaths | Few, and the simplest to leave out | ![Claude][claude] |
 
-**Check of the deaths sizes:** over 50 years and 20 more, one COVID-sized pandemic is 0.34% of all deaths if nobody does anything, not the 0.5% first guessed, and 0.21% with advice, which is what changing nothing means. So the most a response can save directly is under 0.25%, and one pandemic alone rarely moves the grade. The sizes were fixed in advance and left as they are.
+**Correction:** 0.35.0 needed 0.25%, about 56,000 lives, because one COVID-sized pandemic was first guessed to be 0.5% of all deaths over 50 years and 20 more. It is 0.34% if nobody does anything, and 0.21% with advice, which is what changing nothing means.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

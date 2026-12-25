@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.35.2
+
+- The grade for deaths is stricter: about 25,000 lives over 70 years now move it, not 56,000. That is half of a COVID-sized pandemic with advice, as first intended. The other three grades are unchanged.
+- New known problems: going broke kills about 1.5 million people over 16 years, which looks too many, and every version goes broke within 75 years if nothing changes. Neither was changed.
+
 ## 0.35.1
 
 - Agreed that deaths a government causes should change those left alive. The evidence, a proposed design and its sizes are in the [roadmap](docs/roadmap.md#4-deaths-change-the-living). Nothing is built yet.
