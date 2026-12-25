@@ -1,4 +1,5 @@
 import { sum } from "./history.ts";
+import { USUAL_SPEAKING_UP } from "./scandal.ts";
 import { DIALS, LIMITS, UNTOUCHED, type Dials } from "./policies.ts";
 
 /** People who react differently to the same choice. */
@@ -72,6 +73,8 @@ export type ApprovalRules = {
   campaignPower: number;
   /** Points of growth lost in a year if everyone who can strike or protest does. */
   strikeCost: number;
+  /** Points lost for each extra death a year per 1,000 people that the government's own choices caused, where people speak up as much as Australians do. */
+  neglectAnger: number;
 };
 
 /** What people judge a government on, once its choices have had time to work. */
@@ -119,6 +122,10 @@ export const newGovernment = (now: Results, term: number): Politics => {
   if (!Number.isInteger(term) || term < 1) throw new RangeError(`A term must be a whole number of years, not ${term}`);
   return { groups: byGroup(() => NEUTRAL), approval: NEUTRAL, reactions: byGroup(() => 0), usedTo: now, campaign: 0, unrest: 0, term, served: 0 };
 };
+
+/** Points a government loses because its choices cost lives. `blamed` is deaths beyond those a government that changed nothing would have had with the same luck, so bad luck costs nothing. People who dare not speak up do not punish it. */
+export const neglectCost = (blamed: number, people: number, speakingUp: number, rules: ApprovalRules) =>
+  (rules.neglectAnger * (blamed / people) * 1000 * speakingUp) / USUAL_SPEAKING_UP;
 
 /** How much a set of changes asks for: 1 is one policy moved by its full yearly limit. */
 export const sizeOf = (changes: Dials) => sum(DIALS.map((name) => Math.abs(changes[name]) / LIMITS[name].perYear));

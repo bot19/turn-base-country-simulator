@@ -49,6 +49,11 @@ Poverty, crime, politics and what holds the country together. Tags and confidenc
 | People forget 35% of a reaction each year | Anger fades | ![Owner][owner] |
 | Angry bosses campaign, which lowers approval in every other group | Their power is money, not striking | ![Owner][owner] |
 | Strikes and protests start in any group below 30 | Patience runs out | ![Owner][owner] |
+| Neglect costs approval: 5 points a year for each extra death per 1,000 people that the government's own choices caused, fading by about a third a year | Agreed that deaths must change the living. The size is partly a guess | ![Claude][claude] |
+| Bad luck is not blamed. Deaths are compared with the same country and luck, had the government changed nothing | Earthquakes cost governments little; avoidable crashes cost them more | ![Claude][claude] |
+| It costs more where people speak up, and nothing where nobody dares | Fear hides anger | ![Claude][claude] |
+| A new government is not blamed for the last one's deaths | Voters blame whoever caused them | ![Claude][claude] |
+| Killing people on purpose cannot be chosen | Never guessed from a death count, and not needed for the game | ![Claude][claude] |
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

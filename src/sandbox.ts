@@ -6,6 +6,7 @@ import type { Plan } from "./pandemic.ts";
 import { BROKE, COLLAPSE } from "./society.ts";
 import { DIALS, LIMITS, NO_CHANGE } from "./policies.ts";
 import type { Settings } from "./versions.ts";
+import type { BySex } from "./history.ts";
 import { warRefugees } from "./wars.ts";
 import { VULNERABILITY, rollEvents, shockOn, withMining, type WorldEvent } from "./world-events.ts";
 
@@ -21,6 +22,7 @@ export type Turn = { state: CountryState; events: WorldEvent[]; rolls?: Rolls };
 /** Whoever runs the country: sees it as it stands and the coming year's world events, such as a pandemic, then chooses. */
 export type Governor = (state: CountryState, events: WorldEvent[]) => Plan;
 export const doNothing: Governor = () => NO_CHANGE;
+const isNothing = ({ pandemic = "advise", ...choices }: Plan) => pandemic === "advise" && Object.values(choices).every((change) => !change);
 /** Keeps asking until every policy named is where it wants it, however long that takes. Meets every pandemic with the same response. */
 export const aimFor = (target: Plan) => ({ dials }: Pick<CountryState, "dials">): Plan => ({ ...(target.pandemic && { pandemic: target.pandemic }), ...Object.fromEntries(DIALS.filter((name) => name in target).map((name) => {
   const gap = target[name]! - dials[name], { perYear } = LIMITS[name];
@@ -43,10 +45,10 @@ export const collapsesIn = (turns: Turn[]): number[] => {
 };
 export const hasCollapsed = (turns: Turn[]) => collapsesIn(turns).length > 0;
 
-/** Plays one year with the world events given, and average luck unless `rolls` are given too. */
-export function playYear(state: CountryState, events: WorldEvent[], settings: Settings, rules: CountryRules, plan: Plan, rolls?: Rolls): CountryState {
+/** Plays one year with the world events given, and average luck unless `rolls` are given too. `usualMortality` is the year's death rates had the government changed nothing. */
+export function playYear(state: CountryState, events: WorldEvent[], settings: Settings, rules: CountryRules, plan: Plan, rolls?: Rolls, usualMortality?: BySex): CountryState {
   const year = state.year + 1, shock = shockOn(withMining(VULNERABILITY.AUS, state.mining), events, year, settings.shockStrength);
-  return stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year), wars: warRefugees(events, year, settings), rolls }, rules, plan);
+  return stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year), wars: warRefugees(events, year, settings), rolls, usualMortality }, rules, plan);
 }
 
 /** Whether the governor was forced out over a scandal. */
@@ -63,16 +65,21 @@ export function play(
   const rules = australiaRules(settings, start.year);
   const turns: Turn[] = [];
   let state = start, governor = govern, events: WorldEvent[] = [], last = 0;
+  // The same country and luck, had this government changed nothing. Only needed once it changes something.
+  let unchanged: CountryState | undefined;
   const next = () => (last = random());
   for (let i = 0; i < years; i++) {
     events = rollEvents(events, state.year + 1, next);
     const rolls = rollsAfter(last);
-    state = playYear(state, events, settings, rules, governor(state, events), rolls);
+    const plan = governor(state, events);
+    if (unchanged || !isNothing(plan)) unchanged = playYear(unchanged ?? state, events, settings, rules, NO_CHANGE, rolls);
+    state = playYear(state, events, settings, rules, plan, rolls, unchanged?.mortality);
     turns.push({ state, events, rolls });
     if (collapsesIn(turns).at(-1) === state.year && onCollapse(turns) === "end") break;
     if (governorOut(state)) {
       if (!successor) break;
       governor = successor;
+      unchanged = undefined; // the next one is not blamed for this one's deaths
     }
   }
   return turns;

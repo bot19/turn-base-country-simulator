@@ -9,7 +9,7 @@ What is already built is in the [changelog](../CHANGELOG.md), and known weak spo
 | 1 | Pandemic response | ✅ Built. Keeping it out early came last, in 0.34.0 |
 | 2 | Dice for building projects and help for new industries | ✅ Built in 0.33.0 |
 | 3 | Shared sacrifice: people choose it together | ▶ Agreed that it belongs in the model. Design proposed, not built |
-| 4 | Deaths change the living | ▶ Agreed. Design proposed, not built |
+| 4 | Deaths change the living | ✅ Neglect built in 0.37.0. Killing on purpose left out |
 | 5 | Later list | Ideas, not designed, so ask before building |
 
 ## 1. Pandemic response

@@ -111,6 +111,7 @@ export const RANGES = {
   keepOutCost: [0, 0.15, 0.5],
   reopenDeaths: [0, 0.2, 0.5],
   repairEffort: [0.02, 0.04, 0.05],
+  neglectAnger: [0, 5, 12],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -141,7 +142,7 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   source: { schoolWork: s.schoolWork, schoolPay: s.schoolPay, warCrime: s.warCrime, youthCrime: s.youthCrime },
   housing: { scarcityPrice: s.scarcityPrice, builderSpeed: s.builderSpeed, publicKept: s.publicKept },
   industry: { newIndustries: s.newIndustries, industryGrowth: s.industryGrowth, miningShrink: s.miningShrink, resourceTaxShare: s.resourceTaxShare, industryLoss: s.industryLoss },
-  approval: { reactionSize: s.reactionSize, resultSize: s.resultSize, campaignPower: s.campaignPower, strikeCost: s.strikeCost },
+  approval: { reactionSize: s.reactionSize, resultSize: s.resultSize, campaignPower: s.campaignPower, strikeCost: s.strikeCost, neglectAnger: s.neglectAnger },
   crime: { joblessCrime: s.joblessCrime, refugeeCrime: s.refugeeCrime, povertyCrime: s.povertyCrime },
   society: {
     joblessPoverty: s.joblessPoverty, incomePoverty: s.incomePoverty, housingPoverty: s.housingPoverty, welfareHelp: s.welfareHelp, welfareIdle: s.welfareIdle,

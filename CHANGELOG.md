@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.37.0
+
+- Neglect now costs approval: 5 points a year (0 to 12) for each extra death per 1,000 people that a government's own choices caused, more where people speak up. It fades by about a third a year.
+- To know which deaths are its own, each game plays the same country and luck beside it, with nothing changed. Bad luck is never blamed, and neither is a new government for the last one's deaths.
+- A health cut of 1% of GDP now costs about 4 points of approval for as long as it lasts, in one typical future, and its grade for trust falls from a B to a C.
+
 ## 0.36.0
 
 - Every government now raises tax as debt climbs: 0.04% of GDP for each 1% of GDP of debt above 58%, at most 0.5% more a year. It costs growth and approval like any other tax, and nobody can switch it off.

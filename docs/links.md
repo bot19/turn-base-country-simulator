@@ -211,6 +211,7 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Share of a year's pandemic deaths avoided while it is kept out | 0.7 | 0.9 | 1 |
 | Extra income lost while keeping it out, as a share of the pandemic's first-year loss | 0 | 0.15 | 0.5 |
 | Share of the avoided deaths that come the year after the illness ends | 0 | 0.2 | 0.5 |
+| Approval lost for each extra death a year per 1,000 people that a government's own choices caused (points) | 0 | 5 | 12 |
 | Extra tax every government raises for each 1% of GDP of debt above the usual 58% (% of GDP) | 0.02 | 0.04 | 0.05 |
 | Share of a year's extra building lost when it fails | 0.1 | 0.25 | 0.5 |
 | Average years until the rest of it is finished | 0.5 | 1.75 | 5 |
@@ -542,6 +543,7 @@ Only migration above or below the ordinary level counts. The ordinary budget is 
 - **Company tax and investment:** [Treasury's 2016 modelling](https://treasury.gov.au/sites/default/files/2019-03/160503_Economy-wide-modelling.pdf) has a cut from 30% to 25% lifting GDP by about 1.1% in the long run, and KPMG's 0.8% (read in a search summary, not the paper). Company tax raises roughly 5% of GDP, our estimate from ABS figures, so that cut is worth about 0.9% of GDP: about 1% of income for each 1% of GDP.
   [Critics](https://australiainstitute.org.au/post/cut-the-company-tax-rate-why-would-you) dispute it, so our low end is 0.2. It takes about 20 years. That is assumed.
 - **Left out:** the media as its own group, young people, farmers, regions, groups changing size as the country ages, and skilled migrants leaving over politics.
+- **Neglect:** agreed by the owner, with the evidence in the [roadmap](roadmap.md#4-deaths-change-the-living). A health cut of 1% of GDP is blamed for about 6,000 deaths a year after 10 years, and costs about 4 points of approval from then on, in one typical future. Assumed.
 
 ## Poverty and breakdown
 
