@@ -1,5 +1,5 @@
 import { allowed, howItWent, nextRally, strictCostIn, thanks, voteOn, type Mandate, type SacrificeRules, type Vote } from "./sacrifice.ts";
-import { getThrough, sizeOf, nextInvestment, neglectCost, nextPolitics, type ApprovalRules, type Politics } from "./approval.ts";
+import { electionIn, getThrough, sizeOf, nextInvestment, neglectCost, nextPolitics, type ApprovalRules, type Politics } from "./approval.ts";
 import { ageSpending, dearerHealth, migrationNeed } from "./ageing.ts";
 import { attempt, chanceOf, type Attempt, type Rolls } from "./chance.ts";
 import { nextBirthRate, type BirthRateRule } from "./birth-rate.ts";
@@ -112,6 +112,8 @@ export type CountryState = Housing & {
   preparation: number;
   /** How this year's pandemic was handled and how many people died of it, if there was one. */
   pandemic?: Toll;
+  /** This year's election, if there was one: the chance of winning, and 1 if the government won or 0 if it lost. */
+  election?: Attempt;
   /** This year's vote on sharing a cost, if there was one, and years until people will be asked again. A new pandemic is always reason enough. */
   vote?: Vote;
   voteWait: number;
@@ -412,7 +414,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     year, population, mortality: deadlier, growth, balance, crisisCost, dials: chosen, dialChanges, debtBefore: debt,
     pay, decentIncome, strength, cleanUpSkill: nextSkill(state.cleanUpSkill, dials.integrity), cleanUp: dials.integrity > 0 ? { chance, worked } : undefined,
     speakingUp: nextSpeakingUp(state.speakingUp, strength, rules.scandal), scandal: favours > 0 ? scandal : undefined, recentScandals, ministers: nextMinisters(state.ministers, scandal.forcedOut * (1 - scandal.governor), rules.ministers, outside.rolls), watched: Math.max(watched, state.watched - 1, 0), usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
-    lookingOut: nextLookingOut(state.lookingOut - state.rally, { wealthGap, breakdown }, rules.pandemic) + rally, rally, vote, voteWait: vote ? state.politics.term - 1 : Math.max(state.voteWait - 1, 0), mandate, preparation: nextPreparation(state.preparation, dials.preparation, rules.pandemic), strictTired: nextTired(state.strictTired, outbreak?.strict ?? 0, rules.pandemic), strictLoss,
+    lookingOut: nextLookingOut(state.lookingOut - state.rally, { wealthGap, breakdown }, rules.pandemic) + rally, rally, election: electionIn(politics, outside.rolls?.election), vote, voteWait: vote ? state.politics.term - 1 : Math.max(state.voteWait - 1, 0), mandate, preparation: nextPreparation(state.preparation, dials.preparation, rules.pandemic), strictTired: nextTired(state.strictTired, outbreak?.strict ?? 0, rules.pandemic), strictLoss,
     pandemic: outbreak && { ...outbreak, lost, without: outbreak.saved < 1 ? lost / (1 - outbreak.saved) : livesLost(state.population, mortality, withPandemic(illness)) },
     heldBack: nextHeldBack(state.heldBack, illness, outbreak, rules.pandemic), reopened: outbreak ? 0 : lost, blamed,
     crowding: nextCrowding(state.crowding, extraPeople), worksBefore: state.works, lateWorks,

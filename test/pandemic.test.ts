@@ -20,7 +20,7 @@ const run = (response: Response, from: CountryState = start, years = 5, events =
   for (let s = from; states.length < years; states.push(s)) s = playYear(s, events, typical, rules, { pandemic: response }, luck[states.length]);
   return states;
 };
-const rolls = (advice: number, keepOut = 50): Rolls => ({ cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice, building: 50, industry: 50, keepOut, vote: 50 });
+const rolls = (advice: number, keepOut = 50): Rolls => ({ cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice, building: 50, industry: 50, keepOut, vote: 50, election: 0 });
 const near = (a: number, b: number, by = 1e-9) => assert.ok(Math.abs(a - b) < by, `${a} is not ${b}`);
 const advised = run("advise"), strict = run("strict"), calm = run("advise", start, 5, []);
 
@@ -241,5 +241,5 @@ test("the toll says how it went, and counts deaths on reopening", () => {
 });
 test("giving one roll leaves the rest at average luck", () => {
   const step = (rolls?: Partial<Rolls>) => stepCountry(start, { ...ORDINARY, shock: shockOn(VULNERABILITY.AUS, covid, 2024), rolls }, rules, { pandemic: "strict", integrity: 1, building: 0.5 });
-  assert.deepEqual(step({ keepOut: 0, vote: 49 }), step());
+  assert.deepEqual(step({ keepOut: 0, vote: 49, election: 0 }), step());
 });

@@ -54,11 +54,16 @@ export function playYear(state: CountryState, events: WorldEvent[], settings: Se
 /** Whether the governor was forced out over a scandal. */
 export const wasForcedOut = (turns: Turn[]) => turns.some((t) => governorOut(t.state));
 
+/** Whether the government lost an election this year. */
+export const lostElection = (state: CountryState) => state.election?.worked === 0;
+/** Whether it ever lost one. */
+export const wasVotedOut = (turns: Turn[]) => turns.some((t) => lostElection(t.state));
+
 /** Whoever watches the game decides what happens when society collapses. */
 export type OnCollapse = (turns: Turn[]) => "continue" | "end";
 
 /** Plays Australia forward from 2023. `random` is for world events, which also settle each year's luck, so every governor can face the same future. The game pauses for `onCollapse` when society collapses.
- * It ends when a scandal forces the governor out, unless there is a `successor` to play on. */
+ * It ends when a scandal forces the governor out or an election is lost, unless there is a `successor` to play on. */
 export function play(
   years: number, settings: Settings, random: () => number, govern: Governor = doNothing, start = australiaIn(2023), onCollapse: OnCollapse = () => "continue", successor?: Governor,
 ): Turn[] {
@@ -76,7 +81,7 @@ export function play(
     state = playYear(state, events, settings, rules, plan, rolls, unchanged?.mortality);
     turns.push({ state, events, rolls });
     if (collapsesIn(turns).at(-1) === state.year && onCollapse(turns) === "end") break;
-    if (governorOut(state)) {
+    if (governorOut(state) || lostElection(state)) {
       if (!successor) break;
       governor = successor;
       unchanged = undefined; // the next one is not blamed for this one's deaths

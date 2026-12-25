@@ -167,7 +167,7 @@ Seven groups judge the government: low-income households, private workers, gover
 - **Raising company tax** by 1% of GDP: bosses fall to 10 and campaign, so approval drops about 6 points in the first year, then recovers over about 10. Businesses slowly invest less, which costs about 1% of income in the end, partly offset by lower debt. If the money goes to health, low-income households are happier with the government than before within 5 years.
 - **One big step costs more than several small ones,** and losing something hurts more than gaining it pleases.
 - **The popular choice can be the wrong one.** More health spending on borrowed money is the best-liked choice in its first year, and 89 of 100 versions go broke.
-- **Approval mostly just slows a government.** Nobody can vote it out until elections are added, but very low approval helps push society towards breakdown.
+- **Elections can be lost.** A government is safe with approval above 43 and has an even chance at 33. Losing ends the game. Very low approval also helps push society towards breakdown.
 
 The term is a starting setting: `australiaIn(2023, undefined, 4)` gives four years between elections. Group tastes are assumed. See [docs/links.md](docs/links.md).
 

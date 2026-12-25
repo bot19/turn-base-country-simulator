@@ -53,7 +53,7 @@ test("a vote with nothing to share is no vote, and people are asked once a term"
   assert.throws(() => live({ ask: true, integrity: -1 }, 1), /cannot be put to a vote/);
 });
 test("the country that loses few people is more popular a year later, and the gap is nearly gone after five", () => {
-  const lucky: Rolls = { cleanUp: 50, scandal: 50, forcedOut: 50, jailed: 50, blamed: 50, better: 50, howMuch: 50, advice: 0, building: 50, industry: 50, keepOut: 0, vote: 0 };
+  const lucky: Rolls = { cleanUp: 50, scandal: 50, forcedOut: 50, jailed: 50, blamed: 50, better: 50, howMuch: 50, advice: 0, building: 50, industry: 50, keepOut: 0, vote: 0, election: 0 };
   const few = live({ pandemic: "keepOut" }, 8, start, covid, typical, lucky), many = live({}, 8, start, covid, typical, { ...lucky, advice: 99 }), gap = (i: number) => few[i].politics.approval - many[i].politics.approval;
   assert.ok(gap(1) > 1 && Math.abs(gap(7)) < gap(1) / 2, `${gap(1)} ${gap(7)}`);
   assert.ok(few[1].lookingOut > many[1].lookingOut + 1 && few[7].lookingOut - many[7].lookingOut < 0.5);

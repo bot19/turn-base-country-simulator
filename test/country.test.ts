@@ -7,7 +7,7 @@ import { RANGES, typical } from "../src/versions.ts";
 import { CALM, dice } from "../src/world-events.ts";
 import { KINDS, USUAL_DEBT, extraInterest, learnEconomyRule, nextRepair } from "../src/economy.ts";
 import { figure, hasBudgetData, loadEconomy } from "../src/economy-panel.ts";
-import { play } from "../src/sandbox.ts";
+import { doNothing, play } from "../src/sandbox.ts";
 import { BROKE, YEARS_REFUSED } from "../src/society.ts";
 import { averageLeak } from "../src/economy-score.ts";
 
@@ -39,7 +39,7 @@ test("rising debt lowers income but not jobs", () => {
   assert.equal(rising.unemployment, steady.unemployment);
 });
 test("a country that goes broke stops paying, is forced to cut, and plays on", () => {
-  const turns = play(50, typical, dice(7), undefined, { ...start, debt: 240, debtBefore: 235 });
+  const turns = play(50, typical, dice(7), undefined, { ...start, debt: 240, debtBefore: 235 }, undefined, doNothing);
   const broke = turns.findIndex((t) => t.state.debt > BROKE), [last, next, later] = [0, 1, 2].map((n) => turns[broke + n].state);
   assert.equal(turns.length, 50);
   assert.ok(next.defaults === 1 && next.lockedOut === YEARS_REFUSED && next.debt < last.debt * 0.7);

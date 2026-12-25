@@ -44,11 +44,12 @@ Poverty, crime, politics and what holds the country together. Tags and confidenc
 | Seven groups: low-income households, private workers, government workers, retirees, small business, big business bosses and non-citizens | They want different things. Non-citizens cannot vote but can protest | ![Owner][owner] |
 | Approval starts at 50, which lets two policies move by their full yearly limit | Popular governments get more done | ![Owner][owner] |
 | Half as much gets through in the last year before an election | Governments turn cautious | ![Owner][owner] |
-| Elections come every 3 years, but nobody can lose one yet | The term is a starting setting | ![Owner][owner] |
+| Elections come every 3 years | The term is a starting setting | ![Owner][owner] |
 | Good news counts for half as much as bad | People feel losses more | ![Owner][owner] |
 | People forget 35% of a reaction each year | Anger fades | ![Owner][owner] |
 | Angry bosses campaign, which lowers approval in every other group | Their power is money, not striking | ![Owner][owner] |
 | Strikes and protests start in any group below 30 | Patience runs out | ![Owner][owner] |
+| A government can lose an election. It is safe with approval above 43, has an even chance at 33 and always loses below 23 | Kinder than real life, where governments lose about one in four, or nobody would govern for 50 years | ![Claude][claude] |
 | Neglect costs approval: 5 points a year for each extra death per 1,000 people that the government's own choices caused, fading by about a third a year | Agreed that deaths must change the living. The size is partly a guess | ![Claude][claude] |
 | Bad luck is not blamed. Deaths are compared with the same country and luck, had the government changed nothing | Earthquakes cost governments little; avoidable crashes cost them more | ![Claude][claude] |
 | It costs more where people speak up, and nothing where nobody dares | Fear hides anger | ![Claude][claude] |

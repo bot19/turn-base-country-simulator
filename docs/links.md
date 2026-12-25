@@ -552,6 +552,7 @@ Only migration above or below the ordinary level counts. The ordinary budget is 
   [Critics](https://australiainstitute.org.au/post/cut-the-company-tax-rate-why-would-you) dispute it, so our low end is 0.2. It takes about 20 years. That is assumed.
 - **Left out:** the media as its own group, young people, farmers, regions, groups changing size as the country ages, and skilled migrants leaving over politics.
 - **Neglect:** agreed by the owner, with the evidence in the [roadmap](roadmap.md#4-deaths-change-the-living). A health cut of 1% of GDP is blamed for about 6,000 deaths a year after 10 years, and costs about 4 points of approval from then on, in one typical future. Assumed.
+- **Elections:** the sizes are assumed, so that about 13 of 100 governments that change nothing are voted out within 50 years. Cutting health loses office in 57, everything at once in 48, two steps of favours in 86, and fighting corruption in 5 (seed 1). Parties, seats and campaigns are not modelled, and elections are always fair.
 
 ## Poverty and breakdown
 
@@ -774,7 +775,7 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Lenders never panic:** interest rises smoothly with debt, then they all refuse at 250%. Real lenders can lose confidence suddenly.
 - **Old loans reprice at once:** real governments keep their old, cheaper loans for years.
 - **Income tax and GST are one dial:** they hit groups differently, and we do not show who pays.
-- **Unpopular choices are only slower, not stopped.** Approval recovers within about 10 years whatever the choice, and nobody can lose an election yet.
+- **Unpopular choices are slower, and can lose an election.** But approval recovers within about 10 years whatever the choice, so a government that survives the first two elections is usually safe.
 - **Company tax may look too good.** It cuts debt almost as well as tax on people, but profits may be moved overseas to avoid it. That is not modelled.
 - **Unemployment is too tame in a crisis.** Even a Greek-size slump reaches only 14%, because Australia's jobs react mildly to growth. So joblessness rarely pushes the breakdown score hard.
 - **The wealth gap barely moves.** It stays near 0.61 in most versions, because its links are small and slow. We have not modelled shares, inheritance or taxes on wealth.

@@ -40,6 +40,7 @@ What the governor can do, how luck works and how the game is scored. Tags and co
 |---|---|---|
 | One turn is one year. The sandbox starts from Australia in 2023 | It is the latest year with full data | ![Owner][owner] |
 | Being forced out over a scandal ends the game | It is the one way a governor personally loses | ![Owner][owner] |
+| Losing an election ends the game too | Being unpopular should matter, not only slow things down | ![Claude][claude] |
 | Collapse pauses with a report card, then can go on | A country does not stop existing | ![Owner][owner] |
 | Going broke does not end the game | People live through it, and it hurts | ![Owner][owner] |
 | The government never changes course by itself | The governor's choices should be the only difference | ![Owner][owner] |

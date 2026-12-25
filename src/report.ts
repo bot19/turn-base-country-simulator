@@ -6,7 +6,7 @@ import { mean, sum } from "./history.ts";
 import { tollIn } from "./pandemic.ts";
 import { ageOneYear } from "./population.ts";
 import { DIALS, LIMITS, NO_CHANGE, type Dials } from "./policies.ts";
-import { playYear, type Turn } from "./sandbox.ts";
+import { lostElection, playYear, type Turn } from "./sandbox.ts";
 import { nextMinisters } from "./ministers.ts";
 import { governorOut } from "./scandal.ts";
 import { BROKE, COLLAPSE, PRESSURES, YEARS_REFUSED, pressuresOn, type Pressures } from "./society.ts";
@@ -125,6 +125,7 @@ export function whatLedHere(turns: Turn[], start = australiaIn(2023)): { year: n
     const { year } = state;
     for (const name of DIALS) if (Math.abs(state.dials[name]) >= LIMITS[name].perYear / 2 - 1e-9) note(name, year, describe(name, turns.at(-1)!.state.dials) + triesIn(turns, name));
     for (const e of events) if (e.started === year && VULNERABILITY.AUS.exposure[e.kind] > 0 && e.kind !== "resourceBoom" && e.severity >= SEVERE) note(`${e.kind}${year}`, year, `world event: ${e.kind.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`)}, severity ${e.severity}${e.kind === "pandemic" ? tollFrom(turns, year) : ""}`);
+    if (lostElection(state)) note(`election${year}`, year, `election lost: approval ${state.politics.approval.toFixed(0)}, with a ${state.election!.chance.toFixed(0)}% chance of winning`);
     if (state.vote) note(`vote${year}`, year, `people vote ${state.vote.worked ? "to share the cost" : "no, so nothing changes"}: ${voteShare(state)}% yes`);
     if (state.lockedOut === YEARS_REFUSED) note(`default${year}`, year, "broke: lenders refuse, debts go unpaid, spending is cut by force");
     if (state.scandal?.exposed === 1) note("scandal", year, `scandal: favours for donors come out, ${scandals === 1 ? "the only time" : `the first of ${scandals} times`}`);
@@ -183,7 +184,7 @@ function ratingLines(rating: Rating): string[] {
 export function reportCard(turns: Turn[], settings: Settings = typical, start = australiaIn(2023)): string {
   const { state } = turns.at(-1)!, down = state.breakdown >= COLLAPSE;
   return [
-    `${governorOut(state) ? "GAME OVER, YOU WERE FORCED OUT" : down ? "SOCIETY HAS COLLAPSED" : "HOW YOU GOVERNED"}: ${state.year}, year ${turns.length}`, "",
+    `${governorOut(state) ? "GAME OVER, YOU WERE FORCED OUT" : lostElection(state) ? "GAME OVER, YOU LOST THE ELECTION" : down ? "SOCIETY HAS COLLAPSED" : "HOW YOU GOVERNED"}: ${state.year}, year ${turns.length}`, "",
     "What led here", ...whatLedHere(turns, start).map(({ year, what }) => `  ${year}  ${what}`), "",
     ...ratingLines(rate(turns, settings, start)),
   ].join("\n");

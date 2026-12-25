@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.39.0
+
+- Governments can now lose elections, which ends the game. They are safe with approval above 43, have an even chance at 33 and always lose below 23. Comparisons carry on under a government that changes nothing, as after a scandal.
+- Over 50 years, 13 of 100 governments that change nothing are voted out, 57 that cut health and 86 that do many favours for donors (seed 1).
+- `npm run policies` shows how often each choice is voted out. It uses more of the computer's cores, and takes about 20 seconds.
+
 ## 0.38.0
 
 - A government can ask people to share a cost: `ask` puts this year's changes and pandemic response to a vote. Trust in the government and each other, and danger, win votes. Cost loses them.

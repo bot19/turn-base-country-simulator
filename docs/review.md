@@ -10,3 +10,4 @@ Claude built these without asking, at your request, and they are all orange. The
 | 4 | Any change except favours can be put to a vote, at most once a term, and always when a pandemic arrives | You wanted people to choose a sacrifice together | 9 in 10 votes on strict pandemic rules pass, and 6 in 10 on dearer health care |
 | 5 | If the vote fails, nothing happens at all, and only advice is left for that whole pandemic | Otherwise asking would mean nothing | A distrusted government loses 2 more points of approval |
 | 6 | The first year of strict rules no longer costs approval, and few deaths win up to 4 points for a while | 2020 surveys | Protecting people is no longer punished |
+| 7 | Governments can lose elections, which ends the game. Safe above 43 approval, an even chance at 33 | Being unpopular should matter | 13 of 100 governments that change nothing are voted out within 50 years, 57 that cut health |

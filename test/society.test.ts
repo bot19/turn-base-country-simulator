@@ -134,7 +134,7 @@ test("a slump the size of Greece's strains society without bringing it down, and
 
 /** A weak country with every problem at once, facing nothing worse than bad luck. */
 const crisis: CountryState = { ...start, debt: 260, debtBefore: 240, balance: -20, unemployment: 25, crime: 1.7, strength: 30, usualStrength: 30, breakdown: 80, breakdownBefore: 70 };
-const spiral = play(20, typical, dice(1), doNothing, crisis);
+const spiral = play(20, typical, dice(1), doNothing, crisis, undefined, doNothing);
 test("many problems at once can bring society down, and the game goes on", () => {
   assert.ok(hasCollapsed(spiral) && spiral.length === 20);
 });

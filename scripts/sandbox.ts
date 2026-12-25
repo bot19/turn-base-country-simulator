@@ -10,7 +10,7 @@ import { workingAgePerOlder } from "../src/ageing.ts";
 import type { Attempt } from "../src/chance.ts";
 import { happinessScore } from "../src/happiness.ts";
 import { range, total } from "../src/history.ts";
-import { aimFor, doNothing, hasCollapsed, play, wasForcedOut, wentBroke, type OnCollapse } from "../src/sandbox.ts";
+import { aimFor, doNothing, hasCollapsed, play, wasForcedOut, wasVotedOut, wentBroke, type OnCollapse } from "../src/sandbox.ts";
 import { BROKE } from "../src/society.ts";
 import { reportCard } from "../src/report.ts";
 import { DIALS, checkChoices, UNTOUCHED } from "../src/policies.ts";
@@ -59,7 +59,7 @@ console.table(Object.fromEntries(turns.filter((t) => t.state.year % 10 === 0 || 
   "people (m)": (total(s.population) / 1e6).toFixed(1), "working-age people per person over 65": workingAgePerOlder(s.population).toFixed(1),
   "migrants needed (000)": (s.migrationNeed / 1000).toFixed(0), "refugees from wars, unplanned (000)": (s.unplanned / 1000).toFixed(1), "skilled places filled (%)": (s.placesFilled * 100).toFixed(0),
 }])));
-if (!hasCollapsed(turns) || wasForcedOut(turns)) console.log(`\n${reportCard(turns)}\n`);
+if (!hasCollapsed(turns) || wasForcedOut(turns) || wasVotedOut(turns)) console.log(`\n${reportCard(turns)}\n`);
 
 const versions = range(1, 100).map((i) => { const random = dice(seed * 1000 + i); return play(YEARS, drawSettings(random), random, govern, undefined, undefined, doNothing); });
 const spread = (pick: (v: (typeof versions)[number]) => number, digits: number) => {
@@ -78,4 +78,4 @@ console.table({
   "worst breakdown /100": spread((v) => Math.max(...v.map((t) => t.state.breakdown)), 0),
   "years of recession": spread((v) => v.filter((t) => t.state.growth < 0).length, 0),
 });
-console.log(`Went broke (debt above ${BROKE}% of GDP): ${versions.filter((v) => wentBroke(v.at(-1)!.state)).length} of 100. Society collapsed: ${versions.filter(hasCollapsed).length} of 100. Governor forced out: ${versions.filter(wasForcedOut).length} of 100, after which the next one changes nothing`);
+console.log(`Went broke (debt above ${BROKE}% of GDP): ${versions.filter((v) => wentBroke(v.at(-1)!.state)).length} of 100. Society collapsed: ${versions.filter(hasCollapsed).length} of 100. Governor forced out: ${versions.filter(wasForcedOut).length} of 100. Voted out: ${versions.filter(wasVotedOut).length} of 100. After either, the next one changes nothing`);

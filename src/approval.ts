@@ -1,3 +1,4 @@
+import { attempt, type Attempt } from "./chance.ts";
 import { sum } from "./history.ts";
 import { USUAL_SPEAKING_UP } from "./scandal.ts";
 import { DIALS, LIMITS, UNTOUCHED, type Dials } from "./policies.ts";
@@ -151,6 +152,17 @@ const judge = ({ feels, owners }: Group, now: Results, usedTo: Results) =>
   + feels.care * (now.care - usedTo.care) * 100 + feels.poverty * (now.poverty - usedTo.poverty) + feels.pay * (now.pay - usedTo.pay)
   + GAP_ANGER * (now.wealthGap - usedTo.wealthGap) * 100 + TRUST_IN_STATE * (now.strength - usedTo.strength) + BREAKDOWN_FEAR * (now.breakdown - usedTo.breakdown)
   + (dearerHousing(owners) * Math.log(now.housingCost / usedTo.housingCost) + CRIME_FEAR * Math.log(now.crime / usedTo.crime)) * 100;
+
+/** Approval at which an election is even, and points of chance for each point of approval above it. So a government is safe above 43 and lost below 23. Assumed: kinder than real life, or nobody would govern for 50 years. */
+const EVEN = 33, SURE = 5;
+/** Chance out of 100 that a government wins an election. */
+export const winningChance = (approval: number) => Math.min(Math.max(50 + SURE * (approval - EVEN), 0), 100);
+/** The election at the end of a term, if this was the year. `roll` is luck; without one, the likelier result happens. */
+export const electionIn = ({ approval, served }: Politics, roll?: number): Attempt | undefined => {
+  if (served !== 0) return undefined;
+  const chance = winningChance(approval);
+  return { chance, worked: roll === undefined ? Number(chance >= 50) : attempt(chance, roll) };
+};
 
 /** Anger is smaller if people voted for the change. */
 const ease = (reaction: number, eased: number) => (reaction < 0 ? reaction * (1 - eased) : reaction);

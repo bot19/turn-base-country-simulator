@@ -1,10 +1,11 @@
 // Compares choices, each asked for until it gets through and 1% of GDP unless noted, in the same futures, across 100 versions of the country.
 // Usage: npm run policies -- 7   (any whole number picks different futures)
+import { availableParallelism } from "node:os";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { workingAgePerOlder } from "../src/ageing.ts";
 import { mean, range, total } from "../src/history.ts";
 import { australiaIn, ordinaryMigration } from "../src/australia.ts";
-import { aimFor, doNothing, hasCollapsed, play as playUntilOut, wasForcedOut, wentBroke, type Governor, type Turn } from "../src/sandbox.ts";
+import { aimFor, doNothing, hasCollapsed, play as playUntilOut, wasForcedOut, wasVotedOut, wentBroke, type Governor, type Turn } from "../src/sandbox.ts";
 import { educationScore } from "../src/education.ts";
 import { happinessScore, happyYears } from "../src/happiness.ts";
 import { MIX, byKind, crimeScore } from "../src/newcomers.ts";
@@ -47,7 +48,7 @@ const plans: Record<string, Governor> = {
 };
 
 const start = australiaIn(2023), statesOf = (turns: Turn[]) => turns.map((t) => t.state);
-const summary = (turns: Turn[], unchanged: Turn[]) => ({ end: turns.at(-1)!.state, happyYears: mean(statesOf(turns).map(happyYears)), avoided: deathsAvoided(statesOf(turns), statesOf(unchanged), start).avoided, collapsed: hasCollapsed(turns), out: wasForcedOut(turns), worst: Math.max(...turns.map((t) => t.state.breakdown)) });
+const summary = (turns: Turn[], unchanged: Turn[]) => ({ end: turns.at(-1)!.state, happyYears: mean(statesOf(turns).map(happyYears)), avoided: deathsAvoided(statesOf(turns), statesOf(unchanged), start).avoided, collapsed: hasCollapsed(turns), out: wasForcedOut(turns), votedOut: wasVotedOut(turns), worst: Math.max(...turns.map((t) => t.state.breakdown)) });
 type Summary = ReturnType<typeof summary>;
 const versions = (from: number, to: number) => range(from, to).map((i) => {
   const settings = drawSettings(dice(seed * 1000 + i)), run = (g: Governor) => play(YEARS, settings, dice(seed * 1000 + i + 500), g), unchanged = run(doNothing);
@@ -58,9 +59,10 @@ if (!isMainThread) {
   parentPort!.postMessage(versions(workerData.from, workerData.to));
   process.exit();
 }
-// The 100 versions do not depend on each other, so four threads share them.
-const parts = range(0, 3).map((n) => new Promise<ReturnType<typeof versions>>((done, fail) =>
-  new Worker(new URL(import.meta.url), { argv: [String(seed)], workerData: { from: n * 25 + 1, to: (n + 1) * 25 } }).once("message", done).once("error", fail)));
+// The 100 versions do not depend on each other, so several threads share them. Two are left free for everything else.
+const THREADS = Math.min(Math.max(availableParallelism() - 2, 1), 10), first = (n: number) => Math.round((n * 100) / THREADS) + 1;
+const parts = range(0, THREADS - 1).map((n) => new Promise<ReturnType<typeof versions>>((done, fail) =>
+  new Worker(new URL(import.meta.url), { argv: [String(seed)], workerData: { from: first(n), to: first(n + 1) - 1 } }).once("message", done).once("error", fail)));
 
 console.log("Compared with no change, in one future: GDP per person (%), then people");
 const usual = play(YEARS, typical, dice(seed));
@@ -112,7 +114,7 @@ table((name) => ({
 }));
 console.log("How many of the 100 versions went broke, or ended worse than with no change. Fewer happy years counts the average of all years, not the last");
 table((name) => ({
-  "went broke": futures.filter((f) => wentBroke(end(f[name]))).length, collapsed: futures.filter((f) => f[name].collapsed).length, "governor forced out": futures.filter((f) => f[name].out).length,
+  "went broke": futures.filter((f) => wentBroke(end(f[name]))).length, collapsed: futures.filter((f) => f[name].collapsed).length, "governor forced out": futures.filter((f) => f[name].out).length, "voted out": futures.filter((f) => f[name].votedOut).length,
   "more poverty (by over 0.1)": futures.filter((f) => end(f[name]).poverty > end(f["no change"]).poverty + 0.1).length,
   poorer: worse(name, income), "more crime (by over 0.1)": futures.filter((f) => crime(f[name]) > crime(f["no change"]) + 0.1).length, "dearer housing": futures.filter((f) => end(f[name]).housingCost > end(f["no change"]).housingCost + 0.001).length, "less happy": worse(name, happiness), "fewer happy years (average of all years)": worse(name, happy),
 }));
