@@ -30,6 +30,9 @@ npm run economy:test     # economy rules, in countries they never learned from
 npm run australia        # all systems linked, 2010-2023, against real history
 npm run sandbox -- 7     # 50 years with random world events; change 7 for a different future
 npm run sandbox -- 7 health=1 tax=1   # the same, aiming for these policies, with a report card
+npm run sandbox -- 7 country=indonesia  # another country
+npm run sandbox -- 7 pandemic=strict ask=yes  # asks people to vote on it first
+npm run ai -- 7 10 "claude -p"  # lets an AI govern for 10 years. Each year is one request, which may cost money
 npm run sandbox -- 7 pandemic=strict  # strict rules in every pandemic, instead of advice
 npm run sandbox -- 7 pandemic=keepOut # tries to keep every pandemic out, then strict rules if it gets in
 npm run policies -- 7    # tax and spending choices compared in the same futures

@@ -199,7 +199,7 @@ Common-sense tests: of two countries with equal deaths, only the one that cut he
 - Elections: built in 0.39.0
 - Policing and justice: built in 0.41.0
 - A second country: Indonesia, built in 0.42.0
-- An AI governor, scored on the four-part rating. Hide names and dates if it plays real countries
+- An AI governor: built in 0.43.0. Not yet tried with a real AI
 
 ## Questions for the owner
 

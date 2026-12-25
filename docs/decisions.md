@@ -27,6 +27,7 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | [Dice](decisions/game.md#dice) | Hard things can fail. Everyone faces the same luck | Assumed | ![Owner][owner] ![Claude][claude] |
 | [World events](decisions/game.md#world-events) | Seven kinds of event, many small and few huge | Mostly assumed | ![Owner][owner] ![Claude][claude] |
 | [Countries](decisions/game.md#countries) | Australia, or Indonesia with its own people, income and state | Mostly assumed | ![Claude][claude] |
+| [AI governor](decisions/game.md#ai-governor) | Any AI can govern, without being told which country it is | Not yet tried with a real AI | ![Claude][claude] |
 | **[People](decisions/people.md)** | | | |
 | [Population](decisions/people.md#population) | Follows every age, one year at a time | Tested | ![Owner][owner] |
 | [Birth rates](decisions/people.md#birth-rates) | Follow their recent path and wealth | Tested, except wealth | ![Owner][owner] |

@@ -685,7 +685,7 @@ Points of growth lost or gained, against each country's own earlier average (Wor
 |---|---|---|---|
 | Financial crisis, 2009 | -1.9 / -1.5 | -1.6 / -0.8 | **-2.7 / -6.8** |
 | Pandemic, 2020 | -2.6 / -2.5 | -7.3 / -7.1 | -3.9 / -6.3 |
-| Pandemic, 2021 | 1.4 / -0.5 | 1.7 / -1.3 | 2.1 / 4.0 |
+| Pandemic, 2021 | 1.4 / -0.5 | 1.6 / -1.3 | 2.1 / 4.0 |
 | Oil crash, 2016 | 0.0 / 0.0 | -0.6 / -0.8 | -4.3 / -4.2 |
 
 Resource price booms and crashes are in Industries and mining, above.

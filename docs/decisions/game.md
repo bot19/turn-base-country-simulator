@@ -2,7 +2,7 @@
 
 What the governor can do, how luck works and how the game is scored. Tags and confidence labels are explained in the [overview](../decisions.md).
 
-[Goal and rating](#goal-and-rating) · [Turns and endings](#turns-and-endings) · [Policies](#policies) · [Uncertainty](#uncertainty) · [Dice](#dice) · [World events](#world-events) · [Countries](#countries)
+[Goal and rating](#goal-and-rating) · [Turns and endings](#turns-and-endings) · [Policies](#policies) · [Uncertainty](#uncertainty) · [Dice](#dice) · [World events](#world-events) · [Countries](#countries) · [AI governor](#ai-governor)
 
 ## Goal and rating
 
@@ -130,6 +130,20 @@ The game rolls 0 to 99. It works if the roll is below the chance.
 | Australia absorbs half of any shock | Set by looking at 2009 and 2020 | ![Owner][owner] |
 
 **Known gap:** there are no home-grown shocks yet, such as a housing crash, so bad years are too mild.
+
+[↑ Back to overview](../decisions.md#at-a-glance)
+
+## AI governor
+
+`briefing -> any AI command -> choices -> next year -> report card`
+
+| Decision | Why | Decided by |
+|---|---|---|
+| The game sends a briefing to any command you name and reads back its choices | It works with any AI, and this project never handles keys | ![Claude][claude] |
+| The briefing hides the country's name and the year, and gives sizes against the start | An AI could otherwise play from memory | ![Claude][claude] |
+| It remembers only its own note from last turn | Each year costs about the same, however long the game | ![Claude][claude] |
+| An answer that breaks the rules is explained and tried again twice. Then nothing changes that year | Mistakes should cost something, but not end the game | ![Claude][claude] |
+| It is graded like a person, beside three simple governments in the same future | A grade means little without a rival | ![Claude][claude] |
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

@@ -1,6 +1,6 @@
 {
   "name": "turn-base-country-simulator",
-  "version": "0.42.0",
+  "version": "0.43.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -21,6 +21,7 @@
     "economy:test": "node scripts/test-economy-rules.ts",
     "australia": "node scripts/run-australia.ts",
     "sandbox": "node scripts/sandbox.ts",
+    "ai": "node scripts/ai-governor.ts",
     "policies": "node scripts/compare-policies.ts"
   },
   "devDependencies": {

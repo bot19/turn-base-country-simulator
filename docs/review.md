@@ -18,3 +18,4 @@ Claude built these without asking, at your request, and they are all orange. The
 | 12 | Indonesia is the second country, using Australia's rules with its own people, income, debt and state | It differs most from Australia among the countries we had data for | Voters still have Australian tastes, and there is no history test for it |
 | 13 | Poorer countries win back less income after a pandemic | They were still behind in 2023 | Indonesia wins back about 44% of what Australia would |
 | 14 | A state that was always weak no longer rots by itself | Indonesia's strength fell in nearly every future, which its record does not show | Softens your state strength rule, but nothing changes for Australia |
+| 15 | An AI governor plays through any command you name, not a built-in connection | No keys to look after, no new packages, and any AI can play | You need an AI command on your computer. Tried only with a scripted player so far |

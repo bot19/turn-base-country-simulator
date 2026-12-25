@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.43.0
+
+- An AI can now govern: `npm run ai -- 7 10 "claude -p"` plays 10 years of future 7 with any command that reads a briefing and prints its choices. It is graded like a person, beside three simple governments in the same future.
+- The briefing hides the country's name, the year and real sizes, so an AI cannot play from memory. The command runs in an empty folder, so it does not start beside the game's code.
+- Answers that break the rules are explained and tried again twice. After that, nothing changes that year.
+- Tested with a scripted player only, not yet with a real AI.
+
 ## 0.42.0
 
 - Indonesia can now be played: `npm run sandbox -- 7 country=indonesia`. It has its own people, income, debt, state strength, death rates and exposure to shocks, and otherwise uses Australia's rules.
