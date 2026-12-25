@@ -15,6 +15,8 @@ type EventRules = {
   growth: number[];
   /** Share of normal migration that still happens each year, at severity 100. */
   migration?: number[];
+  /** Pandemics only: share of the full rise in deaths each year. */
+  deaths?: number[];
   /** How much more the budget suffers per point of growth lost, compared with other shocks. */
   budgetCost: number;
   /** Chance per year of starting, at severity 30 or more. */
@@ -25,7 +27,7 @@ type EventRules = {
 
 export const EVENTS: Record<EventKind, EventRules> = {
   financialCrisis: { modelledOn: "2008-09 crisis", growth: [-15, -2, -2], budgetCost: 1, chance: 0.05, tail: 1 },
-  pandemic: { modelledOn: "COVID-19", growth: [-13, 7, 3], migration: [0.8, 0, 0.9], budgetCost: 1, chance: 0.05, tail: 0.71 },
+  pandemic: { modelledOn: "COVID-19", growth: [-13, 7, 3], migration: [0.8, 0, 0.9], deaths: [1, 1, 0], budgetCost: 1, chance: 0.05, tail: 0.71 },
   oilCrash: { modelledOn: "2014-16 oil price fall", growth: [-3, -8, -8, -4], budgetCost: 2.5, chance: 0.1, tail: 1 },
   // Wars only send refugees so far (see wars.ts). Lost trade and dearer oil are not modelled.
   war: { modelledOn: "Syria, 2012-17", growth: [0, 0, 0, 0, 0, 0], budgetCost: 0, chance: 0.2, tail: 1 },
@@ -52,9 +54,10 @@ export const VULNERABILITY: Record<"AUS" | "IDN" | "SAU", Vulnerability> = {
   SAU: { exposure: { financialCrisis: 0.3, pandemic: 0.5, oilCrash: 0.9, war: 0, ...resources(0) }, resilience: 0.4 },
 };
 
-/** `resources` is how much bigger (+) or smaller (-) resource prices leave the economy this year, in %. */
-export type Shock = { growth: number; budget: number; migration: number; resources: number };
-export const CALM: Shock = { growth: 0, budget: 0, migration: 1, resources: 0 };
+/** `resources` is how much bigger (+) or smaller (-) resource prices leave the economy this year, in %.
+ * `illness` is the size of a pandemic while it kills, where 1 is COVID-19 and 0 is none, and `illnessLoss` is the % of income it took in its first year. */
+export type Shock = { growth: number; budget: number; migration: number; resources: number; illness: number; illnessLoss: number };
+export const CALM: Shock = { growth: 0, budget: 0, migration: 1, resources: 0, illness: 0, illnessLoss: 0 };
 
 /** Damage = severity x exposure x (1 - resilience), spread over the years of each event. */
 export function shockOn(country: Vulnerability, events: WorldEvent[], year: number, strength = 1): Shock {
@@ -64,6 +67,11 @@ export function shockOn(country: Vulnerability, events: WorldEvent[], year: numb
     const size = (event.severity / 100) * strength * country.exposure[event.kind] * (1 - country.resilience);
     const growth = (rules.growth[age] ?? 0) * size;
     if (event.kind === "resourceBoom" || event.kind === "resourceCrash") shock.resources += sum(rules.growth.slice(0, age + 1)) * size;
+    // How many die depends on how people respond, not on how exposed the economy is: see pandemic.ts.
+    if (rules.deaths?.[age]) {
+      shock.illness += rules.deaths[age] * (event.severity / 100);
+      shock.illnessLoss -= rules.growth[0] * size;
+    }
     shock.growth += growth;
     shock.budget += Math.min(growth, 0) * rules.budgetCost;
     shock.migration *= 1 - (1 - (rules.migration?.[age] ?? 1)) * Math.min(event.severity / 100, 1);

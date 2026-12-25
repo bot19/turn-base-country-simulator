@@ -89,6 +89,17 @@ export const RANGES = {
   blameTop: [0.1, 0.25, 0.5],
   betterChance: [10, 20, 35],
   worstPick: [10, 25, 40],
+  pandemicDeaths: [14, 18, 27],
+  poorAdvice: [0.2, 0.4, 0.7],
+  eachOther: [0.3, 0.5, 0.7],
+  cannotStay: [0.4, 0.7, 1],
+  strictWins: [0.25, 0.5, 0.75],
+  strictTires: [0.25, 0.5, 0.9],
+  strictRecovery: [5, 10, 20],
+  strictCost: [0.1, 0.3, 1],
+  strictAnger: [0, 3, 8],
+  gapMistrust: [0, 0.25, 0.6],
+  fearMistrust: [0, 20, 40],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -128,4 +139,8 @@ export const withSettings = (rules: CountryRules, s: Settings): CountryRules => 
   strength: { creep: s.creep, cleanUp: s.cleanUp, favourHarm: s.favourHarm, crisisWear: s.crisisWear, corruptionCost: s.corruptionCost, taxLeak: s.taxLeak, gangCrime: s.gangCrime },
   scandal: { exposure: s.exposure, scandalCost: s.scandalCost, habit: s.habit, forceOut: s.forceOut, jail: s.jail, jailLesson: s.jailLesson, cleanUpPride: s.cleanUpPride, blameTop: s.blameTop },
   ministers: { betterChance: s.betterChance, worstPick: s.worstPick },
+  pandemic: {
+    pandemicDeaths: s.pandemicDeaths, poorAdvice: s.poorAdvice, eachOther: s.eachOther, cannotStay: s.cannotStay, strictWins: s.strictWins, strictTires: s.strictTires,
+    strictRecovery: s.strictRecovery, strictCost: s.strictCost, strictAnger: s.strictAnger, gapMistrust: s.gapMistrust, fearMistrust: s.fearMistrust,
+  },
 });

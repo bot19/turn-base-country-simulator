@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.31.0
+
+- Pandemics now kill. One like COVID-19 that nobody acts on kills about 120 in 100,000 people a year for two years, from age 15 up. Lives saved are sound advice x people who follow it x people who are able to.
+- The governor sees that a pandemic has hit, then picks advice or strict rules: `npm run sandbox -- 7 pandemic=strict`. Strict rules save more lives, cost income and approval while they last, and work less well when used again soon.
+- Added "looking out for each other", a second part of culture. It starts at 48 and moves slowly with the wealth gap and breakdown.
+- The report card and sandbox table show lives lost, the share saved and how.
+- The report card now compares with a government that had the same dice rolls, not average luck. It made no difference until doing nothing used a roll.
+- `npm run australia` uses strict rules in 2020-21 and compares extra deaths. It fails badly: 13,300 and 16,000 more deaths, against 5,250 fewer and 2,751 more. Its other misses shrank slightly, because the cost of strict rules lands where the model was too rosy.
+- Years without a pandemic are unchanged. Sandbox futures differ for the same seed, because new uncertain numbers use up dice rolls.
+
 ## 0.30.4
 
 - Settled the rest of the pandemic design in the [roadmap](docs/roadmap.md), with a range and a reason for each number. Decisions made by Claude are tagged orange.

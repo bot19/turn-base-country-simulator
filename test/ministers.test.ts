@@ -11,7 +11,7 @@ import { typical } from "../src/versions.ts";
 import { CALM } from "../src/world-events.ts";
 
 const start = australiaIn(2023, { balance: -1, debt: 49, debtBefore: 50 }), rules = australiaRules(typical, 2023);
-const rolls = (change: Partial<Rolls>): Rolls => ({ cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, ...change });
+const rolls = (change: Partial<Rolls>): Rolls => ({ cleanUp: 99, scandal: 99, forcedOut: 99, jailed: 99, blamed: 99, better: 99, howMuch: 50, advice: 50, ...change });
 const step = (from: CountryState, luck: Rolls, choices: Choices = {}) => stepCountry(from, { ...ORDINARY, shock: CALM, rolls: luck }, rules, choices);
 const every = Array.from({ length: 100 }, (_, i) => i);
 const picks = every.flatMap((better) => every.map((howMuch) => nextMinisters(USUAL_MINISTERS, 1, rules.ministers, rolls({ better, howMuch }))));

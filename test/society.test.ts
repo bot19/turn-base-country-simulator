@@ -17,7 +17,7 @@ import { CALM, dice } from "../src/world-events.ts";
 const start = australiaIn(2023, { balance: -1, debt: 49, debtBefore: 50 }), rules = australiaRules(typical, 2023), { society } = rules;
 const run = (target: Choices = {}, from: CountryState = start, years = 12, govern: Governor = aimFor(target)) => {
   const states = [from];
-  for (let i = 0; i < years; i++) states.push(stepCountry(states.at(-1)!, { ...ORDINARY, shock: CALM }, rules, govern(states.at(-1)!)));
+  for (let i = 0; i < years; i++) states.push(stepCountry(states.at(-1)!, { ...ORDINARY, shock: CALM }, rules, govern(states.at(-1)!, [])));
   return states;
 };
 const life = { unemployment: 5, usualUnemployment: 5, wealth: 60_000, decentIncome: decentIncomeAt(60_000), pay: 0, housingCost: 1, welfare: 0, printed: 0 };

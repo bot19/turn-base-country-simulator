@@ -6,19 +6,19 @@ What is already built is in the [changelog](../CHANGELOG.md), and known weak spo
 
 | Order | Step | Status |
 |---|---|---|
-| 1 | Pandemic response | ▶ Design settled, nothing built |
+| 1 | Pandemic response | ▶ Deaths and the response are built. Preparation is next |
 | 2 | Dice for building projects and help for new industries | Proposed |
 | 3 | Later list | Ideas, not designed |
 
 ## 1. Pandemic response
 
-Today a pandemic only cuts income and migration, and Australia gets most of the income back, so protection would save almost nothing.
+Built: deaths, the three parts, advice or strict rules, and looking out for each other. Preparation is still fixed at 50. How it works is in [links.md](links.md#pandemics).
 
 ### Agreed
 
 **Pandemics cause deaths.** Start from the world average for COVID-19, for a COVID-sized pandemic in an unprepared country, mostly older people.
 That was [about 120 extra deaths per 100,000 people a year](https://pmc.ncbi.nlm.nih.gov/articles/PMC8912932) in 2020-21, so about 230 over the two years. The US had about 179 a year, and 21 countries were above 300.
-**Correction:** this page used to say 120 over two years. The paper's figure is for each year. The owner has been asked to confirm the higher number.
+**Correction:** this page used to say 120 over two years. The paper's figure is for each year, and the owner confirmed 230.
 
 **What saves lives:**
 
@@ -74,13 +74,13 @@ The owner can change any of these. Ranges are low / typical / high. **Assumed** 
 - They cost trust: Australia's [COVID inquiry](https://pmc.gov.au/sites/default/files/resource/download/covid-response-inquiry-summary.pdf) says the public may not comply with similar restrictions next time.
 - [Distancing slipped during 2020 while mask wearing rose](https://www.doi.org/10.1038/s41562-021-01181-x), in 14 countries (search summary only).
 - Supplies wear out: Australia's stockpile must [throw out what expires](https://www.anao.gov.au/work/performance-audit/management-the-national-medical-stockpile). No source gives a speed for overall preparation.
-- Australia's real extra deaths in 2020-21 were [close to zero](https://population.gov.au/sites/population.gov.au/files/2024-10/centre_for_population_-_submission_to_inquiry_into_excess_mortality.pdf): 5,250 fewer than usual in 2020 and 2,751 more in 2021. Expect the model to show too many. Report that as it is, and do not bend the rule to fit.
+- Australia's real extra deaths in 2020-21 were [close to zero](https://population.gov.au/sites/population.gov.au/files/2024-10/centre_for_population_-_submission_to_inquiry_into_excess_mortality.pdf): 5,250 fewer than usual in 2020 and 2,751 more in 2021. The model shows about 13,300 and 16,000 more. Report that as it is, and do not bend the rule to fit.
 
 ### When building
 
 Build in this order, one commit each:
 
-1. Deaths, the three parts, advise or strict, and the new trait. Preparation stays at 50.
+1. ✅ Done in 0.31.0: deaths, the three parts, advise or strict, and the new trait. Preparation stays at 50.
 2. Preparation as a policy that builds up and wears out.
 3. Look again at Indonesia, which `docs/links.md` says recovers from a pandemic too fast.
 
@@ -97,6 +97,7 @@ Not designed yet: what failure costs, and how late a project can run.
 ## 3. Later list
 
 - Floods and fires (proposed), a new kind of event
+- Shutting the border to keep an illness out, as Australia did in 2020 (proposed). Without it, pandemics kill far too many in Australia
 - Other parts of culture, only when something needs them
 - Tougher unemployment in a crisis
 - A wealth gap that moves
@@ -109,4 +110,5 @@ Not designed yet: what failure costs, and how late a project can run.
 
 - Should a broke country keep playing? It does now.
 - How should refugees' own gains count? Happy years currently favour taking none.
+- Should pandemic deaths count for more in the score? Strict rules save about 6,800 lives in a COVID-sized pandemic, but earn no more happy years than advice.
 - How should happy years add up over 50 turns? A governor jailed after 5 years can still get a C.

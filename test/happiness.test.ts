@@ -24,7 +24,7 @@ test("richer, longer lives and more jobs each raise happiness by the stated amou
   assert.ok(Math.abs(gain({ crime: 1.1 }) + 0.0095) < 0.0001);
 });
 test("a deep recession hurts at once, and most of it heals within ten years", () => {
-  const slump = { growth: -8, budget: -8, migration: 1, resources: 0 };
+  const slump = { ...CALM, growth: -8, budget: -8 };
   const years = (first: typeof slump) => {
     const states = [stepCountry(start, { ...ORDINARY, shock: first }, rules)];
     while (states.length < 10) states.push(stepCountry(states.at(-1)!, { ...ORDINARY, shock: CALM }, rules));

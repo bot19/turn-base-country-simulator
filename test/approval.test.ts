@@ -14,7 +14,7 @@ const start = australiaIn(2023, budget), rules = australiaRules(typical, 2023);
 /** Calm years under a governor that keeps asking for `target`. */
 const run = (target: Choices = {}, from: CountryState = start, years = 12, govern: Governor = aimFor(target)) => {
   const states = [from];
-  for (let i = 0; i < years; i++) states.push(stepCountry(states.at(-1)!, { ...ORDINARY, shock: CALM }, rules, govern(states.at(-1)!)));
+  for (let i = 0; i < years; i++) states.push(stepCountry(states.at(-1)!, { ...ORDINARY, shock: CALM }, rules, govern(states.at(-1)!, [])));
   return states;
 };
 const approval = (s: CountryState) => s.politics.approval;

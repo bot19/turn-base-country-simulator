@@ -2,7 +2,7 @@
 
 Poverty, crime, politics and what holds the country together. Tags and confidence labels are explained in the [overview](../decisions.md).
 
-[Poverty and wealth gap](#poverty-and-wealth-gap) · [Crime](#crime) · [Approval](#approval) · [State strength](#state-strength) · [Scandals](#scandals) · [Ministers](#ministers) · [Breakdown](#breakdown)
+[Poverty and wealth gap](#poverty-and-wealth-gap) · [Crime](#crime) · [Approval](#approval) · [State strength](#state-strength) · [Scandals](#scandals) · [Ministers](#ministers) · [Breakdown](#breakdown) · [Pandemics](#pandemics)
 
 ## Poverty and wealth gap
 
@@ -122,4 +122,31 @@ It runs from 0 (calm) to 100 (collapse).
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 
+## Pandemics
+
+`sound advice x people follow it x people are able to = lives saved`
+
+| Decision | Why | Decided by |
+|---|---|---|
+| An unprepared country loses as many people as the world average in 2020-21 | It is measured, not guessed | ![Owner][owner] |
+| That is about 120 extra deaths per 100,000 people **a year**, or about 230 over two years. It was first written down as 120 over two years | The paper's figure is for each year | ![Owner][owner] |
+| The three parts multiply | One weak part ruins the rest | ![Owner][owner] |
+| Add a second culture trait, "looking out for each other" | It is separate from trust in government | ![Owner][owner] |
+| The governor picks advice or strict rules | Advice is cheaper, but needs trust | ![Owner][owner] |
+| Strict rules win over half of those who would not follow, and work half as well if used again soon | A guess, with a wide range | ![Owner][owner] |
+| It covers pandemics only | The rule is about behaviour while an illness spreads | ![Claude][claude] |
+| Strict rules cost about 30% more income than advice, and about 3 approval points a year | Studies of spending and movement in 2020 | ![Claude][claude] |
+| When preparation fails, advice is less than half as good. The usual dice decide | Plans and supplies are not always ready | ![Claude][claude] |
+| Australia starts at 48 out of 100 for looking out for each other. A wider wealth gap and breakdown lower it slowly | Surveys say 42 to 55, and move a few points a decade | ![Claude][claude] |
+| Welfare helps people stay home, because it lowers poverty | People in poverty cannot stop working | ![Claude][claude] |
+| The governor sees that a pandemic has hit before choosing, and advice is used if nothing is chosen | A real government reacts to the news | ![Claude][claude] |
+| Income lost to strict rules comes back when they end | Shops reopen | ![Claude][claude] |
+| A wealth gap 0.01 wider lowers looking out for each other by 0.25 points in the end, and complete breakdown by 20 | The first is from a study of income gaps in many countries. The second is a guess | ![Claude][claude] |
+| Preparation stays at 50 out of 100 until it can be paid for | Neither ready nor unready | ![Claude][claude] |
+
+**Known gap:** nobody can shut the border to keep an illness out, so Australia's real 2020 looks far better than ours. The score barely notices the deaths.
+
+[↑ Back to overview](../decisions.md#at-a-glance)
+
 [owner]: ../tags/owner.svg
+[claude]: ../tags/claude.svg

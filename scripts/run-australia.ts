@@ -13,9 +13,10 @@ const covid = [{ kind: "pandemic", severity: 100, started: 2020 }] as const;
 const states: CountryState[] = [];
 for (let state = start; state.year < 2023; states.push(state)) {
   const year = state.year + 1;
+  // Australia really used strict rules. The plan is ignored in years without a pandemic.
   // Real migration already includes the border closures.
   const shock = { ...shockOn(VULNERABILITY.AUS, [...covid], year), migration: CALM.migration };
-  state = stepCountry(state, { netMigration: yearOf(history, year).netMigration, prices: real("prices", year), shock }, rules);
+  state = stepCountry(state, { netMigration: yearOf(history, year).netMigration, prices: real("prices", year), shock }, rules, { pandemic: "strict" });
 }
 
 const actual = (y: number) => ({
@@ -41,3 +42,10 @@ console.table(Object.fromEntries(Object.entries(names).map(([key, label]) => {
     "model 2011-19": miss(before, (s) => guess(s)[k], k), "no change 2011-19": miss(before, () => guess(start)[k], k),
   }];
 })));
+
+/** Deaths above usual, or below if negative. ABS, in Treasury's submission to the excess deaths inquiry. */
+const REAL_EXTRA_DEATHS: Record<number, number> = { 2020: -5250, 2021: 2751 };
+console.log("Extra deaths in the pandemic, with strict rules. The model saves a share of lives but cannot keep the illness out, as Australia did by closing its border");
+console.table(Object.fromEntries(states.filter((s) => s.pandemic).map(({ year, pandemic }) => [year, {
+  model: Math.round(pandemic!.lost), real: REAL_EXTRA_DEATHS[year], "saved (%)": (pandemic!.saved * 100).toFixed(0),
+}])));

@@ -91,7 +91,7 @@ The game rolls 0 to 99. It works if the roll is below the chance.
 | Event | Modelled on | Chance a year | What it does |
 |---|---|---|---|
 | Financial crisis | 2008-09 | 5% | Cuts income |
-| Pandemic | COVID-19 | 5% | Cuts income and migration. No deaths yet |
+| Pandemic | COVID-19 | 5% | Cuts income and migration, and kills. See [Pandemics](society.md#pandemics) |
 | Oil price crash | 2014-16 | 10% | Nothing in Australia, which is not exposed |
 | War abroad | Syria | 20% | Sends refugees |
 | Resource price boom | Half of 2003-12 | 20%, if no swing is under way | Raises income, then hurts when it ends |

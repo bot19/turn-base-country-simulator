@@ -52,8 +52,9 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | [Scandals](decisions/society.md#scandals) | Favours can come out and end the game | Assumed | ![Owner][owner] |
 | [Ministers](decisions/society.md#ministers) | Replacements are usually worse, then learn | Assumed | ![Owner][owner] |
 | [Breakdown](decisions/society.md#breakdown) | Several problems at once can end in collapse | Assumed | ![Owner][owner] |
+| [Pandemics](decisions/society.md#pandemics) | Advice only works if people can and will follow it | Mostly assumed | ![Owner][owner] ![Claude][claude] |
 | **Not built yet** | | | |
-| [Pandemic response](#pandemic-response) | Advice only works if people can and will follow it | Mostly assumed | ![Owner][owner] ![Claude][claude] |
+| [Pandemic preparation](#pandemic-preparation) | Paid for in calm years, and wears out | Mostly assumed | ![Claude][claude] |
 | [Open questions](#open-questions) | Choices nobody has made yet | | ![Unknown][unknown] |
 
 ## How it fits together
@@ -77,26 +78,13 @@ flowchart LR
   S --> H
 ```
 
-## Pandemic response
+## Pandemic preparation
 
-`sound advice x people follow it x people are able to = lives saved`
-
-Details and evidence are in the [roadmap](roadmap.md#1-pandemic-response).
+Fixed at 50 out of 100 until it is built. Details are in the [roadmap](roadmap.md#1-pandemic-response).
 
 | Decision | Why | Decided by |
 |---|---|---|
-| An unprepared country loses as many people as the world average in 2020-21 | It is measured, not guessed | ![Owner][owner] |
-| That is about 120 extra deaths per 100,000 people **a year**, or about 230 over two years. It was first written down as 120 over two years | The paper's figure is for each year | ![Claude][claude] |
-| The three parts multiply | One weak part ruins the rest | ![Owner][owner] |
-| Add a second culture trait, "looking out for each other" | It is separate from trust in government | ![Owner][owner] |
-| The governor picks advice or strict rules | Advice is cheaper, but needs trust | ![Owner][owner] |
-| Strict rules win over half of those who would not follow, and work half as well if used again soon | A guess, with a wide range | ![Owner][owner] |
-| It covers pandemics only | The rule is about behaviour while an illness spreads | ![Claude][claude] |
-| Strict rules cost about 30% more income than advice, and about 3 approval points a year | Studies of spending and movement in 2020 | ![Claude][claude] |
 | Preparation costs about 0.15% of GDP a year, takes about 5 years to build, and wears out as fast | The cost is from a G20 panel. The time is a guess | ![Claude][claude] |
-| When preparation fails, advice is less than half as good. The usual dice decide | Plans and supplies are not always ready | ![Claude][claude] |
-| Australia starts at 48 out of 100 for looking out for each other. A wider wealth gap and breakdown lower it slowly | Surveys say 42 to 55, and move a few points a decade | ![Claude][claude] |
-| Welfare helps people stay home, because it lowers poverty | People in poverty cannot stop working | ![Claude][claude] |
 
 [↑ Back to overview](#at-a-glance)
 

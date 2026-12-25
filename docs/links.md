@@ -91,6 +91,15 @@
 | Scandals, speaking up, state strength → favours stop, minister or governor forced out or jailed | Assumed | See Scandals and speaking up. Pattern from British ministers |
 | Minister forced out → usually a worse replacement → less gets done, more failures | Assumed | See Scandals and speaking up. Direction from studies of reshuffles |
 | Speaking up → reward for a clean-up that works | Assumed | See Scandals and speaking up. Direction from audits in Brazil |
+| Pandemic → deaths from age 15 | Researched | See Pandemics. World average for 2020-21 |
+| Preparation, ministers, corruption → sound advice | Assumed | See Pandemics |
+| Trust in government and in each other → following advice | Assumed | See Pandemics. Direction from 177 countries |
+| Poverty → less able to stay home | Researched | See Pandemics. What people said they would do |
+| Strict rules → more people follow, less each time | Assumed | See Pandemics |
+| Strict rules → lost income, for as long as they last | Assumed | See Pandemics. Direction and rough size from studies of spending and movement |
+| Strict rules → lost approval | Assumed | See Pandemics |
+| Wealth gap → looking out for each other | Assumed | See Pandemics. **Studied for income, and an Australian study found no clear link** |
+| Breakdown → looking out for each other | Assumed | See Pandemics |
 | State strength → speaking up | Assumed | See Scandals and speaking up. Judged by eye from seven countries |
 
 ## Uncertain numbers are ranges
@@ -178,6 +187,17 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Chance that a first scandal over one step of favours lands on the governor, not a minister | 0.1 | 0.25 | 0.5 |
 | Chance that a replacement minister is better (%) | 10 | 20 | 35 |
 | Most the team can lose to a worse replacement (points out of 100) | 10 | 25 | 40 |
+| More deaths a year from age 15, in a pandemic like COVID-19 with no response (%) | 14 | 18 | 27 |
+| How good advice is when plans were not ready, where 1 is sound | 0.2 | 0.4 | 0.7 |
+| Share of following advice that comes from looking out for each other, not trust in government | 0.3 | 0.5 | 0.7 |
+| How much less able to stay home people in poverty are, where 1 is not at all able | 0.4 | 0.7 | 1 |
+| Share of those who would not follow who are won over by strict rules | 0.25 | 0.5 | 0.75 |
+| Share of that lost when strict rules are used again at once | 0.25 | 0.5 | 0.9 |
+| Years until strict rules work fully again | 5 | 10 | 20 |
+| Extra income lost under strict rules, as a share of the pandemic's first-year loss | 0.1 | 0.3 | 1 |
+| Approval lost for each year of strict rules (points) | 0 | 3 | 8 |
+| Looking out for each other lost, in the end, when the wealth gap widens by 0.01 (points) | 0 | 0.25 | 0.6 |
+| The same in a complete breakdown (points) | 0 | 20 | 40 |
 | Interest rate at the usual level of debt (%) | 2.2 | 4 | 4.8 |
 | Points added to that rate per extra 1% of GDP of debt | 0.02 | 0.025 | 0.03 |
 | GDP lost per extra 1% of GDP of debt (%) | 0 | 0.033 | 0.066 |
@@ -526,7 +546,7 @@ Added after looking at countries that really collapsed. We read most of these so
 - **Studies agree that politics matters most.** [A study of 1955-2003](https://journalistsresource.org/politics-and-government/global-model-for-forecasting-political-instability/) predicted instability with about 80% accuracy. Half-democracies split into hostile camps were most at risk, and most economic measures added little. So the weight on joblessness fell from 0.35 to 0.2.
   [A study of 15 collapses](https://link.springer.com/article/10.1007/s12286-020-00450-9) found no single cause, but several combinations that led there. Hostile camps, armed groups and neighbours at war are not modelled.
 - **Start and creep:** Australia scored 85 in 2012 (search summary only) and [76 in 2025](https://tradingeconomics.com/australia/corruption-index) in the Corruption Perceptions Index, a fall of 0.7 a year. It has risen a little since a low of 73 in 2021. That is our high end, because the index measures opinion and some of the fall may be noise. It stands in for courts and police too, which it only partly measures.
-- **Usual creep is not charged.** Past growth and debt were learned from years when it was already happening. Our first attempt charged it again: 70 of 100 versions went broke if nobody acted, against 47 now, and 27 collapsed.
+- **Usual creep is not charged.** Past growth and debt were learned from years when it was already happening. Our first attempt charged it again: 70 of 100 versions went broke if nobody acted, against 46 now, and 27 collapsed.
 - **Crises:** Greece scored [34 in 2011 and 50 in 2025](https://tradingeconomics.com/greece/corruption-index), and 36 in 2012 (search summary only), so even a huge slump need not ruin a state, and reform can come out of one. Venezuela slid [from 18 to 13 in 2018-2023](https://www.statista.com/statistics/811741/venezuela-corruption-perception-index). Our first attempt wore states down about twice as fast, which neither supports.
 - **Income:** [a study of 175 countries](https://econpapers.repec.org/RePEc:ces:ifowps:_309) finds income 17% lower for a typical gap between countries, which we take as about 20 points, or 8.5% per 10. That is our high end. The effect was strongest in autocracies, and poverty can also cause corruption, so our typical is 2%.
 - **Tax:** Georgia's tax take rose from [about 14% of GDP](https://ieg.worldbankgroup.org/node/3723) after it cleaned up; how far differs between sources. Lebanon's fell [to 6.6%](https://www.worldbank.org/en/news/press-release/2022/01/24/lebanon-s-crisis-great-denial-in-the-deliberate-depression).
@@ -614,6 +634,24 @@ Resource price booms and crashes are in Industries and mining, above.
 
 Exposure and resilience were set by looking at these same events, so a match here shows the numbers are reasonable. It does not test them.
 
+## Pandemics
+
+`sound advice × people follow it × people are able to → deaths avoided` ([src/pandemic.ts](../src/pandemic.ts))
+
+- **Deaths:** [about 120 extra deaths per 100,000 people a year](https://pmc.ncbi.nlm.nih.gov/articles/PMC8912932) in 2020-21, the world average. Ours is 18% more deaths at ages 15 and over, times severity, for two years: 118 per 100,000 in Australia if nothing is saved. The range runs from 96 to 179, the figure for the US. [No rise was seen](https://content.actuaries.asn.au/resources/resource-ce6yyqn64sx3-2093352434-53831) under 15.
+  The world average includes whatever each country did, so starting from "nothing saved" probably makes our tolls too low for a country that does nothing.
+- **Sound advice:** a roll each pandemic year with the usual formula. Experience is preparation (50, fixed for now), plus or minus ministers. That is a 63% chance in Australia. If it fails, advice is 0.4 as good. Assumed.
+- **Following it:** half trust in government (the average of approval and state strength) and half looking out for each other. The direction is from [177 countries](https://pmc.ncbi.nlm.nih.gov/articles/PMC8806194), where both went with fewer infections. That is not proof of cause.
+- **Being able to:** [94% of Israelis said they would isolate if paid, and under 57% if not](https://doi.org/10.1377/hlthaff.2020.00382). Poverty lowers it, so welfare helps without being counted twice.
+- **Strict rules** win over half of those who would not follow, and half as many if used again at once. They recover over 10 years. If 60 in 100 would follow advice, strict rules get 80 the first time and 70 a year later. Assumed.
+- **What strict rules cost:** 30% more than the pandemic takes in its first year, for as long as they last, so a second year does not cost another fall. The range is from [Denmark and Sweden](https://arxiv.org/abs/2005.04630) and [128 countries](https://www.imf.org/-/media/files/publications/weo/2020/october/english/ch2.pdf), which measured spending and movement, not income. The 3 approval points a year are assumed.
+- **Looking out for each other** starts at 48, between [surveys that say 42 to 55](https://ourworldindata.org/grapher/self-reported-trust-attitudes). It closes 3% of the gap each year, because surveys move only a few points a decade. The speed is assumed.
+- **Wealth gap to looking out for each other:** a [panel of up to 80 countries](https://mpra.ub.uni-muenchen.de/91651/1/MPRA_paper_91651.pdf) finds that 1 more point of *income* inequality goes with 0.21 to 0.24 fewer people in 100 who trust others, and is not sure of it. We use 0.25 for *wealth*, which is our assumption. A [study of Australian neighbourhoods](https://researchportalplus.anu.edu.au/en/publications/trust-inequality-and-ethnic-heterogeneity/) found no clear link (search summary only), so the range starts at nothing.
+- **Breakdown to looking out for each other:** 20 points in the end if society breaks down completely. Assumed.
+- **Kept apart on purpose:** pandemic deaths count in the population and in life expectancy, but not in the health link to income or in the migration need, because the illness passes.
+- **What it does to people, in a COVID-sized pandemic met with advice:** life expectancy drops by about 1 year for two years. That takes 0.26 points off happiness out of 100, about a quarter of the first year's fall. It does not touch approval.
+- **Checked against Australia:** strict rules in 2020 and 2021 give 13,300 and 16,000 extra deaths. The [real figures](https://population.gov.au/sites/population.gov.au/files/2024-10/centre_for_population_-_submission_to_inquiry_into_excess_mortality.pdf) are 5,250 fewer than usual, then 2,751 more. **This fails badly.** Our three parts slow an illness that is already spreading. They cannot keep it out.
+
 ## Known problems
 
 - **Shocks are too mild at home.** The worst unemployment in 50 years is typically 6.5%, yet Australia passed 10% in the early 1990s.
@@ -623,8 +661,8 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **A resource crash hits output too hard and income too softly.** See Industries and mining.
 - **Help for new industries may look too good.** It never fails yet: paid for by tax, it leaves nobody poorer after 50 years in any of 100 versions. Dice for this come with the disaster-protection step.
 - **Oil price spikes** (as in the 1970s) are not modelled, only crashes.
-- **Cutting health almost never lowers income** (1 of 100 versions), because it lowers debt. The cost is shorter lives. An AI told only to maximise income
-  would cut it. Happiness alone mostly misses it (lower in 26 of 100). Happy years catch it more often (lower in 61); many of the rest would go broke without the cut.
+- **Cutting health almost never lowers income** (0 of 100 versions), because it lowers debt. The cost is shorter lives. An AI told only to maximise income
+  would cut it. Happiness alone mostly misses it (lower in 24 of 100). Happy years catch it more often (lower in 59); many of the rest would go broke without the cut.
 - **Migration's costs are spread evenly.** Crowding and dearer housing are averages for the whole country, so big cities look better off than they would be.
 - **More building may now look too good.** It raises both income and happiness, and never fails or runs late yet.
 - **Happy years say to take no refugees.** They average over people living here, so they miss what refugees themselves gain: safety, and often their lives.
@@ -636,9 +674,14 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **People do not work longer** as they live longer, and the pension age never changes. Both would soften ageing.
 - **Schooling stays at 12.9 years if nothing changes.** Really it is still rising as better-schooled young people replace older workers.
 - **Education only affects income.** It does not yet affect health, birth rates, unemployment or happiness.
-- **Pandemics do not cause deaths yet,** only lost income and migration.
+- **Pandemics kill far too many in Australia:** about 29,000 in 2020-21, against about 2,500 fewer than usual. Nobody can shut the border to keep an illness out, as Australia did.
+- **The score barely notices pandemic deaths.** Life expectancy dips for two years and then recovers, so strict rules earn no more happy years than advice. An AI told to maximise happy years would not bother with them.
+- **Pandemic deaths save money.** Most who die are older, so pensions and care cost less. The effect is small.
+- **Nobody blames the government for pandemic deaths.** Approval falls for lost income and strict rules only.
+- **Strict rules may cost income twice in Australia.** The size of the pandemic shock was set by looking at 2020, when strict rules were already in force, and their cost now comes on top.
+- **Big business bosses do not mind strict rules,** because they share the approval link used for scandals, which skips them. They are 0.5% of adults.
 - **Building never fails or runs late.** Dice for this come with the disaster-protection step.
-- **Debt in 2011-2023 is too low** (33% in 2023, really 49%), because deficits and the leak were both bigger than before 2011.
+- **Debt in 2011-2023 is too low** (36% in 2023, really 49%), because deficits and the leak were both bigger than before 2011.
 - **Nothing pushes back:** the government never changes course, so debt keeps climbing and feeds on its own interest. Tax and spending can now be changed, but nobody decides to.
 - **About half of versions go broke** within 50 years if nobody acts. A real government would react long before then.
 - **Lenders never panic:** interest rises smoothly with debt, then they all refuse at 250%. Real lenders can lose confidence suddenly.

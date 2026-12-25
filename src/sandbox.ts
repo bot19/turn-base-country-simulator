@@ -2,8 +2,9 @@ import { USUAL_MIGRATION, australiaIn, australiaRules, ordinaryMigration } from 
 import { rollsAfter, type Rolls } from "./chance.ts";
 import { stepCountry, type CountryRules, type CountryState } from "./country.ts";
 import { governorOut } from "./scandal.ts";
+import type { Plan } from "./pandemic.ts";
 import { BROKE, COLLAPSE } from "./society.ts";
-import { DIALS, LIMITS, NO_CHANGE, type Choices } from "./policies.ts";
+import { DIALS, LIMITS, NO_CHANGE } from "./policies.ts";
 import type { Settings } from "./versions.ts";
 import { warRefugees } from "./wars.ts";
 import { VULNERABILITY, rollEvents, shockOn, withMining, type WorldEvent } from "./world-events.ts";
@@ -14,16 +15,17 @@ export const ORDINARY = { netMigration: USUAL_MIGRATION, prices: 2.5 };
 /** GDP per person in a typical rich country: the United States, Canada, Britain, New Zealand and Germany in 2023, growing as they did from 2010. */
 export const rivalIncome = (year: number) => 59_900 * 1.012 ** (year - 2023);
 
-export type Turn = { state: CountryState; events: WorldEvent[] };
+/** `rolls` is the year's luck, kept so that another government can be compared fairly. */
+export type Turn = { state: CountryState; events: WorldEvent[]; rolls?: Rolls };
 
-/** Whoever runs the country: sees it as it stands, then chooses for the coming year. */
-export type Governor = (state: CountryState) => Choices;
+/** Whoever runs the country: sees it as it stands and the coming year's world events, such as a pandemic, then chooses. */
+export type Governor = (state: CountryState, events: WorldEvent[]) => Plan;
 export const doNothing: Governor = () => NO_CHANGE;
-/** Keeps asking until every policy named is where it wants it, however long that takes. */
-export const aimFor = (target: Choices): Governor => ({ dials }) => Object.fromEntries(DIALS.filter((name) => name in target).map((name) => {
+/** Keeps asking until every policy named is where it wants it, however long that takes. Meets every pandemic with the same response. */
+export const aimFor = (target: Plan) => ({ dials }: Pick<CountryState, "dials">): Plan => ({ ...(target.pandemic && { pandemic: target.pandemic }), ...Object.fromEntries(DIALS.filter((name) => name in target).map((name) => {
   const gap = target[name]! - dials[name], { perYear } = LIMITS[name];
   return [name, Math.abs(gap) < 1e-9 ? 0 : Math.min(Math.max(gap, -perYear), perYear)];
-}));
+})) });
 
 /** Whether the country has ever run out of lenders. The game goes on: see `lend` in society.ts. */
 export const wentBroke = (state: CountryState) => state.defaults > 0 || state.debt > BROKE;
@@ -42,9 +44,9 @@ export const collapsesIn = (turns: Turn[]): number[] => {
 export const hasCollapsed = (turns: Turn[]) => collapsesIn(turns).length > 0;
 
 /** Plays one year with the world events given, and average luck unless `rolls` are given too. */
-export function playYear(state: CountryState, events: WorldEvent[], settings: Settings, rules: CountryRules, choices: Choices, rolls?: Rolls): CountryState {
+export function playYear(state: CountryState, events: WorldEvent[], settings: Settings, rules: CountryRules, plan: Plan, rolls?: Rolls): CountryState {
   const year = state.year + 1, shock = shockOn(withMining(VULNERABILITY.AUS, state.mining), events, year, settings.shockStrength);
-  return stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year), wars: warRefugees(events, year, settings), rolls }, rules, choices);
+  return stepCountry(state, { netMigration: ordinaryMigration(year) * shock.migration, prices: ORDINARY.prices, shock, rivalIncome: rivalIncome(year), wars: warRefugees(events, year, settings), rolls }, rules, plan);
 }
 
 /** Whether the governor was forced out over a scandal. */
@@ -64,8 +66,9 @@ export function play(
   const next = () => (last = random());
   for (let i = 0; i < years; i++) {
     events = rollEvents(events, state.year + 1, next);
-    state = playYear(state, events, settings, rules, governor(state), rollsAfter(last));
-    turns.push({ state, events });
+    const rolls = rollsAfter(last);
+    state = playYear(state, events, settings, rules, governor(state, events), rolls);
+    turns.push({ state, events, rolls });
     if (collapsesIn(turns).at(-1) === state.year && onCollapse(turns) === "end") break;
     if (governorOut(state)) {
       if (!successor) break;
