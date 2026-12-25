@@ -11,3 +11,5 @@ Claude built these without asking, at your request, and they are all orange. The
 | 5 | If the vote fails, nothing happens at all, and only advice is left for that whole pandemic | Otherwise asking would mean nothing | A distrusted government loses 2 more points of approval |
 | 6 | The first year of strict rules no longer costs approval, and few deaths win up to 4 points for a while | 2020 surveys | Protecting people is no longer punished |
 | 7 | Governments can lose elections, which ends the game. Safe above 43 approval, an even chance at 33 | Being unpopular should matter | 13 of 100 governments that change nothing are voted out within 50 years, 57 that cut health |
+| 8 | Floods and fires are a new event: 12% a year, rising as the climate warms | It was on your later list | About 8 beyond-ordinary disasters in 50 years |
+| 9 | Deep slumps cost jobs faster than mild ones | 23 countries' records show it | A slump like Greece's now reaches 24% unemployment, not 14% |

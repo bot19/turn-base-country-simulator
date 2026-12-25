@@ -25,8 +25,9 @@ Growth, jobs, the budget, debt and homes. Tags and confidence labels are explain
 | 1 point less growth adds 0.35 points of unemployment | Reserve Bank estimate. Our own learned rule failed its test | ![Owner][owner] |
 | A fifth of the gap to normal closes each year | A judgement | ![Owner][owner] |
 | When unemployment is 1% higher (5% to 5.05%), pay falls 0.05% | Workers have less choice | ![Owner][owner] |
+| Deep slumps cost jobs faster: each point of growth lost beyond 3 in a year counts double | In 23 rich countries, deep slumps cost 0.43 points of unemployment per point of growth, mild ones 0.26 | ![Claude][claude] |
 
-**Known gap:** unemployment is too tame. Even a slump the size of Greece's only reaches 14%.
+**Known gap:** jobs still fall a little less than in Greece. Its yearly falls take unemployment to 24% here, against a real peak near 28%.
 
 [↑ Back to overview](../decisions.md#at-a-glance)
 

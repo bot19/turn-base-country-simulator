@@ -220,6 +220,9 @@ Each version of the country draws its own values ([src/versions.ts](../src/versi
 | Share of the approval cost avoided if people voted for it | 0 | 0.2 | 0.5 |
 | Approval lost by a government that asks and is refused (points) | 0 | 2 | 5 |
 | Happiness lost for each death per 1,000 people in a pandemic, while it lasts (points of 10) | 0 | 0.05 | 0.3 |
+| Extra weight on each point of growth lost beyond 3 in a year, for jobs | 0 | 1 | 2 |
+| Share of the harm from floods and fires that being fully prepared avoids | 0 | 0.2 | 0.4 |
+| Growth in how common they are (a year) | 0.5% | 2.2% | 3% |
 | Extra tax every government raises for each 1% of GDP of debt above the usual 58% (% of GDP) | 0.02 | 0.04 | 0.05 |
 | Share of a year's extra building lost when it fails | 0.1 | 0.25 | 0.5 |
 | Average years until the rest of it is finished | 0.5 | 1.75 | 5 |
@@ -566,7 +569,7 @@ Only migration above or below the ordinary level counts. The ordinary budget is 
 - **Wealth gap to happiness:** a [review of 39 studies](https://eprints.whiterose.ac.uk/id/eprint/123755/), on income rather than wealth, calls the link weak and complex. So it is small.
 - **No threshold for collapse:** we looked for a study saying 10% to 20% unemployment makes collapse likely, and found none. More unemployment went with [more unrest in Europe outside former Communist countries](https://ojs.hse.ru/index.php/ecsoc/article/view/7674).
   [Spain passed 27%](https://theworld.org/stories/2016/07/30/spains-unemployment-hits-record-27-percent-amid-double-dip-recession) without collapsing. So the score needs several problems at once. Every weight in `PRESSURES` is our judgement.
-- **Checked against Greece:** a slump that costs about 27% of income gives a score of 25 with Australia's state strength, or 77 with Greece's. Greece had mass protests but its state survived. Our unemployment reaches only 14%; theirs passed 27%.
+- **Checked against Greece:** a slump that costs about 27% of income gives a score of 78 with Greece's state strength. The same shock gives 12 with Australia's, where it costs 19%. Greece had mass protests but its state survived. Unemployment reaches 16% in that slump, or 24% with Greece's real yearly falls (which cost 36% of income here); theirs passed 27%.
 - **Going broke:** [a 2024 study](https://www.nber.org/system/files/working_papers/w32600/w32600.pdf) finds income per person 8.5% behind similar countries within three years of a default, and nearly 20% after ten (search summary only). In one typical future ours falls about 10% in three years, before counting the growth it missed.
   The 8 years without lenders, the half of debt written off and the limit on cuts are assumed. A gap that cuts leave is printed, and each 1% of GDP printed pushes living costs 2% ahead of incomes. That size is assumed too.
 - **Two missing pieces, found by a check:** cutting tax by 6% of GDP for 50 years left the score near 45. People had got used to riots, and a broke government could still borrow. Now they do not and it cannot. Since state strength was added, the same plan collapses in 3 of 6 typical futures.
@@ -671,6 +674,20 @@ Points of growth lost or gained, against each country's own earlier average (Wor
 Resource price booms and crashes are in Industries and mining, above.
 
 Exposure and resilience were set by looking at these same events, so a match here shows the numbers are reasonable. It does not test them.
+
+### Floods and fires
+
+`harm = severity x exposure x (1 - preparation's help)`. Severity 100 is the 2019-20 fires.
+
+- **Deaths:** 0.28% more in that year, about 480 people. The fires killed 33 and [smoke an estimated 445](https://sg.news.yahoo.com/almost-500-killed-2019-20-141141148.html); an [earlier study](https://www.mja.com.au/journal/2020/bushfire-smoke-responsible-over-400-excess-deaths) said 417 (search summaries only).
+- **Income:** 0.6% off growth, with 0.36% won back by rebuilding. Assumed, inside the 0.25% to 1% [forecast at the time](https://corporate.amp.com.au/newsroom/2020/JAN/shane-oliver-bushfires-and-the-australian-economy).
+- **Homes:** 0.03% of them lost. Assumed.
+- **How often:** a 12% chance a year, assumed, for disasters beyond an ordinary year's, which past growth already includes. The 2.2% growth copies the rise in disaster *costs* in the [2023 Intergenerational Report](https://www.preventionweb.net/news/intergenerational-report-highlights-threat-hotter-less-productive-australia-due-global-warming) (search summary only).
+- **Preparation helps** by an assumed fifth. In 60 versions there are about 8 disasters in 50 years.
+
+### Deep slumps and jobs
+
+In 23 rich countries from 1996 to 2019, over three years, slumps that cost 6 to 15 points of growth raised unemployment by about 0.26 for each point. Those above 20 points raised it by 0.43 (only 6 cases, mostly Greece). So growth lost beyond 3 points in a year counts double. Mild slumps are unchanged.
 
 ## Pandemics
 
@@ -777,7 +794,7 @@ Exposure and resilience were set by looking at these same events, so a match her
 - **Income tax and GST are one dial:** they hit groups differently, and we do not show who pays.
 - **Unpopular choices are slower, and can lose an election.** But approval recovers within about 10 years whatever the choice, so a government that survives the first two elections is usually safe.
 - **Company tax may look too good.** It cuts debt almost as well as tax on people, but profits may be moved overseas to avoid it. That is not modelled.
-- **Unemployment is too tame in a crisis.** Even a Greek-size slump reaches only 14%, because Australia's jobs react mildly to growth. So joblessness rarely pushes the breakdown score hard.
+- **Unemployment is still a little tame in a crisis,** and a long slump costs more income here than it did in Greece.
 - **The wealth gap barely moves.** It stays near 0.61 in most versions, because its links are small and slow. We have not modelled shares, inheritance or taxes on wealth.
 - **Soaring prices only raise poverty.** They do not yet wipe out savings or slow the economy.
 - **Going broke early can look like a fresh start,** because half the debt disappears. The rating now gives an E for what is left if a government goes broke more often than doing nothing would. If both go broke equally often, going earlier can still look better.

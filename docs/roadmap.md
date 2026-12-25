@@ -51,7 +51,7 @@ The owner can change any of these. Ranges are low / typical / high. **Assumed** 
 
 | Question | Answer |
 |---|---|
-| Which shocks | Pandemics only. Floods and fires stay on the later list |
+| Which shocks | Pandemics only. Floods and fires came later, in 0.40.0 |
 | Deaths | 14 / 18 / 27% more deaths a year at ages 15 and over, for two years, times severity. That is 96, 120 and 179 per 100,000 against Australia's usual 660 or so. None under 15, where [no rise was seen](https://content.actuaries.asn.au/resources/resource-ce6yyqn64sx3-2093352434-53831) |
 | Sound advice | A roll each pandemic year, with the usual chance: `50 + experience/2 - corruption/2`. Experience is preparation, plus or minus ministers. If the roll fails, plans or supplies were not ready, and advice is only 0.2 / 0.4 / 0.7 as good |
 | Following advice | A mix of trust in government (average of approval and state strength) and looking out for each other. The second counts for 0.3 / 0.5 / 0.7 of it |
@@ -192,11 +192,11 @@ Common-sense tests: of two countries with equal deaths, only the one that cut he
 
 ## 5. Later list
 
-- Floods and fires (proposed), a new kind of event
+- Floods and fires: built in 0.40.0
 - Other parts of culture, only when something needs them
-- Tougher unemployment in a crisis
+- Tougher unemployment in a crisis: built in 0.40.0
 - A wealth gap that moves
-- Elections
+- Elections: built in 0.39.0
 - Policing and justice
 - A second country, which needs its own population data and culture values. How much of a pandemic's cost it gets back should depend on how rich it is
 - An AI governor, scored on the four-part rating. Hide names and dates if it plays real countries

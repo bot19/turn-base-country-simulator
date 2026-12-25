@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.40.0
+
+- A new event: floods, fires and storms worse than an ordinary year's. They kill, destroy homes and cut income, and grow more common as the climate warms. A prepared country loses less. They have their own dice, so other events are unchanged.
+- Deep slumps now cost jobs faster than mild ones, as in 23 rich countries. A slump with Greece's yearly falls takes unemployment to 24%, not 14%.
+- The report card names big disasters and their deaths.
+- The test slump "the size of Greece's" now costs a state like Greece's 27% of its income, as the real one did. It used to cost far more.
+- Three new uncertain numbers.
+
 ## 0.39.0
 
 - Governments can now lose elections, which ends the game. They are safe with approval above 43, have an even chance at 33 and always lose below 23. Comparisons carry on under a government that changes nothing, as after a scandal.

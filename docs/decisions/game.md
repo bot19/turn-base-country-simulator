@@ -118,11 +118,13 @@ The game rolls 0 to 99. It works if the roll is below the chance.
 | War abroad | Syria | 20% | Sends refugees |
 | Resource price boom | Half of 2003-12 | 20%, if no swing is under way | Raises income, then hurts when it ends |
 | Resource price crash | 2012-16 | 20%, if no swing is under way | Cuts income, then passes |
+| Flood, fire or storm | 2019-20 fires | 12%, rising 2.2% a year | Kills, burns homes and cuts income, less if prepared |
 
 | Decision | Why | Decided by |
 |---|---|---|
 | Severity 100 is the real event. Small ones are common, huge ones rare | It matches how real shocks are spread | ![Owner][owner] |
 | Events can arrive together, and big slumps make oil and resource crashes likelier | That happened in 2008 and 2020 | ![Owner][owner] |
+| Floods and fires grow more common as the climate warms, and preparation cuts their harm by a fifth | Australia's own reports expect it. The fifth is a guess | ![Claude][claude] |
 | Australia absorbs half of any shock | Set by looking at 2009 and 2020 | ![Owner][owner] |
 
 **Known gap:** there are no home-grown shocks yet, such as a housing crash, so bad years are too mild.

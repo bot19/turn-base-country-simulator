@@ -2,7 +2,7 @@ import { sum } from "./history.ts";
 import { MINING, resourceExposure } from "./industry.ts";
 
 /** Severity 100 is the size of the real event each kind is modelled on. Rarely, it can be worse. */
-export type EventKind = "financialCrisis" | "pandemic" | "oilCrash" | "war" | "resourceBoom" | "resourceCrash";
+export type EventKind = "financialCrisis" | "pandemic" | "oilCrash" | "war" | "resourceBoom" | "resourceCrash" | "disaster";
 export type WorldEvent = {
   kind: EventKind; severity: number; started: number;
   /** Wars only: whether it is in the country's own region, and the average years of schooling of those who flee. */
@@ -34,6 +34,8 @@ export const EVENTS: Record<EventKind, EventRules> = {
   // Prices of ores, coal and gas. They swing back, so each adds up to nothing. The budget effect is in `resources`, not `budgetCost`.
   resourceBoom: { modelledOn: "half the size of the 2003-12 boom", growth: [8, 8, 7, -3, -8, -8, -4], budgetCost: 0, chance: 0.2, tail: 1 },
   resourceCrash: { modelledOn: "2012-16 price fall", growth: [-3, -8, -8, -4, 8, 8, 7], budgetCost: 0, chance: 0.2, tail: 1 },
+  // Floods, fires and storms worse than an ordinary year's, which past growth already includes. Rebuilding wins back some of the income.
+  disaster: { modelledOn: "2019-20 fires", growth: [-0.6, 0.36], budgetCost: 3, chance: 0.12, tail: 1 },
 };
 /** World slumps cut demand for ores and coal too. */
 const RESOURCE_CRASH_MORE_LIKELY = 2;
@@ -49,15 +51,16 @@ const resources = (mining: number) => ({ resourceBoom: resourceExposure(mining),
 export const withMining = (country: Vulnerability, mining: number): Vulnerability => ({ ...country, exposure: { ...country.exposure, ...resources(mining) } });
 /** Resource prices are only set for Australia so far. */
 export const VULNERABILITY: Record<"AUS" | "IDN" | "SAU", Vulnerability> = {
-  AUS: { exposure: { financialCrisis: 0.25, pandemic: 0.4, oilCrash: 0, war: 0, ...resources(MINING) }, resilience: 0.5 },
-  IDN: { exposure: { financialCrisis: 0.15, pandemic: 0.8, oilCrash: 0.1, war: 0, ...resources(0) }, resilience: 0.3 },
-  SAU: { exposure: { financialCrisis: 0.3, pandemic: 0.5, oilCrash: 0.9, war: 0, ...resources(0) }, resilience: 0.4 },
+  AUS: { exposure: { financialCrisis: 0.25, pandemic: 0.4, oilCrash: 0, war: 0, disaster: 1, ...resources(MINING) }, resilience: 0.5 },
+  IDN: { exposure: { financialCrisis: 0.15, pandemic: 0.8, oilCrash: 0.1, war: 0, disaster: 1.3, ...resources(0) }, resilience: 0.3 },
+  SAU: { exposure: { financialCrisis: 0.3, pandemic: 0.5, oilCrash: 0.9, war: 0, disaster: 0.2, ...resources(0) }, resilience: 0.4 },
 };
 
 /** `resources` is how much bigger (+) or smaller (-) resource prices leave the economy this year, in %.
- * `illness` is the size of a pandemic while it kills, where 1 is COVID-19 and 0 is none, and `illnessLoss` is the % of income it took in its first year. */
-export type Shock = { growth: number; budget: number; migration: number; resources: number; illness: number; illnessLoss: number };
-export const CALM: Shock = { growth: 0, budget: 0, migration: 1, resources: 0, illness: 0, illnessLoss: 0 };
+ * `illness` is the size of a pandemic while it kills, where 1 is COVID-19 and 0 is none, and `illnessLoss` is the % of income it took in its first year.
+ * `disaster` is the size of this year's floods or fires, where 1 is the 2019-20 fires, and `disasterGrowth` is the part of `growth` they caused. */
+export type Shock = { growth: number; budget: number; migration: number; resources: number; illness: number; illnessLoss: number; disaster: number; disasterGrowth: number };
+export const CALM: Shock = { growth: 0, budget: 0, migration: 1, resources: 0, illness: 0, illnessLoss: 0, disaster: 0, disasterGrowth: 0 };
 
 /** Damage = severity x exposure x (1 - resilience), spread over the years of each event. */
 export function shockOn(country: Vulnerability, events: WorldEvent[], year: number, strength = 1): Shock {
@@ -71,6 +74,10 @@ export function shockOn(country: Vulnerability, events: WorldEvent[], year: numb
     if (rules.deaths?.[age]) {
       shock.illness += rules.deaths[age] * (event.severity / 100);
       shock.illnessLoss -= rules.growth[0] * size;
+    }
+    if (event.kind === "disaster") {
+      shock.disasterGrowth += growth;
+      if (age === 0) shock.disaster += (event.severity / 100) * country.exposure.disaster;
     }
     shock.growth += growth;
     shock.budget += Math.min(growth, 0) * rules.budgetCost;
@@ -104,6 +111,14 @@ export function rollEvents(active: WorldEvent[], year: number, random: () => num
     if (kind) events.push({ kind, started: year, severity: severityOf(kind, swingSize) });
   }
   return events;
+}
+
+/** Adds a flood, fire or storm if one starts this year. They grow more common by `growing` a year as the climate warms.
+ * It has dice of its own, so it never changes any other event. */
+export function rollDisaster(active: WorldEvent[], year: number, random: () => number, growing: number, since = 2023): WorldEvent[] {
+  const roll = random(), size = random();
+  if (active.some((e) => e.kind === "disaster") || roll >= Math.min(EVENTS.disaster.chance * (1 + growing) ** (year - since), 0.6)) return active;
+  return [...active, { kind: "disaster", started: year, severity: severityOf("disaster", size) }];
 }
 
 /** Repeatable dice: the same seed always gives the same rolls. */

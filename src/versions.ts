@@ -120,6 +120,9 @@ export const RANGES = {
   voteEases: [0, 0.2, 0.5],
   voteLost: [0, 2, 5],
   griefPain: [0, 0.05, 0.3],
+  deepSlump: [0, 1, 2],
+  disasterReady: [0, 0.2, 0.4],
+  disasterGrowth: [0.005, 0.022, 0.03],
 } as const;
 export type Settings = Record<keyof typeof RANGES, number>;
 
@@ -136,7 +139,8 @@ export function drawSettings(random: () => number): Settings {
 export const withSettings = (rules: CountryRules, s: Settings): CountryRules => ({
   ...rules,
   growth: { ...rules.growth, base: rules.growth.base + s.growthShift },
-  jobs: { perPointOfGrowth: s.joblessPerPoint, recovery: s.jobsRecovery },
+  jobs: { perPointOfGrowth: s.joblessPerPoint, recovery: s.jobsRecovery, deepSlump: s.deepSlump },
+  disasterReady: s.disasterReady,
   ageCost: s.ageCost, pensionFade: s.pensionFade, healthPriceRise: s.healthPriceRise, debtLeak: s.debtLeak, crisisSpending: s.crisisSpending,
   policies: {
     companyTaxDamage: s.companyTaxDamage, taxDamage: s.taxDamage, taxRecovery: s.taxRecovery, spendingBoost: s.spendingBoost, buildingReturn: s.buildingReturn,

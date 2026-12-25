@@ -8,7 +8,7 @@ import { DIALS, LIMITS, NO_CHANGE } from "./policies.ts";
 import type { Settings } from "./versions.ts";
 import type { BySex } from "./history.ts";
 import { warRefugees } from "./wars.ts";
-import { VULNERABILITY, rollEvents, shockOn, withMining, type WorldEvent } from "./world-events.ts";
+import { VULNERABILITY, dice, rollDisaster, rollEvents, shockOn, withMining, type WorldEvent } from "./world-events.ts";
 
 /** Migration and price rises in an ordinary year, in the long run. The price rise is assumed. */
 export const ORDINARY = { netMigration: USUAL_MIGRATION, prices: 2.5 };
@@ -76,6 +76,7 @@ export function play(
   for (let i = 0; i < years; i++) {
     events = rollEvents(events, state.year + 1, next);
     const rolls = rollsAfter(last);
+    events = rollDisaster(events, state.year + 1, dice(last * 2 ** 32 + 1), settings.disasterGrowth);
     const plan = governor(state, events);
     if (unchanged || !isNothing(plan)) unchanged = playYear(unchanged ?? state, events, settings, rules, NO_CHANGE, rolls);
     state = playYear(state, events, settings, rules, plan, rolls, unchanged?.mortality);

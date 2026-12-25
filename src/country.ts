@@ -16,7 +16,7 @@ import { applyRule, type LinearRule } from "./least-squares.ts";
 import {
   MIX, addKinds, budgetCostOf, byKind, helpFrom, jobDemand, joblessFrom, joinWaiting, nextCrime, nextWaiting, payEffect, shareOf, stillWaiting, type ByKind, type CrimeRules, type NewcomerRules,
 } from "./newcomers.ts";
-import { checkResponse, livesLost, nextHeldBack, nextLookingOut, nextPreparation, nextTired, outbreakIn, strictLossFrom, withIllness, type PandemicRules, type Plan, type Toll } from "./pandemic.ts";
+import { USUAL_PREPARATION, checkResponse, livesLost, nextHeldBack, nextLookingOut, nextPreparation, nextTired, outbreakIn, strictLossFrom, withIllness, type PandemicRules, type Plan, type Toll } from "./pandemic.ts";
 import { lifeExpectancy, stepPopulation } from "./population.ts";
 import { finishLate, nextJobSkill, splitWorks, tryJob, worth } from "./projects.ts";
 import { skilledArrivals, type PullRules } from "./pull.ts";
@@ -121,6 +121,8 @@ export type CountryState = Housing & {
   mandate: Mandate;
   /** The part of `lookingOut` that comes from how the last pandemic went. It fades. */
   rally: number;
+  /** People killed by floods and fires this year, smoke included. */
+  disasterLost: number;
   /** Deaths in a pandemic this year, per 1,000 people. */
   grief: number;
   /** Illness kept out so far in this pandemic, where 1 is a full year of COVID-19. Some of its deaths come the year after it ends. */
@@ -218,7 +220,9 @@ export type CountryRules = {
   birthRate: BirthRateRule;
   /** Uses `recent` and `workers`. */
   growth: LinearRule;
-  jobs: { perPointOfGrowth: number; recovery: number };
+  jobs: { perPointOfGrowth: number; recovery: number; deepSlump: number };
+  /** Share of the harm from a flood or fire that being fully prepared avoids. */
+  disasterReady: number;
   /** Uses `level`, `growth` and `growthBefore`; gives the change in balance. */
   budget: LinearRule;
   debtLeak: number;
@@ -261,6 +265,15 @@ export const workingAge = (p: BySex) => ((sum(p.female.slice(15, 65)) + sum(p.ma
 const extraWaiting = (s: { population: BySex; waiting: ByKind; usualWaiting: ByKind }) =>
   shareOf(byKind((kind) => s.waiting[kind] - s.usualWaiting[kind]), total(s.population));
 
+/** % more deaths in the year of a disaster the size of the 2019-20 fires, and % of homes lost. */
+const DISASTER_DEATHS = 0.28, HOMES_LOST = 0.03;
+const moreDeaths = ({ female, male }: BySex, percent: number): BySex => ({ female: female.map((rate) => rate * (1 + percent / 100)), male: male.map((rate) => rate * (1 + percent / 100)) });
+
+/** Points of growth below usual in a year that businesses ride out by cutting hours, not people. Beyond it, they close and jobs go much faster. */
+const RIDDEN_OUT = 3;
+/** Growth above or below usual as workers feel it: each point past what can be ridden out counts for more. */
+export const slumpFelt = (gap: number, deepSlump: number) => gap - deepSlump * Math.max(-gap - RIDDEN_OUT, 0);
+
 /** Moves the country forward one year. Pure: same inputs always give the same result. An unpopular government gets only part of `plan` through, but its response to a pandemic always happens. */
 export function stepCountry(state: CountryState, outside: Outside, rules: CountryRules, plan: Plan = NO_CHANGE): CountryState {
   const { pandemic: response = "advise", ask = false, ...choices } = plan, { illness } = outside.shock;
@@ -302,7 +315,12 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const deadlier = outbreak ? withPandemic(illness, outbreak.saved) : returning ? withPandemic(returning) : mortality;
   const lost = deadlier === mortality ? 0 : livesLost(state.population, mortality, deadlier);
 
-  const blamed = outside.usualMortality ? Math.max(livesLost(state.population, outside.usualMortality, deadlier), 0) : 0;
+  // Floods and fires: being ready means fewer deaths, homes and businesses lost.
+  const hit = 1 - rules.disasterReady * ((state.preparation - USUAL_PREPARATION) / (100 - USUAL_PREPARATION)), disasterDeaths = outside.shock.disaster * hit * DISASTER_DEATHS;
+  const deadliest = disasterDeaths ? moreDeaths(deadlier, disasterDeaths) : deadlier;
+  const disasterLost = disasterDeaths ? livesLost(state.population, deadlier, deadliest) : 0;
+
+  const blamed = outside.usualMortality ? Math.max(livesLost(state.population, outside.usualMortality, deadliest), 0) : 0;
 
   const birthRate = nextBirthRate(rules.birthRate, state.birthRates, { wealth: state.wealth });
   const level = birthRate / sum(rules.population.fertility);
@@ -322,7 +340,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const migrants = migrantsByAge(usualMigration, migrationShare, usualArrivals, coming, from);
   const { population } = stepPopulation(state.population, {
     fertility: rules.population.fertility.map((rate) => rate * level),
-    mortality: deadlier,
+    mortality: deadliest,
     netMigration: 1, migrationShare: migrants, // already people, not shares
   });
   const lessons = nextLessons(state.lessons, dials.education - lessonsShared(state.crowding, EDUCATION_SPENDING), rules.policies.schoolYears, population, migrants);
@@ -355,14 +373,14 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   // Less investment and strikes cost jobs as well as income.
   const investment = nextInvestment(state.investment, dials.companyTax, rules.policies.companyTaxDamage);
   const strictLoss = strictLossFrom(outbreak, outside.shock, rules.pandemic), strictFall = strictLoss - state.strictLoss;
-  const growth = usualGrowth + outside.shock.growth + demandGrowth(dialChanges, rules.policies)
+  const growth = usualGrowth + outside.shock.growth - outside.shock.disasterGrowth * (1 - hit) + demandGrowth(dialChanges, rules.policies)
     + investment - state.investment - strictFall - rules.approval.strikeCost * state.politics.unrest
     - rules.society.breakdownCost * (damage - damageBefore) - (defaults ? rules.society.defaultCost : 0);
   const personGrowth = ((1 + growth / 100) / (total(population) / total(state.population)) - 1) * 100;
 
   // Growth below the country's own usual pace costs jobs; otherwise unemployment drifts back to normal.
   const othersJobless = state.unemployment - state.newcomerJobless, newcomerJobless = joblessFrom(waitingNow);
-  const jobless = othersJobless + rules.jobs.perPointOfGrowth * (growth - usualGrowth)
+  const jobless = othersJobless + rules.jobs.perPointOfGrowth * slumpFelt(growth - usualGrowth, rules.jobs.deepSlump)
     + rules.jobs.recovery * (state.usualUnemployment + rules.society.welfareIdle * dials.welfare - othersJobless) + newcomerJobless;
 
   // Policies, ageing, dearer health care, resource prices, lost tax and interest are kept apart, or the budget rule would treat them as passing blips and undo them.
@@ -378,7 +396,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     + budgetEffect(dials) + repair + resourceTax - newcomerCost - ageingCost - dearerHealth(healthPrice) - taxLost({ strength, usualStrength }, rules.strength) - extraInterest(debt, rules.debtCosts);
 
   const unemployment = Math.min(Math.max(jobless, 0), 100);
-  const housing = nextHousing(state, state.population, population, total(population), dials.homes, rules.housing);
+  const housing = nextHousing({ ...state, homes: state.homes * (1 - (HOMES_LOST * outside.shock.disaster * hit) / 100) }, state.population, population, total(population), dials.homes, rules.housing);
   const wealth = state.wealth * (1 + personGrowth / 100), decentIncome = nextDecentIncome(state.decentIncome, wealth);
   const pay = payFrom(unemployment, state.usualUnemployment, rules.society);
   // With no lenders, any gap that forced cuts leave is filled by printing money, which makes everything dearer.
@@ -397,7 +415,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
   const built = buildTry ? splitWorks(dials.building, buildTry.worked, rules.policies.buildLoss) : { ready: dials.building, late: 0 };
   const { finished, late: lateWorks } = finishLate(state.lateWorks, built.late, growth, rules.policies.buildLate);
   const now = {
-    wealth, lifeExpectancy: lifeExpectancy(deadlier), poverty, wealthGap, breakdown,
+    wealth, lifeExpectancy: lifeExpectancy(deadliest), poverty, wealthGap, breakdown,
     unemployment, incomeDrop: Math.max(-personGrowth, 0),
     crime, strain: shareOf(waiting, total(population)), housingCost: housing.housingCost,
     grief: (lost / total(state.population)) * 1000,
@@ -411,7 +429,7 @@ export function stepCountry(state: CountryState, outside: Outside, rules: Countr
     + (vote && !vote.worked ? rules.sacrifice.voteLost : 0) + neglectCost(blamed, total(state.population), state.speakingUp, rules.approval), vote?.worked ? rules.sacrifice.voteEases : 0);
   return {
     ...now, ...housing, politics, investment, happiness: nextHappiness(state.happiness, state, now, rules.happiness),
-    year, population, mortality: deadlier, growth, balance, crisisCost, dials: chosen, dialChanges, debtBefore: debt,
+    year, population, mortality: deadliest, disasterLost, growth, balance, crisisCost, dials: chosen, dialChanges, debtBefore: debt,
     pay, decentIncome, strength, cleanUpSkill: nextSkill(state.cleanUpSkill, dials.integrity), cleanUp: dials.integrity > 0 ? { chance, worked } : undefined,
     speakingUp: nextSpeakingUp(state.speakingUp, strength, rules.scandal), scandal: favours > 0 ? scandal : undefined, recentScandals, ministers: nextMinisters(state.ministers, scandal.forcedOut * (1 - scandal.governor), rules.ministers, outside.rolls), watched: Math.max(watched, state.watched - 1, 0), usualStrength, strengthGapBefore: state.strength - state.usualStrength, breakdownBefore: state.breakdown, forcedCuts, printed, lockedOut, defaults: state.defaults + Number(defaults),
     lookingOut: nextLookingOut(state.lookingOut - state.rally, { wealthGap, breakdown }, rules.pandemic) + rally, rally, election: electionIn(politics, outside.rolls?.election), vote, voteWait: vote ? state.politics.term - 1 : Math.max(state.voteWait - 1, 0), mandate, preparation: nextPreparation(state.preparation, dials.preparation, rules.pandemic), strictTired: nextTired(state.strictTired, outbreak?.strict ?? 0, rules.pandemic), strictLoss,

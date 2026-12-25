@@ -41,7 +41,7 @@ export function australiaRules(settings: Settings = typical, knownTo = 2010): Co
   learned ??= {
     birthRate: learnRule(births, usable(births, learning, ["wealth"], 1991, 2010), 1991, 2010, { causes: ["wealth"], momentum: true }),
     growth: learnEconomyRule(economy, learning, 1991, 2010, KINDS.growth, ["recent", "workers"]),
-    budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0 }, debtLeak: 0, ageCost: 0, pensionFade: 0, healthPriceRise: 0, crisisSpending: 0, 
+    budget: BUDGET, jobs: { perPointOfGrowth: 0, recovery: 0, deepSlump: 0 }, disasterReady: 0, debtLeak: 0, ageCost: 0, pensionFade: 0, healthPriceRise: 0, crisisSpending: 0, 
     policies: { companyTaxDamage: 0, taxDamage: 0, taxRecovery: 0, spendingBoost: 0, buildingReturn: 0, livesSaved: 0, healthReturn: 0, schoolYears: 0, schoolReturn: 0, newcomerReturn: 0, buildLoss: 0, buildLate: 1 },
     debtCosts: { interestRate: 0, riskPremium: 0, crowding: 0 }, repairEffort: 0,
     sacrifice: { strictFirst: 0, rallyApproval: 0, togetherness: 0, splitApart: 0, voteFollow: 0, voteEases: 0, voteLost: 0 },
@@ -100,7 +100,7 @@ export const australiaIn = (year: number, budget = { balance: real("balance", ye
   usualUnemployment: usualJobless(year), crisisCost: 0,
   dials: UNTOUCHED, dialChanges: [], works: 0, worksBefore: 0, lateWorks: 0, buildSkill: startingSkill(USUAL_STRENGTH), industrySkill: startingSkill(USUAL_STRENGTH), crowding: 0, industries: 0, usualMining: MINING, mining: MINING, resourceTax: 0, investment: 0,
   politics: newGovernment({ unemployment: real("unemployment", year), incomeGrowth: pastOf(economy, "AUS", KINDS.growth, year)!.at(-1)!, care: 0, housingCost: 1, crime: 1, breakdown: 0, wealthGap: USUAL_WEALTH_GAP, strength: USUAL_STRENGTH, ...societyIn(year) }, term),
-  repair: 0, ...societyIn(year), wealthGap: USUAL_WEALTH_GAP, strength: USUAL_STRENGTH, usualStrength: USUAL_STRENGTH, cleanUpSkill: startingSkill(USUAL_STRENGTH), speakingUp: USUAL_SPEAKING_UP, recentScandals: 0, watched: 0, ministers: USUAL_MINISTERS, lookingOut: USUAL_LOOKING_OUT, preparation: USUAL_PREPARATION, strictTired: 0, strictLoss: 0, heldBack: 0, reopened: 0, blamed: 0, voteWait: 0, mandate: 0, rally: 0, grief: 0, strengthGapBefore: 0, decentIncome: decentIncomeAt(real("wealth", year)), breakdown: 0, breakdownBefore: 0, forcedCuts: 0, printed: 0, lockedOut: 0, defaults: 0,
+  repair: 0, ...societyIn(year), wealthGap: USUAL_WEALTH_GAP, strength: USUAL_STRENGTH, usualStrength: USUAL_STRENGTH, cleanUpSkill: startingSkill(USUAL_STRENGTH), speakingUp: USUAL_SPEAKING_UP, recentScandals: 0, watched: 0, ministers: USUAL_MINISTERS, lookingOut: USUAL_LOOKING_OUT, preparation: USUAL_PREPARATION, strictTired: 0, strictLoss: 0, heldBack: 0, reopened: 0, blamed: 0, disasterLost: 0, voteWait: 0, mandate: 0, rally: 0, grief: 0, strengthGapBefore: 0, decentIncome: decentIncomeAt(real("wealth", year)), breakdown: 0, breakdownBefore: 0, forcedCuts: 0, printed: 0, lockedOut: 0, defaults: 0,
   care: 0, extraYears: 0, lifeExpectancy: lifeExpectancy(yearOf(loadHistory("australia"), year).mortality),
   lessons: NO_LESSONS, schooling: SCHOOLING, usualSchooling: SCHOOLING, happiness: HAPPINESS, incomeDrop: 0,
   usualAgeSpending: ageSpending(yearOf(loadHistory("australia"), year).population), ageingCost: 0, pension: 1, healthPrice: 1,

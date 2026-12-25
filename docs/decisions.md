@@ -25,7 +25,7 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | [Policies](decisions/game.md#policies) | 14 dials, each with a yearly and a total limit | Assumed | ![Owner][owner] ![Claude][claude] |
 | [Uncertainty](decisions/game.md#uncertainty) | Unsure numbers are ranges, played in 100 versions | Assumed | ![Owner][owner] |
 | [Dice](decisions/game.md#dice) | Hard things can fail. Everyone faces the same luck | Assumed | ![Owner][owner] ![Claude][claude] |
-| [World events](decisions/game.md#world-events) | Six kinds of event, many small and few huge | Mostly assumed | ![Owner][owner] |
+| [World events](decisions/game.md#world-events) | Seven kinds of event, many small and few huge | Mostly assumed | ![Owner][owner] ![Claude][claude] |
 | **[People](decisions/people.md)** | | | |
 | [Population](decisions/people.md#population) | Follows every age, one year at a time | Tested | ![Owner][owner] |
 | [Birth rates](decisions/people.md#birth-rates) | Follow their recent path and wealth | Tested, except wealth | ![Owner][owner] |
@@ -37,7 +37,7 @@ In the table below, an aspect shows every tag found among its decisions, so an o
 | [Happiness](decisions/people.md#happiness) | Moved by income, health, jobs, safety and more | Mixed | ![Owner][owner] |
 | **[Money](decisions/money.md)** | | | |
 | [Growth](decisions/money.md#growth) | Recent growth, plus the share of working age | Assumed | ![Owner][owner] |
-| [Jobs and pay](decisions/money.md#jobs-and-pay) | Slow growth costs jobs, then they recover | Mostly researched | ![Owner][owner] |
+| [Jobs and pay](decisions/money.md#jobs-and-pay) | Slow growth costs jobs, then they recover | Mostly researched | ![Owner][owner] ![Claude][claude] |
 | [Tax and spending](decisions/money.md#tax-and-spending) | Tax hurts first; spending helps, then fades | Mostly researched | ![Owner][owner] ![Claude][claude] |
 | [Budget and debt](decisions/money.md#budget-and-debt) | Debt costs interest and slows income | Tested, costs less sure | ![Owner][owner] ![Claude][claude] |
 | [Going broke](decisions/money.md#going-broke) | Lenders refuse at 250% of GDP | Assumed | ![Owner][owner] |

@@ -179,7 +179,7 @@ The term is a starting setting: `australiaIn(2023, undefined, 4)` gives four yea
 - **Welfare** is a choice, up or down by 3% of GDP. In calm years, 1% of GDP cuts poverty by about 2 points and crime by about 5%. It costs money every year.
 - **The wealth gap** starts at 0.61, where 0 is equal and 1 is one household owning everything. It moves over decades and does a little harm. Few choices shift it much.
 - **Breakdown** runs from 0 (calm) to 100 (collapse). Joblessness, poverty, crime, lost trust and a broke government push it up, and several together push much harder. It rises fast and heals slowly. Above 30 it costs income, lives and safety, and keeps skilled migrants away.
-- **No single problem reaches 100,** but one can set off the others. In a slump the size of Greece's, about a quarter of income, the score peaks at 25. It is 13 with 2% of GDP more welfare and 32 with 2% less. That is with a state as strong as Australia's: see below.
+- **No single problem reaches 100,** but one can set off the others. In a slump the size of Greece's, about a quarter of income, the score peaks near 12 in Australia. That is with a state as strong as Australia's: see below.
 - **Going broke no longer ends the game.** Past 250% of GDP, lenders refuse for 8 years, half the debt goes unpaid and up to 8% of GDP of spending is cut by force. Any gap left is filled by printing money, so prices soar and poverty rises.
 - **At 100 the game pauses with a report card,** then can go on. `npm run sandbox` asks in a terminal, and carries on by itself otherwise.
 - **The rating** is four grades, below.
@@ -218,7 +218,7 @@ State strength runs from 0 to 100: honest courts, police and public service that
 - **If a minister falls, the governor plays on** with lower approval, no favours for up to 5 years, and a replacement who is worse 4 times in 5. How much worse is rolled too. Poor ministers get less done and fail more often, but learn over several years.
 - **Culture decides how risky that is.** "Speaking up", from 0 to 100, is how much people object to corruption and dare to say so. Australia starts at 75. It follows state strength, but over decades: people get used to corruption, go quiet, and make it safer still.
 - **Below 60 the state starts to lose its grip.** Gangs recruit the poor and jobless, and the same problems do more harm.
-- **The same slump, three countries.** A slump the size of Greece's takes breakdown to 25 in a state as strong as Australia's, 77 in one as weak as Greece's was (36), and 100 in one like Haiti's (16).
+- **The same slump, three countries.** A slump the size of Greece's takes breakdown to 12 in a state as strong as Australia's, 78 in one as weak as Greece's was (36), and 100 in one like Haiti's (16).
 - **Unemployment matters less directly than before.** It does most of its harm by feeding poverty, crime and gangs.
 - **A weak state barely recovers.** Rebuilding takes decades of effort: from 15, fighting corruption as hard as possible reaches about 30 after 50 years with average luck.
 - **In Australia, collapse takes rot first.** Doing nothing never collapses in 100 versions, and reckless borrowing does in 2. With favours for donors, about 45 do, even though the governor is often thrown out along the way.

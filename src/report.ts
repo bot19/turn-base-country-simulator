@@ -124,7 +124,7 @@ export function whatLedHere(turns: Turn[], start = australiaIn(2023)): { year: n
   for (const { state, events } of turns) {
     const { year } = state;
     for (const name of DIALS) if (Math.abs(state.dials[name]) >= LIMITS[name].perYear / 2 - 1e-9) note(name, year, describe(name, turns.at(-1)!.state.dials) + triesIn(turns, name));
-    for (const e of events) if (e.started === year && VULNERABILITY.AUS.exposure[e.kind] > 0 && e.kind !== "resourceBoom" && e.severity >= SEVERE) note(`${e.kind}${year}`, year, `world event: ${e.kind.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`)}, severity ${e.severity}${e.kind === "pandemic" ? tollFrom(turns, year) : ""}`);
+    for (const e of events) if (e.started === year && VULNERABILITY.AUS.exposure[e.kind] > 0 && e.kind !== "resourceBoom" && e.severity >= SEVERE) note(`${e.kind}${year}`, year, `world event: ${e.kind.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`)}, severity ${e.severity}${e.kind === "pandemic" ? tollFrom(turns, year) : e.kind === "disaster" ? `; ${Math.round(state.disasterLost).toLocaleString("en-AU")} people died, smoke included` : ""}`);
     if (lostElection(state)) note(`election${year}`, year, `election lost: approval ${state.politics.approval.toFixed(0)}, with a ${state.election!.chance.toFixed(0)}% chance of winning`);
     if (state.vote) note(`vote${year}`, year, `people vote ${state.vote.worked ? "to share the cost" : "no, so nothing changes"}: ${voteShare(state)}% yes`);
     if (state.lockedOut === YEARS_REFUSED) note(`default${year}`, year, "broke: lenders refuse, debts go unpaid, spending is cut by force");

@@ -56,7 +56,7 @@ test("when jobs are scarce, more newcomers are left without work", () => {
 });
 test("a recession raises crime without any change in migration", () => {
   const slump = stepCountry(start, { ...ORDINARY, shock: { ...CALM, growth: -8, budget: -8 } }, rules);
-  assert.ok(slump.crime > 1.01 && slump.crime < 1.15, `${slump.crime}`);
+  assert.ok(slump.crime > 1.01 && slump.crime < 1.2, `${slump.crime}`);
 });
 test("if refugees have no effect of their own, only their joblessness counts", () => {
   const settings = { ...typical, refugeeCrime: 0 };

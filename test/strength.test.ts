@@ -55,7 +55,7 @@ test("a state in control bends, and brittleness rises fastest once it is weak", 
   assert.ok(brittleness(36) < 1.2 && brittleness(10) > 1.6);
 });
 
-const slump = (from: CountryState) => Math.max(...run({}, from, 15, (i) => (i < 6 ? -7 : 0)).map((s) => s.breakdown));
+const slump = (from: CountryState) => Math.max(...run({}, from, 15, (i) => (i < 6 ? -5 : 0)).map((s) => s.breakdown));
 test("a slump the size of Greece's strains Australia, strains a state like Greece's more, and breaks one like Haiti's", () => {
   const [australia, greece, haiti] = [76, 36, 16].map((points) => slump(withStrength(points)));
   assert.ok(australia < 40 && greece > australia + 5 && greece < 85 && haiti > 95, `${[australia, greece, haiti]}`);
