@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.3
+
+- Fixed the IMF budget download, which failed because the IMF site refuses Node's own requests. It now uses `curl`.
+- Added `npm run data:budget`, which downloads only the IMF data that a new copy of the repo is missing. `npm run data:economy` still downloads everything. No change to the simulator.
+
 ## 0.30.2
 
 - Added [decisions](docs/decisions.md): every aspect of the simulator at a glance, with a coloured tag for who decided it. Four linked pages hold the key decisions. It replaces the planned numbers document. No change to the simulator.

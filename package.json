@@ -1,6 +1,6 @@
 {
   "name": "turn-base-country-simulator",
-  "version": "0.30.2",
+  "version": "0.30.3",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,6 +16,7 @@
     "birth-rate:test": "node scripts/test-birth-rate-rule.ts",
     "combine": "node scripts/combine-population.ts",
     "data:economy": "node scripts/fetch-economy-panel.ts",
+    "data:budget": "node scripts/fetch-economy-panel.ts --budget-only",
     "economy:choose": "node scripts/choose-economy-rules.ts",
     "economy:test": "node scripts/test-economy-rules.ts",
     "australia": "node scripts/run-australia.ts",

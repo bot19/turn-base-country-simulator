@@ -28,7 +28,7 @@ const learning = Object.keys(births.countries).filter((c) => groupOf(c) === "lea
 /** Real figure for Australia. Throws if missing. */
 export function real(name: EconomySeries, year: number): number {
   const value = figure(economy, "AUS", name, year);
-  if (value === undefined) throw new Error(`No ${name} for Australia in ${year}. Try: npm run data:economy`);
+  if (value === undefined) throw new Error(`No ${name} for Australia in ${year}. Try: npm run data:budget`);
   return value;
 }
 

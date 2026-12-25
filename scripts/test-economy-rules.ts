@@ -5,7 +5,7 @@ import { KINDS, learnEconomyRule, type RuleKind } from "../src/economy.ts";
 import { averageLeak, debtArithmetic, debtTrend, fromRule, frozen, growthRivals, missOf, yearByYear, type Guess } from "../src/economy-score.ts";
 import { mean, range } from "../src/history.ts";
 
-if (!hasBudgetData()) throw new Error("Run `npm run data:economy` first to download the IMF budget data");
+if (!hasBudgetData()) throw new Error("Run `npm run data:budget` first to download the IMF budget data");
 const panel = loadEconomy();
 const FROM = 1991, SPLIT = 2010, END = 2023;
 const all = Object.keys(panel.countries);

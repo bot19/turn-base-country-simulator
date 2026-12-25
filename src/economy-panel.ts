@@ -10,7 +10,7 @@ export type EconomyPanel = {
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as EconomyPanel;
 const IMF = "../data/local/imf.json";
-/** IMF budget figures are downloaded, not stored in the repo. Run `npm run data:economy` to get them. */
+/** IMF budget figures are downloaded, not stored in the repo. Run `npm run data:budget` to get them. */
 export const hasBudgetData = () => existsSync(new URL(IMF, import.meta.url));
 
 export function loadEconomy(): EconomyPanel {

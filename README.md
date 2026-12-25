@@ -25,13 +25,13 @@ npm test
 npm run backtest         # population system alone, against real history
 npm run birth-rate:test  # birth-rate rule, in countries it never learned from
 npm run combine          # population and birth rates linked, for Australia
-npm run data:economy     # needed once for the next two: downloads IMF budget data
+npm run data:budget      # needed once for the next two: downloads IMF budget data (needs curl)
 npm run economy:test     # economy rules, in countries they never learned from
 npm run australia        # all systems linked, 2010-2023, against real history
 npm run sandbox -- 7     # 50 years with random world events; change 7 for a different future
 npm run sandbox -- 7 health=1 tax=1   # the same, aiming for these policies, with a report card
 npm run policies -- 7    # tax and spending choices compared in the same futures
-npm run data:australia   # download the source data again (also: data:birth-rate)
+npm run data:australia   # download the source data again (also: data:birth-rate, data:economy)
 ```
 
 ## Population system

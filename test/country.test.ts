@@ -55,7 +55,7 @@ test("50 quiet years stay within believable limits", () => {
   assert.ok(state.debt > 0 && state.debt < 200, `debt ${state.debt}`);
 });
 
-test("stored budget numbers match what the data gives", { skip: !hasBudgetData() && "needs npm run data:economy" }, () => {
+test("stored budget numbers match what the data gives", { skip: !hasBudgetData() && "needs npm run data:budget" }, () => {
   const panel = loadEconomy();
   const learning = Object.keys(panel.countries).filter((c) => groupOf(c) === "learning");
   const rule = learnEconomyRule(panel, learning, 1991, 2010, KINDS.budget, ["level", "growth", "growthBefore"]);

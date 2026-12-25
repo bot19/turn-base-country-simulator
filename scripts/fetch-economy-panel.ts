@@ -1,6 +1,9 @@
 // Downloads World Bank data to data/economy-panel.json, and IMF budget data to data/local/imf.json.
 // The IMF file is ignored by git, because its terms for republishing have not been confirmed.
+// With --budget-only, downloads the IMF file alone.
+import { execFile } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { promisify } from "node:util";
 import { loadPanel } from "../src/birth-rate-panel.ts";
 import type { EconomyPanel, EconomySeries } from "../src/economy-panel.ts";
 import { range } from "../src/history.ts";
@@ -19,6 +22,18 @@ async function get(url: string) {
   if (!response.ok) throw new Error(`${response.status} from ${url}`);
   return response.json();
 }
+// www.imf.org refuses Node's fetch (403) but answers curl, so curl makes these requests, under its own user agent.
+async function getWithCurl(url: string) {
+  try {
+    const { stdout } = await promisify(execFile)("curl", ["--fail", "--silent", "--show-error", "--location", url],
+      { timeout: 90_000, maxBuffer: 64 * 1024 * 1024 });
+    return JSON.parse(stdout);
+  } catch (error: any) {
+    if (error.code === "ENOENT") throw new Error("curl is needed to download the IMF data. Install it, then try again.");
+    const reason = error.killed ? "timed out after 90 seconds" : error.stderr?.trim() || error.message;
+    throw new Error(`Could not download ${url} with curl: ${reason}`);
+  }
+}
 type Table = (code: string, year: number) => number | null | undefined;
 async function worldBank(indicator: string): Promise<Table> {
   const [page, rows] = await get(`https://api.worldbank.org/v2/country/all/indicator/${indicator}?format=json&date=${FIRST}:${LAST}&per_page=20000`);
@@ -27,7 +42,7 @@ async function worldBank(indicator: string): Promise<Table> {
   return (code, year) => map.get(code + year) as number | null;
 }
 async function imf(indicator: string): Promise<Table> {
-  const table = (await get(`https://www.imf.org/external/datamapper/api/v1/${indicator}`)).values[indicator];
+  const table = (await getWithCurl(`https://www.imf.org/external/datamapper/api/v1/${indicator}`)).values[indicator];
   return (code, year) => table[code]?.[year];
 }
 async function build(names: Partial<Record<EconomySeries, string>>, from: (indicator: string) => Promise<Table>): Promise<EconomyPanel> {
@@ -38,9 +53,10 @@ async function build(names: Partial<Record<EconomySeries, string>>, from: (indic
   })]));
   return { firstYear: FIRST, countries: Object.fromEntries(codes.map((c) => [c, series(c)])) };
 }
-const [main, budget] = await Promise.all([build(WORLD_BANK, worldBank), build(IMF, imf)]);
+const budgetOnly = process.argv.includes("--budget-only");
+const [main, budget] = await Promise.all([budgetOnly ? undefined : build(WORLD_BANK, worldBank), build(IMF, imf)]);
 const at = (path: string) => new URL(`../data/${path}`, import.meta.url);
 mkdirSync(at("local"), { recursive: true });
-writeFileSync(at("economy-panel.json"), JSON.stringify(main) + "\n");
+if (main) writeFileSync(at("economy-panel.json"), JSON.stringify(main) + "\n");
 writeFileSync(at("local/imf.json"), JSON.stringify(budget) + "\n");
-console.log(`Wrote ${codes.length} countries, ${FIRST}-${LAST}`);
+console.log(`Wrote ${budgetOnly ? "IMF budget data for " : ""}${codes.length} countries, ${FIRST}-${LAST}`);
